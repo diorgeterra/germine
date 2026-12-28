@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DTDA</title>
+<meta name="claude:search" content="DTDA é um jogo de palavras com quatro cartas de letras: o jogador tem 90 segundos para escrever palavras em português que usem as letras das cartas e somar pontos. No fim, gera um link de desafio para mandar aos amigos pelo WhatsApp, que jogam com as mesmas cartas. Visual de mesa de cartas verde-escura com cartas creme e detalhes vermelhos.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0f4c3a,#082a20);--felt:light-dark(#13604a,#0c3a2c);--card:#fbf3df;--ink:#f4efe2;--cardink:#2a1d14;--red:#e0412f;--gold:#f3b33d;--mute:light-dark(#b9d6c8,#8fb3a3)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:radial-gradient(120% 80% at 50% 0%,var(--felt),var(--bg));color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;min-height:100vh;overflow-x:clip}
+h1,h2,.big{font-family:"Baloo 2",Nunito,sans-serif;line-height:1.05;margin:0}
+button,.btn{font:800 16px Nunito,sans-serif;min-height:48px;padding:10px 20px;border-radius:14px;border:0;cursor:pointer;background:var(--red);color:#fff;text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px}
+button.alt,.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--mute)}
+.wa{background:#25d366;color:#05301a}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{font:700 18px Nunito,sans-serif;min-height:52px;padding:10px 16px;border-radius:14px;border:2px solid transparent;background:var(--card);color:var(--cardink);width:100%}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.logo{font-size:40px;letter-spacing:2px}.logo span{color:var(--gold)}
+.snd{display:flex;gap:8px}
+.snd button{min-height:44px;padding:6px 12px;font-size:14px;background:rgba(0,0,0,.25);color:var(--ink);border:2px solid transparent}
+.snd button[aria-pressed=false]{opacity:.5;text-decoration:line-through}
+</style>
+<div class="wrap">
+<header>
+  <h1 class="logo">DT<span>DA</span></h1>
+  <div class="snd">
+    <button id="bAmb" aria-pressed="true">♫ Ambiente</button>
+    <button id="bFx" aria-pressed="true">♪ Efeitos</button>
+  </div>
+</header>
+
+<style>
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0 14px;perspective:800px}
+.c{aspect-ratio:5/7;border-radius:16px;background:var(--card);color:var(--cardink);display:grid;place-items:center;position:relative;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 0 0 6px #fff8e8,inset 0 0 0 8px var(--red);font:800 clamp(40px,12vw,84px)/1 "Baloo 2",sans-serif;transform:rotate(var(--r,0deg));transition:transform .5s}
+.c small{position:absolute;top:12px;left:14px;font-size:clamp(14px,3.6vw,22px);color:var(--red)}
+.c small+small{top:auto;left:auto;bottom:12px;right:14px;transform:rotate(180deg)}
+.c.back{background:repeating-linear-gradient(45deg,var(--red) 0 10px,#c23424 10px 20px);color:transparent;box-shadow:0 10px 24px rgba(0,0,0,.35),inset 0 0 0 6px var(--card)}
+.c.back small{color:transparent}
+.c.flip{animation:flip .55s ease-out both}
+@keyframes flip{from{transform:rotateY(90deg)}to{transform:rotateY(0) rotate(var(--r,0deg))}}
+.c.hit{animation:pop .35s}
+@keyframes pop{50%{transform:scale(1.08) rotate(var(--r,0deg))}}
+</style>
+<div class="cards" id="cards"></div>
+
+<style>
+.panel{background:rgba(0,0,0,.22);border-radius:20px;padding:18px}
+.duel{background:var(--gold);color:#2a1d14;border-radius:16px;padding:14px 16px;font-weight:800;margin-bottom:14px}
+.rules{color:var(--mute);margin:12px 0 0;padding-left:20px}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row>*{flex:1 1 180px}
+#load{color:var(--mute);font-size:14px;margin-top:10px}
+</style>
+<section id="sStart" class="panel">
+  <div id="duel" class="duel hide"></div>
+  <h2 style="font-size:30px">Monte palavras com as 4 cartas</h2>
+  <ul class="rules">
+    <li>Você tem <b>90 segundos</b>.</li>
+    <li>Cada palavra precisa ter <b>pelo menos 2</b> das letras das cartas (3 letras ou mais).</li>
+    <li>2 letras das cartas = 2 pts · 3 letras = 5 pts · as 4 letras = 10 pts.</li>
+    <li>No fim, mande o desafio no WhatsApp: seus amigos jogam com as <b>mesmas cartas</b>.</li>
+  </ul>
+  <div class="row">
+    <input id="nome" maxlength="14" placeholder="Seu nome" autocomplete="nickname">
+    <button id="bGo" disabled>Carregando…</button>
+  </div>
+  <div id="load">Baixando o dicionário…</div>
+</section>
+
+<style>
+.hud{display:flex;align-items:center;gap:14px}
+.bar{flex:1;height:14px;border-radius:9px;background:rgba(0,0,0,.3);overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left;transition:background .3s}
+.bar i.low{background:var(--red)}
+.pts{font:800 34px "Baloo 2",sans-serif;color:var(--gold);min-width:70px;text-align:right}
+#tempo{font-weight:800;min-width:40px}
+form{display:flex;gap:10px;margin-top:14px}form input{flex:1}
+#msg{min-height:26px;margin:10px 2px 0;font-weight:800}
+.ok{color:var(--gold)}.no{color:#ff9d8f}
+.words{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;padding:0;list-style:none}
+.words li{background:var(--card);color:var(--cardink);border-radius:10px;padding:4px 10px;font-weight:800}
+.words li b{color:var(--red);margin-left:6px}
+.words.miss li{background:rgba(255,255,255,.12);color:var(--ink)}
+</style>
+<section id="sGame" class="panel hide">
+  <div class="hud"><span id="tempo">90</span><div class="bar"><i id="bar"></i></div><span class="pts" id="pts">0</span></div>
+  <form id="f" autocomplete="off"><input id="w" placeholder="Digite uma palavra" autocapitalize="none" spellcheck="false" enterkeyhint="send"><button>OK</button></form>
+  <div id="msg" aria-live="polite"></div>
+  <ul class="words" id="lista"></ul>
+</section>
+
+<style>
+.res .big{font-size:64px;color:var(--gold)}
+.vs{font-weight:800;font-size:20px;margin:6px 0 0}
+h3{margin:18px 0 0;font-size:16px;color:var(--mute)}
+</style>
+<section id="sEnd" class="panel res hide">
+  <div class="big" id="final">0</div>
+  <div>pontos · <span id="nPal">0</span> palavras</div>
+  <p class="vs" id="vs"></p>
+  <div class="row">
+    <a class="btn wa" id="bWa" href="#" target="_blank" rel="noopener">Desafiar no WhatsApp</a>
+    <button class="alt" id="bCopy">Copiar link</button>
+  </div>
+  <div class="row"><button id="bNew">Novas cartas</button><button class="alt" id="bSame">Repetir estas cartas</button></div>
+  <h3>Suas palavras</h3><ul class="words" id="lista2"></ul>
+  <h3>Dava para fazer, por exemplo</h3><ul class="words miss" id="miss"></ul>
+</section>
+
+<style>
+footer{text-align:center;color:var(--mute);font-size:14px;padding:28px 16px 36px}
+footer b{color:var(--ink)}
+</style>
+<footer>Jogo criado por <b>Diorge Terra D'avila de Almeida</b> · DTDA</footer>
+</div>
+
+<script>
+{
+const URL_JOGO = "https://claude.ai/artifact/FUQCJg5BJMWPKnim99rq8h";
+const $ = id => document.getElementById(id);
+const norm = s => s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/[^a-z]/g,'');
+const PTS = {2:2,3:5,4:10};
+const TEMPO = 90;
+
+/* ---------- som ---------- */
+let ac, master, ambGain, ambOn = true, fxOn = true, ambNodes = null;
+try { ambOn = localStorage.getItem('dtda-amb') !== '0'; fxOn = localStorage.getItem('dtda-fx') !== '0'; } catch(e) {}
+function audio(){
+  if (!ac) { try { ac = new (window.AudioContext||window.webkitAudioContext)(); master = ac.createGain(); master.gain.value = .9; master.connect(ac.destination); } catch(e) { return null; } }
+  if (ac.state === 'suspended') ac.resume().catch(()=>{});
+  return ac;
+}
+function tone(f, d=.15, type='sine', v=.2, when=0){
+  if (!fxOn || !audio()) return;
+  const t = ac.currentTime + when, o = ac.createOscillator(), g = ac.createGain();
+  o.type = type; o.frequency.setValueAtTime(f, t);
+  g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(v, t+.01); g.gain.exponentialRampToValueAtTime(.001, t+d);
+  o.connect(g); g.connect(master); o.start(t); o.stop(t+d+.05);
+}
+function noise(d=.08, v=.15){
+  if (!fxOn || !audio()) return;
+  const b = ac.createBuffer(1, ac.sampleRate*d, ac.sampleRate), a = b.getChannelData(0);
+  for (let i=0;i<a.length;i++) a[i] = (Math.random()*2-1)*(1-i/a.length);
+  const s = ac.createBufferSource(), g = ac.createGain(), fl = ac.createBiquadFilter();
+  fl.type='bandpass'; fl.frequency.value=2200; g.gain.value=v;
+  s.buffer=b; s.connect(fl); fl.connect(g); g.connect(master); s.start();
+}
+const sfx = {
+  flip: i => { noise(.07,.18); tone(420+i*60,.08,'triangle',.08); },
+  ok: n => { [523,659,784,1047].slice(0,n).forEach((f,i)=>tone(f,.22,'triangle',.16,i*.07)); },
+  no: () => { tone(190,.18,'square',.07); tone(150,.22,'square',.06,.08); },
+  key: () => tone(900,.03,'sine',.03),
+  tick: () => tone(1200,.05,'square',.05),
+  end: () => { [784,659,523,392].forEach((f,i)=>tone(f,.3,'triangle',.14,i*.12)); },
+  win: () => { [523,659,784,1047,1319].forEach((f,i)=>tone(f,.28,'triangle',.15,i*.09)); }
+};
+function startAmb(){
+  if (!ambOn || ambNodes || !audio()) return;
+  ambGain = ac.createGain(); ambGain.gain.setValueAtTime(0, ac.currentTime); ambGain.gain.linearRampToValueAtTime(.05, ac.currentTime+2);
+  const lp = ac.createBiquadFilter(); lp.type='lowpass'; lp.frequency.value=900; lp.connect(ambGain); ambGain.connect(master);
+  const notes = [130.8,196,261.6,329.6];
+  const os = notes.map((f,i)=>{ const o=ac.createOscillator(); o.type=i%2?'sine':'triangle'; o.frequency.value=f; o.detune.value=(i-1.5)*4;
+    const g=ac.createGain(); g.gain.value=.25; const l=ac.createOscillator(); l.frequency.value=.07+i*.05; const lg=ac.createGain(); lg.gain.value=.2;
+    l.connect(lg); lg.connect(g.gain); o.connect(g); g.connect(lp); o.start(); l.start(); return [o,l]; });
+  ambNodes = os.flat();
+}
+function stopAmb(){
+  if (!ambNodes) return;
+  const n = ambNodes, g = ambGain; ambNodes = null;
+  g.gain.linearRampToValueAtTime(0, ac.currentTime+.6);
+  setTimeout(()=>n.forEach(o=>{try{o.stop()}catch(e){}}), 700);
+}
+function setBtn(b,on){ b.setAttribute('aria-pressed', on); }
+setBtn($('bAmb'), ambOn); setBtn($('bFx'), fxOn);
+$('bAmb').onclick = () => { ambOn = !ambOn; setBtn($('bAmb'), ambOn); try{localStorage.setItem('dtda-amb', ambOn?'1':'0')}catch(e){} ambOn ? startAmb() : stopAmb(); };
+$('bFx').onclick = () => { fxOn = !fxOn; setBtn($('bFx'), fxOn); try{localStorage.setItem('dtda-fx', fxOn?'1':'0')}catch(e){} if (fxOn) sfx.ok(2); };
+document.addEventListener('pointerdown', () => startAmb(), {once:true});
+
+/* ---------- dicionário ---------- */
+let WORDS = [], MASK, DICT;
+const bit = ch => 1 << (ch.charCodeAt(0) - 97);
+const maskOf = w => { let m = 0; for (const ch of w) m |= bit(ch); return m; };
+async function loadDict(){
+  const r = await fetch('palavras.txt');
+  const len = +r.headers.get('content-length') || 1365659;
+  const rd = r.body.getReader(); const parts = []; let got = 0;
+  for(;;){ const {done, value} = await rd.read(); if (done) break; parts.push(value); got += value.length;
+    $('load').textContent = `Baixando o dicionário… ${Math.min(99, Math.round(got/len*100))}%`; }
+  const txt = new TextDecoder().decode(await new Blob(parts).arrayBuffer());
+  WORDS = txt.split('\n'); DICT = new Set(WORDS);
+  MASK = new Int32Array(WORDS.length); WORDS.forEach((w,i)=>MASK[i]=maskOf(w));
+}
+
+/* ---------- cartas com semente ---------- */
+function rng(seed){ let s = seed >>> 0 || 1; return () => { s ^= s << 13; s >>>= 0; s ^= s >> 17; s ^= s << 5; s >>>= 0; return s / 4294967296; }; }
+const POOL = 'aaaaaaeeeeeooooiiiiuussssrrrrnnnnttttmmmccdddllpppvvgbbfhqjzx';
+const VOG = 'aeiou';
+function deal(seed){
+  const r = rng(seed);
+  for (let t=0; t<300; t++){
+    const set = new Set();
+    while (set.size < 4) set.add(POOL[Math.floor(r()*POOL.length)]);
+    const L = [...set]; const v = L.filter(c=>VOG.includes(c)).length;
+    if (v < 1 || v > 2) continue;
+    const m = L.reduce((a,c)=>a|bit(c),0); let all = 0;
+    for (let i=0;i<MASK.length && all<25;i++) if ((MASK[i]&m)===m) all++;
+    if (all >= 25) return L;
+  }
+  return ['r','a','t','o'];
+}
+
+/* ---------- estado ---------- */
+let letters = [], seed = 0, found = [], score = 0, timer = 0, endAt = 0, lastTick = 0, playing = false;
+let duel = null;
+function readHash(){
+  const m = /^#d-([0-9a-z]{1,8})-(\d{1,4})(?:-([a-z0-9]{1,14}))?$/i.exec(location.hash);
+  if (!m) return null;
+  return { seed: parseInt(m[1],36), pts: +m[2], nome: m[3] ? m[3].replace(/-/g,' ') : 'Alguém' };
+}
+duel = readHash();
+if (duel){
+  const d = $('duel'); d.classList.remove('hide');
+  d.textContent = `${duel.nome} fez ${duel.pts} pontos com estas cartas. Consegue bater?`;
+}
+try { $('nome').value = localStorage.getItem('dtda-nome') || ''; } catch(e) {}
+
+function cardHTML(ch, back){
+  const L = ch.toUpperCase();
+  return `<div class="c${back?' back':''}" style="--r:${(Math.random()*6-3).toFixed(1)}deg"><small>${L}</small>${L}<small>${L}</small></div>`;
+}
+function showBacks(){ $('cards').innerHTML = [0,1,2,3].map(()=>cardHTML('?',true)).join(''); }
+function showCards(){
+  $('cards').innerHTML = letters.map(c=>cardHTML(c)).join('');
+  [...$('cards').children].forEach((el,i)=>{ el.style.animationDelay = (i*.15)+'s'; el.classList.add('flip'); setTimeout(()=>sfx.flip(i), i*150); });
+}
+showBacks();
+
+function show(id){ ['sStart','sGame','sEnd'].forEach(s=>$(s).classList.toggle('hide', s!==id)); }
+
+function start(s){
+  seed = s; letters = deal(seed); found = []; score = 0; playing = true;
+  $('pts').textContent = 0; $('lista').innerHTML = ''; $('msg').textContent = '';
+  show('sGame'); showCards();
+  endAt = performance.now() + TEMPO*1000; lastTick = TEMPO;
+  cancelAnimationFrame(timer); loop();
+  setTimeout(()=>$('w').focus(), 50);
+}
+function loop(){
+  const left = Math.max(0, (endAt - performance.now())/1000);
+  const sec = Math.ceil(left);
+  $('tempo').textContent = sec;
+  const bar = $('bar'); bar.style.transform = `scaleX(${left/TEMPO})`; bar.classList.toggle('low', left < 10);
+  if (sec < lastTick){ lastTick = sec; if (sec <= 5 && sec > 0) sfx.tick(); }
+  if (left <= 0) return finish();
+  timer = requestAnimationFrame(loop);
+}
+function say(t, cls){ const m = $('msg'); m.textContent = t; m.className = cls; }
+function used(w){ return letters.filter(c=>w.includes(c)); }
+$('w').addEventListener('input', () => sfx.key());
+$('f').addEventListener('submit', e => {
+  e.preventDefault(); if (!playing) return;
+  const raw = $('w').value, w = norm(raw); $('w').value = '';
+  if (w.length < 3) { sfx.no(); return say('Mínimo de 3 letras.', 'no'); }
+  if (found.some(f=>f.w===w)) { sfx.no(); return say(`"${w}" já foi.`, 'no'); }
+  const u = used(w);
+  if (u.length < 2) { sfx.no(); return say(`Precisa de 2 letras das cartas.`, 'no'); }
+  if (!DICT.has(w)) { sfx.no(); return say(`"${w}" não está no dicionário.`, 'no'); }
+  const p = PTS[u.length]; found.push({w, p}); score += p;
+  $('pts').textContent = score; sfx.ok(u.length);
+  say(u.length===4 ? `As 4 cartas! +${p}` : `+${p}`, 'ok');
+  [...$('cards').children].forEach((el,i)=>{ if (w.includes(letters[i])) { el.classList.remove('flip','hit'); void el.offsetWidth; el.classList.add('hit'); } });
+  const li = document.createElement('li'); li.textContent = w; const b = document.createElement('b'); b.textContent = '+'+p; li.append(b);
+  $('lista').prepend(li);
+});
+
+function shareURL(){
+  const nome = norm($('nome').value).slice(0,14);
+  return `${URL_JOGO}#d-${seed.toString(36)}-${score}${nome?'-'+nome:''}`;
+}
+function finish(){
+  playing = false; cancelAnimationFrame(timer);
+  $('final').textContent = score; $('nPal').textContent = found.length;
+  const vs = $('vs');
+  if (duel && duel.seed === seed){
+    if (score > duel.pts){ vs.textContent = `Você venceu ${duel.nome} (${duel.pts} pts)!`; sfx.win(); }
+    else if (score === duel.pts){ vs.textContent = `Empate com ${duel.nome}!`; sfx.end(); }
+    else { vs.textContent = `${duel.nome} ganhou desta vez (${duel.pts} pts).`; sfx.end(); }
+  } else { vs.textContent = ''; sfx.end(); }
+  const l2 = $('lista2'); l2.replaceChildren(...found.map(f=>{ const li=document.createElement('li'); li.textContent=f.w; const b=document.createElement('b'); b.textContent='+'+f.p; li.append(b); return li; }));
+  if (!found.length) l2.innerHTML = '<li>nenhuma</li>';
+  const m = letters.reduce((a,c)=>a|bit(c),0), have = new Set(found.map(f=>f.w)), miss = [];
+  for (let i=0;i<MASK.length && miss.length<8;i++) if ((MASK[i]&m)===m && WORDS[i].length<=9 && !have.has(WORDS[i])) miss.push(WORDS[i]);
+  $('miss').replaceChildren(...miss.map(w=>{ const li=document.createElement('li'); li.textContent=w; return li; }));
+  const nome = $('nome').value.trim() || 'Eu';
+  const txt = `🃏 DTDA — fiz ${score} pontos com as cartas ${letters.join(' ').toUpperCase()}. Consegue me bater? ${shareURL()}`;
+  $('bWa').href = 'https://wa.me/?text=' + encodeURIComponent(txt);
+  $('bWa').dataset.txt = txt;
+  show('sEnd');
+}
+$('bCopy').onclick = async () => {
+  try { await navigator.clipboard.writeText($('bWa').dataset.txt); $('bCopy').textContent = 'Copiado!'; }
+  catch(e) { $('bCopy').textContent = 'Não deu para copiar'; }
+  setTimeout(()=>$('bCopy').textContent='Copiar link', 1800);
+};
+$('bGo').onclick = () => {
+  try { localStorage.setItem('dtda-nome', $('nome').value.trim()); } catch(e) {}
+  startAmb();
+  start(duel ? duel.seed : Math.floor(Math.random()*2e9));
+};
+$('bNew').onclick = () => { duel = null; $('duel').classList.add('hide'); start(Math.floor(Math.random()*2e9)); };
+$('bSame').onclick = () => start(seed);
+
+loadDict().then(()=>{ $('bGo').disabled = false; $('bGo').textContent = duel ? 'Aceitar desafio' : 'Jogar'; $('load').textContent = `${WORDS.length.toLocaleString('pt-BR')} palavras no dicionário.`; })
+  .catch(()=>{ $('load').textContent = 'Não consegui baixar o dicionário. Recarregue a página.'; });
+}
+</script>
+</body>
+</html>

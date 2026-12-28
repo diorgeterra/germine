@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d0a08">
+<title>Iconizados</title>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{--ink:#120d0a;--paper:#efe3c8;--paper2:#dccaa2;--ember:#e3913f;--wax:#8e2a1c;--gold:#c9a86a;--txt:#efe3c8;--mut:#b7a888;--glass:rgba(16,11,8,.84)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:#0d0a08;color:var(--txt);font-family:'Alegreya Sans',system-ui,sans-serif;overflow:hidden;user-select:none;-webkit-user-select:none}
+#v{position:fixed;inset:0;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.hide{display:none!important}
+.fell{font-family:Fell,Georgia,serif}.sc{font-family:FellSC,Georgia,serif}
+/* vinheta e grão de filme, bem sutis */
+#vig{position:fixed;inset:0;pointer-events:none;background:radial-gradient(ellipse at 50% 45%,transparent 55%,rgba(0,0,0,.55) 100%);z-index:2}
+#grain{position:fixed;inset:-50%;pointer-events:none;z-index:3;opacity:.06;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");animation:gr 1.2s steps(6) infinite}
+@keyframes gr{0%{transform:translate(0,0)}33%{transform:translate(-4%,3%)}66%{transform:translate(3%,-2%)}100%{transform:translate(0,0)}}
+/* faixas de cinema */
+.bars:before,.bars:after{content:'';position:fixed;left:0;right:0;height:0;background:#000;z-index:40;transition:height 1.1s cubic-bezier(.6,0,.2,1)}
+.bars:before{top:0}.bars:after{bottom:0}
+body.cine .bars:before,body.cine .bars:after{height:11vh}
+#fade{position:fixed;inset:0;background:#000;z-index:60;pointer-events:none;opacity:1;transition:opacity 1.4s ease}
+/* introdução */
+#intro{position:fixed;inset:0;z-index:50;display:flex;align-items:center;justify-content:flex-end;padding-bottom:24vh!important;flex-direction:column;text-align:center;pointer-events:auto;padding:0 8vw}
+#intro .l{font-family:Fell,Georgia,serif;font-size:clamp(20px,5vw,34px);opacity:0;transition:opacity 1.6s ease,transform 2.4s ease;transform:translateY(8px);text-shadow:0 2px 18px #000;line-height:1.35;max-width:680px}
+#intro .l.on{opacity:1;transform:none}
+#intro .s{font-family:FellSC,Georgia,serif;letter-spacing:.2em;font-size:clamp(12px,3vw,15px);color:var(--gold);margin-bottom:14px}
+#skip{position:fixed;right:16px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:61;background:none;border:1px solid rgba(201,168,106,.5);color:var(--gold);padding:7px 14px;border-radius:20px;font-size:14px;letter-spacing:.06em}
+/* menu */
+#menu{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;justify-content:flex-end;padding:0 7vw calc(5vh + env(safe-area-inset-bottom));pointer-events:none;transition:opacity .9s ease,transform 1.2s ease}
+#menu.off{opacity:0;transform:scale(1.06)}
+#menu>*{pointer-events:auto;position:relative}
+#menu:before{content:'';position:absolute;left:0;right:0;bottom:0;height:62%;background:linear-gradient(transparent,rgba(8,6,4,.55) 35%,rgba(8,6,4,.86));pointer-events:none}
+#menu .ttl{font-family:FellSC,Georgia,serif;font-size:clamp(60px,17vw,112px);line-height:.9;color:#f2e6c9;text-shadow:0 3px 0 #000,0 0 40px rgba(0,0,0,.8);letter-spacing:.01em}
+#menu .tg{font-family:Fell,Georgia,serif;font-style:italic;font-size:clamp(17px,4.4vw,23px);color:var(--gold);margin:8px 0 22px;text-shadow:0 2px 10px #000}
+#menu .opts{display:flex;flex-direction:column;align-items:flex-start;gap:2px;max-width:420px}
+.mo{background:none;border:none;padding:9px 2px;font-family:Fell,Georgia,serif;font-size:clamp(22px,5.6vw,28px);color:#efe3c8;text-shadow:0 2px 12px #000;display:flex;align-items:baseline;gap:12px;transition:transform .25s,color .25s}
+.mo small{font-family:'Alegreya Sans',sans-serif;font-size:14px;color:var(--mut);font-weight:500}
+.mo:before{content:'';width:0;height:1px;background:var(--ember);align-self:center;transition:width .3s}
+.mo:hover,.mo:focus-visible{color:#fff;transform:translateX(4px);outline:none}.mo:hover:before,.mo:focus-visible:before{width:22px}
+.mo.first{color:#ffd9a6}
+#menu .row2{display:flex;gap:10px;margin-top:16px;flex-wrap:wrap}
+.chipb{background:rgba(16,11,8,.6);border:1px solid rgba(201,168,106,.45);border-radius:20px;padding:7px 14px;color:var(--paper);font-size:14px;backdrop-filter:blur(4px)}
+.chipb b{color:var(--gold);font-weight:700}
+#menu .cred{margin-top:18px;font-family:Fell,Georgia,serif;font-style:italic;color:var(--mut);font-size:14px;text-shadow:0 1px 6px #000}
+/* HUD */
+#hud{position:fixed;top:calc(10px + env(safe-area-inset-top));left:10px;right:10px;z-index:25;display:flex;align-items:center;gap:8px;pointer-events:none}
+#hud>*{pointer-events:auto}
+.ib{width:42px;height:42px;border-radius:50%;background:rgba(16,11,8,.7);border:1px solid rgba(201,168,106,.35);display:grid;place-items:center;backdrop-filter:blur(4px)}
+.ib svg{width:20px;height:20px;stroke:var(--paper);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.ib.off svg{opacity:.4}
+#hudInfo{flex:1;text-align:center;font-family:Fell,Georgia,serif;font-size:16px;text-shadow:0 2px 8px #000;line-height:1.1;pointer-events:none}
+#hudInfo small{display:block;font-family:'Alegreya Sans';font-size:12px;color:var(--mut);letter-spacing:.08em;text-transform:uppercase}
+#zoom{position:fixed;right:10px;top:50%;transform:translateY(-50%);z-index:25;display:flex;flex-direction:column;gap:8px}
+/* folha de baixo */
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;pointer-events:none;transition:transform .55s cubic-bezier(.2,.8,.2,1)}
+#sheet.off{transform:translateY(110%)}
+#sheet .in{pointer-events:auto;width:min(560px,100%);max-height:62vh;overflow:auto;background:var(--glass);backdrop-filter:blur(8px);border:1px solid rgba(201,168,106,.3);border-bottom:none;border-radius:20px 20px 0 0;padding:16px 18px calc(16px + env(safe-area-inset-bottom));box-shadow:0 -10px 40px rgba(0,0,0,.5)}
+#sheet.full .in{max-height:88vh}
+.h{font-family:Fell,Georgia,serif;font-size:25px;margin:0 0 6px;color:#f4e9d0}
+.p{margin:0 0 12px;color:#d9ccaf;font-size:16px;line-height:1.4}
+.p b{color:#fff}
+.btn{display:block;width:100%;margin-top:10px;padding:13px 16px;border-radius:12px;border:1px solid #2a1c12;background:linear-gradient(#f1e5c9,#d8c49a);color:#1d140d;font-family:Fell,Georgia,serif;font-size:20px;box-shadow:0 3px 0 #6e5634,0 6px 16px rgba(0,0,0,.35);transition:transform .12s}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #6e5634}
+.btn.alt{background:rgba(255,255,255,.04);color:var(--paper);border:1px solid rgba(201,168,106,.5);box-shadow:none}
+.btn.sm{font-size:17px;padding:10px 12px}
+.btn[disabled]{opacity:.45}
+.rowb{display:flex;gap:10px}.rowb .btn{flex:1}
+.list{display:flex;flex-direction:column;gap:6px;margin:6px 0}
+.pl{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.04);border:1px solid rgba(201,168,106,.18);font-size:16px;text-align:left;width:100%;color:var(--paper)}
+.pl .dot{width:12px;height:12px;border-radius:50%;flex:none;box-shadow:0 0 0 2px rgba(0,0,0,.4)}
+.pl .nm{flex:1;min-width:0}.pl .nm small{display:block;color:var(--mut);font-size:14px;line-height:1.3}
+.pl .sc2{font-family:Fell,Georgia,serif;font-size:20px;color:var(--gold)}
+button.pl:active{background:rgba(227,145,63,.18)}
+.pl.me{border-color:rgba(227,145,63,.6)}
+.tm{font-family:Fell,Georgia,serif;font-size:15px;color:var(--ember)}
+.timer{height:4px;border-radius:3px;background:rgba(255,255,255,.08);overflow:hidden;margin:6px 0 10px}.timer i{display:block;height:100%;background:var(--ember);transition:width 1s linear}
+.iconrow{display:flex;align-items:center;gap:12px;margin-bottom:8px}.iconrow img{width:58px;height:62px;object-fit:contain;filter:drop-shadow(0 2px 6px rgba(0,0,0,.6))}
+.iconrow .h{margin:0}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{padding:8px 12px;border-radius:10px;border:1px solid rgba(201,168,106,.35);background:rgba(255,255,255,.03);color:var(--paper);font-size:15px}.seg button.on{background:var(--paper);color:var(--ink);border-color:var(--paper)}
+.lbl{font-size:13px;text-transform:uppercase;letter-spacing:.09em;color:var(--mut);margin:12px 0 6px}
+.inp{width:100%;padding:11px 12px;border-radius:10px;border:1px solid rgba(201,168,106,.35);background:rgba(0,0,0,.35);color:var(--paper);font-size:17px;font-family:inherit}
+.names{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tog{display:flex;gap:10px;align-items:flex-start;margin:8px 0;font-size:15px;color:#d9ccaf}.tog input{margin-top:3px;accent-color:var(--ember);width:18px;height:18px}.tog small{display:block;color:var(--mut)}
+/* carta em tela cheia */
+#cardM{position:fixed;inset:0;z-index:45;background:rgba(6,4,3,.9);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom));animation:fin .35s ease}
+#cardM canvas{max-width:min(94vw,480px);max-height:72vh;width:auto;height:auto;border-radius:10px;box-shadow:0 20px 60px #000;animation:cardIn .55s cubic-bezier(.2,.9,.3,1.2)}
+#cardM .h{text-align:center;margin:0}#cardM .p{text-align:center;margin:0;max-width:480px}
+#cardM .btn{max-width:480px}
+@keyframes cardIn{from{transform:rotateY(80deg) scale(.8);opacity:0}to{transform:none;opacity:1}}
+@keyframes fin{from{opacity:0}to{opacity:1}}
+/* painéis */
+.panel{position:fixed;inset:0;z-index:55;background:rgba(6,4,3,.78);display:none;align-items:center;justify-content:center;padding:16px}
+.panel.show{display:flex;animation:fin .3s}
+.panel .box{width:min(560px,100%);max-height:88vh;overflow:auto;background:linear-gradient(#1c140f,#120d0a);border:1px solid rgba(201,168,106,.4);border-radius:16px;padding:18px 18px 20px;box-shadow:0 30px 80px #000}
+.panel .box h2{font-family:Fell,Georgia,serif;font-weight:400;font-size:28px;margin:0 0 10px}
+.panel .box h3{font-family:Fell,Georgia,serif;font-weight:400;font-size:20px;margin:16px 0 4px;color:var(--gold)}
+.panel .box p,.panel .box li{color:#d9ccaf;line-height:1.45;font-size:16px}
+.x{float:right;background:none;border:none;color:var(--mut);font-size:28px;line-height:1;margin:-6px -4px 0 0}
+.decks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.dk{border:1px solid rgba(201,168,106,.3);border-radius:12px;padding:8px;background:rgba(255,255,255,.03);text-align:left;color:var(--paper)}
+.dk.on{border-color:var(--ember);box-shadow:0 0 0 2px rgba(227,145,63,.35)}
+.dk canvas{width:100%;border-radius:6px;display:block;margin-bottom:6px}
+.dk b{font-family:Fell,Georgia,serif;font-weight:400;font-size:18px;display:block}.dk small{color:var(--mut)}
+#toast{position:fixed;left:50%;top:calc(64px + env(safe-area-inset-top));transform:translateX(-50%) translateY(-20px);z-index:70;background:rgba(16,11,8,.92);border:1px solid rgba(201,168,106,.45);padding:9px 16px;border-radius:20px;font-size:15px;opacity:0;transition:.35s;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.big{font-family:FellSC,Georgia,serif;font-size:clamp(40px,11vw,72px);text-align:center;color:#f4e9d0;text-shadow:0 4px 24px #000;margin:4px 0}
+.code{font-family:'Alegreya Sans',sans-serif;font-weight:800;font-size:46px;letter-spacing:.22em;text-align:center;color:var(--ember)}
+#bubbles{position:fixed;inset:0;pointer-events:none;z-index:15}
+.bub{position:absolute;transform:translate(-50%,-100%);background:var(--paper);color:var(--ink);font-family:Fell,Georgia,serif;font-size:15px;padding:6px 10px;border-radius:10px;max-width:190px;text-align:center;box-shadow:0 4px 14px rgba(0,0,0,.5);animation:fin .3s;line-height:1.2}
+.bub:after{content:'';position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-top-color:var(--paper);border-bottom:none}
+a.btn{text-decoration:none;text-align:center}
+.share{display:flex;flex-wrap:wrap;gap:6px}.share .btn{flex:1 1 30%;margin:0;text-align:center;text-decoration:none;font-size:16px}
+</style>
+</head>
+<body>
+<div id="v"></div><div id="vig"></div><div id="grain"></div><div class="bars"></div>
+<div id="bubbles"></div>
+<div id="hud" class="hide">
+  <button class="ib" id="hMenu" aria-label="Sair para o menu"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+  <div id="hudInfo"></div>
+  <button class="ib" id="hCard" aria-label="Ver minha carta"><svg viewBox="0 0 24 24"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 8h6M9 12h6M9 16h3"/></svg></button>
+  <button class="ib" id="hSnd" aria-label="Som"><svg viewBox="0 0 24 24"><path d="M4 10v4h4l5 4V6L8 10H4z"/><path d="M16 9a4 4 0 010 6M18.5 6.5a8 8 0 010 11"/></svg></button>
+</div>
+<div id="zoom" class="hide">
+  <button class="ib" id="zIn" aria-label="Aproximar"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+  <button class="ib" id="zOut" aria-label="Afastar"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button>
+  <button class="ib" id="zHome" aria-label="Voltar a câmera"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></button>
+</div>
+<div id="menu" class="hide">
+  <div class="ttl">Iconizados</div>
+  <div class="tg">Um blefe na vila de Salém, 1692</div>
+  <div class="opts">
+    <button class="mo first" data-m="mesa">Jogar na mesa <small>um celular, de 3 a 10</small></button>
+    <button class="mo" data-m="bots">Contra os bonecos <small>você e a vila</small></button>
+    <button class="mo" data-m="online">Online <small>até 30 pessoas</small></button>
+    <button class="mo" data-m="regras">Como jogar</button>
+  </div>
+  <div class="row2"><button class="chipb" id="mDeck">Baralho: <b id="mDeckN">Halloween</b></button><button class="chipb" id="mTime">Hora: <b id="mTimeN">tarde</b></button><button class="chipb" id="mSnd">Som: <b id="mSndN">ligado</b></button></div>
+  <div class="cred">Iconizados · criado por Diorge Terra</div>
+</div>
+<div id="sheet" class="off"><div class="in" id="sh"></div></div>
+<div id="intro" class="hide"><div class="s" id="i0"></div><div class="l" id="i1"></div></div>
+<button id="skip" class="hide">Pular</button>
+<div id="fade"></div>
+<div id="toast"></div>
+<div class="panel" id="pRules"><div class="box"><button class="x" data-close>×</button><h2>Como jogar</h2>
+<p>São 30 cartas. Cada carta mostra 29 dos 30 ícones do baralho — sempre falta exatamente um. A casinha com o lacre <b>?</b> é só enfeite.</p>
+<h3>1 · O caldeirão sorteia</h3><p>No palanque da praça, o Caldeirão Mestre sorteia um ícone. As cartas são distribuídas de um jeito que <b>só uma pessoa</b> fica com a carta que não tem esse ícone: ela é a blefadora.</p>
+<h3>2 · Tenho!</h3><p>Cada um olha a própria carta em segredo e toca onde está o ícone. O jogo anuncia a pista: <i>“Está na 3ª linha, à direita do Corvo.”</i> Quem não tem o ícone precisa tocar em qualquer casa e disfarçar.</p>
+<h3>3 · Discussão</h3><p>Conversem, acusem, perguntem. Contra os bonecos você pode interrogar dois deles. No online, repare em quem demorou para responder.</p>
+<h3>4 · Votação secreta</h3><p>Cada um vota em quem acha que blefou (não vale votar em si mesmo).</p>
+<h3>Pontos</h3><ul><li>Votou na blefadora: <b>+1</b></li><li>E ela foi a mais votada, sozinha: <b>+1</b> a mais</li><li>A blefadora escapou (não foi a mais votada sozinha, empate conta): <b>+3</b></li></ul>
+<p>Ganha quem chegar primeiro ao alvo (5, 10 ou 15). Empate: quem enganou a vila mais vezes.</p>
+<h3>Variações</h3><p><b>Relâmpago:</b> 10 segundos para cada pista. <b>Surpresa:</b> as cartas saem ao acaso e pode não haver blefadora — quem votar “ninguém” ganha +2.</p>
+<h3>A vila</h3><p>Arraste para girar, use dois dedos (ou a roda do mouse) para dar zoom e passear. A cada rodada o dia avança: manhã, tarde e noite de lua cheia.</p>
+<p style="font-family:Fell,Georgia,serif;font-style:italic;color:var(--gold)">Iconizados · criado por Diorge Terra</p></div></div>
+<div class="panel" id="pDeck"><div class="box"><button class="x" data-close>×</button><h2>Baralho</h2><p>O cenário é sempre a vila; muda só o desenho das cartas.</p><div class="decks" id="deckList"></div></div></div>
+<div class="panel" id="pSet"><div class="box" id="setBox"></div></div>
+
+<script src="js/three.min.js"></script>
+<script src="js/creatures.js"></script>
+<script src="js/scene.js"></script>
+<script src="js/cards.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/net.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
