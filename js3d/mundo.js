@@ -521,7 +521,10 @@ function propsStep(dt) { for (const p of G.props) { if (!p.fly) continue; if (p.
 
 /* ---------------- interface (HUD, controles, minimapa) ---------------- */
 const I = { gas: false, brk: false, steer: 0, nitro: false, hand: false }, K = {};
-function toast(msg, ms = 1500) { const el = G.ui.toast; el.textContent = msg; el.hidden = false; clearTimeout(G.toastT); G.toastT = setTimeout(() => el.hidden = true, ms); }
+// aviso da pesca: no meio da tela, longe do botão de puxar, sem fundo
+function avisaP(msg, ms) { toast(msg, ms); G.ui.toast.classList.add('pesc'); }
+const DPES = ['Quanto mais fundo o mar, maiores e mais raros os peixes.', 'Barco maior chega ao alto-mar, onde mora o marlim.', 'Espadarte e peixe-lua só no mar profundo, com o pesqueiro oceânico.', 'O tamanho varia: insista no mesmo lugar até vir um grande.', 'Porão cheio perde peixe. Venda nas docas antes de ir mais longe.']; let nDP = 0;
+function toast(msg, ms = 1500) { const el = G.ui.toast; el.classList.remove('pesc'); el.textContent = msg; el.hidden = false; clearTimeout(G.toastT); G.toastT = setTimeout(() => el.hidden = true, ms); }
 function makeUI(el) {
   const ui = document.createElement('div'); ui.className = 'w3ui'; ui.innerHTML = `
   <div class="w3top"><button class="w3b" data-a="sair" aria-label="Sair">✕</button><button class="w3b" data-a="phone" aria-label="Celular">📱</button><button class="w3b" data-a="ab" data-x="mrlista" aria-label="Moradores">👥</button><button class="w3b" data-a="ab" data-x="ftabre" aria-label="Tirar foto">📸</button><button class="w3b" data-a="menu" aria-label="Menu do jogo">⚙️</button><button class="w3b" data-a="cam" aria-label="Trocar câmera">🎥</button><button class="w3b" data-a="farm" aria-label="Ir para a sua fazenda">🏡</button><button class="w3b" data-a="city" aria-label="Ir para a oficina na cidade">🏙️</button><button class="w3b" data-a="foot" aria-label="Descer do carro e andar a pé">🚶</button><button class="w3b" data-a="ab" data-x="mq" aria-label="Oficina de engenhocas">🛠️</button></div><button class="w3b w3gpsb" data-a="gps">🧭 GPS</button>
@@ -534,7 +537,7 @@ function makeUI(el) {
   <div class="w3pad w3r"><button data-k="brk" aria-label="Freio e ré">▼</button><button data-k="gas" class="w3g" aria-label="Acelerar">▲</button></div><button data-k="nitro" class="w3n" aria-label="Nitro">🔥</button>
   <p class="w3help">Setas ou WASD · Espaço = freio de mão · N = nitro · C = câmera</p>`;
   el.appendChild(ui);
-  const st = document.createElement('style'); st.textContent = `.w3ui{position:absolute;inset:0;pointer-events:none;font-family:Nunito,system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+  const st = document.createElement('style'); st.textContent = `.w3toast.pesc{top:50%!important;bottom:auto!important;background:none!important;white-space:pre-line!important;max-width:84vw;color:#fff;text-shadow:0 0 3px #1c0f05,0 0 3px #1c0f05,0 0 6px #1c0f05,0 1px 10px #1c0f05}.w3ui{position:absolute;inset:0;pointer-events:none;font-family:Nunito,system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
   .w3ui button{pointer-events:auto;touch-action:none}.w3top{position:absolute;top:calc(10px + env(safe-area-inset-top));left:10px;right:140px;display:flex;flex-wrap:wrap;gap:5px}.w3top .w3b{min-width:42px;padding:8px 10px}
   .w3b{background:#3b2412e6;color:#fbf3df;border:2px solid #fbf3df55;border-radius:999px;padding:8px 12px;font:800 14px Nunito,system-ui;min-height:40px}
   .w3ui:has(.w3mis:not([hidden])) .w3hud>*:not(.w3spd){display:none!important}.w3ui.voa .w3hud,.w3ui.voa .w3gpsb,.w3ui.voa .w3n,.w3ui.vfala .w3top,.vfala .w3hud,.vfala .w3map,.vfala .w3gpsb,.vfala .w3pad,.vfala .w3n,.vfala .w3place,.vfala .w3mi,.vfala .w3dog,.vfala .w3ami,.vfala .mc-mini,.vfala .w3nav,.vfala .w3help,.viaj .w3pad,.viaj .w3n,.viaj .mc-mini,.viaj .w3mi,.viaj .w3help,.ved .w3top,.ved .w3hud,.ved .w3map,.ved .w3gpsb,.ved .w3pad,.ved .w3n,.ved .w3place,.ved .w3mis,.ved .w3mi,.ved .mc-mini,.ved .w3nav,.ved .w3help,.vcab .w3hp,.vcab .w3fuel,.vcab .w3spd,.vcab .w3nit,.vcab .w3gpsb,.vcab .w3help,.vsent .w3pad,.vsent .w3n,.vsent .mc-mini{display:none!important}.vcab .w3place{top:auto;bottom:calc(200px + env(safe-area-inset-bottom));max-width:96%}.vfala .w3pan{max-height:50vh;bottom:calc(12px + env(safe-area-inset-bottom))}.viaj .w3place{top:auto;bottom:calc(16px + env(safe-area-inset-bottom))}.vsent .w3place{bottom:calc(14px + env(safe-area-inset-bottom))}.vcab .w3place button{font-size:12.5px;padding:8px 11px;min-height:40px}.vcab .w3place button[disabled]{flex-basis:100%;background:#0b1c2ccc;color:#fff;border-color:#ffffff40;box-shadow:none;opacity:1;min-height:0;padding:6px 10px}.vpas .w3pad,.w3ui.voa .w3help{display:none!important}.w3n.cor{background:#2f8a4a!important;border-color:#fff!important}.w3toast{white-space:normal!important;width:max-content;overflow:visible!important;line-height:1.25;text-align:center}.w3ui.voa .w3toast{top:auto!important;bottom:calc(210px + env(safe-area-inset-bottom))!important}.w3hud{position:absolute;left:12px;top:calc(106px + env(safe-area-inset-top));display:flex;flex-direction:column;gap:6px}.w3spd{background:#0008;border-radius:12px;padding:4px 10px;display:flex;align-items:baseline;gap:4px}.w3spd b{font:900 22px 'Russo One',Nunito,system-ui;font-variant-numeric:tabular-nums}.w3spd small{opacity:.8}
@@ -2047,15 +2050,15 @@ function rodStart() { const c = G.car, foot = c.mode === 'foot', px = foot ? c.x
   G.vara = { ph: 'wait', t: 2 + Math.random() * 4, zn, bob, px, pz }; AU.sfx('tap'); emit(px, .5, pz, 6, '#bfe8ff', 0, 3, 0, 3, .5); G.placeH = null; }
 function rodBtns() { const R = G.vara; return R.ph === 'bite' ? `<button class="job" data-a="puxar" style="font-size:20px">🐟 PUXE AGORA!</button>` : `<button class="alt" disabled>🎣 Esperando beliscar…</button><button class="alt" data-a="rodx">Recolher a linha</button>`; }
 function rodEnd() { if (G.vara && G.vara.bob) G.root.remove(G.vara.bob); G.vara = null; G.placeH = null; }
-function rodPull() { const R = G.vara; if (!R) return; if (R.ph !== 'bite') { toast('Cedo demais! O peixe fugiu.', 1200); rodEnd(); return; }
+function rodPull() { const R = G.vara; if (!R) return; if (R.ph !== 'bite') { avisaP('Cedo demais! O peixe fugiu.', 1500); rodEnd(); return; }
   const FI = G.fishI || H.fishInfo(), Z = FI.FZONE[R.zn][2]; let tot = 0; for (let i = 1; i < Z.length; i += 2) tot += Z[i]; let r = Math.random() * tot, sp = Z[0]; for (let i = 0; i < Z.length; i += 2) { r -= Z[i + 1]; if (r <= 0) { sp = Z[i]; break; } }
   const F = FI.FSP[sp], kg = Math.round((F[3] + (F[4] - F[3]) * Math.pow(Math.random(), 2.2)) * 10) / 10, res = H.fishAct('catch', { sp, kg });
-  emit(R.px, .8, R.pz, 18, '#bfe8ff', 0, 8, 0, 6, .8); G.shake = .4; toast(res.ok ? '🎣 ' + res.msg : res.msg, 2200); AU.sfx(res.ok ? 'coin' : 'lose'); rodEnd(); fishRefresh(); }
+  emit(R.px, .8, R.pz, 18, '#bfe8ff', 0, 8, 0, 6, .8); G.shake = .4; avisaP((res.ok ? '🎣 ' + res.msg : res.msg) + '\n💡 ' + DPES[nDP++ % DPES.length], 4200); AU.sfx(res.ok ? 'coin' : 'lose'); rodEnd(); fishRefresh(); }
 function fishStep(dt) {
   const c = G.car;
   if (G.vara) { const R = G.vara; R.t -= dt; R.bob.position.y = .4 + Math.sin(G.t * 3) * .08 - (R.ph === 'bite' ? .35 + Math.sin(G.t * 20) * .2 : 0);
     if (R.ph === 'wait' && R.t <= 0) { R.ph = 'bite'; R.t = 1.4; AU.sfx('tap'); emit(R.px, .6, R.pz, 10, '#bfe8ff', 0, 5, 0, 4, .6); G.placeH = null; }
-    else if (R.ph === 'bite' && R.t <= 0) { toast('🐟 Escapou! Tente de novo.', 1300); rodEnd(); }
+    else if (R.ph === 'bite' && R.t <= 0) { avisaP('🐟 Escapou! Tente de novo.', 1500); rodEnd(); }
     if (Math.abs(c.v) > 5) rodEnd(); }
   if (G.frame % 90 === 0 && (G.ride === 'pesca')) G.fishI = H.fishInfo();
   if (G.netG) G.netG.children.forEach((b, i) => { b.position.y = .5 + Math.sin(G.t * 1.6 + i) * .25; });
