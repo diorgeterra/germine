@@ -2198,11 +2198,11 @@ var GAMES={oficina:{src:'jogos/oficina/index.html',t:'🛠️ Oficina de Engenho
 var GAMEFROM='';
 function openGame(k,from){if(REMOTE)return;const G0=GAMES[k];if(!G0)return;if(G0.off){toast('🐶 O canil do Dog Rei está montado e esperando o jogo chegar. Em breve dá para jogar aqui!');return}GAMEFROM=from||'';const m=$('#gameM'),f=m.querySelector('iframe');$('#gameT').textContent=G0.t;$('#gameBack').textContent=from==='3d'?'🚗 Voltar ao carro':'⬅️ Voltar à fazenda';
   f.onload=()=>{try{if(window.claude&&!f.contentWindow.claude)f.contentWindow.claude=window.claude}catch(e){}};f.setAttribute('src',G0.src);m.hidden=false;document.body.style.overflow='hidden';try{if(F3)F3.active(false)}catch(e){}}
-function closeGame(){const m=$('#gameM'),f=m.querySelector('iframe');f.src='about:blank';f.removeAttribute('src');m.hidden=true;document.body.style.overflow='';try{$('#backCar').hidden=false}catch(e){}render()}
+function closeGame(){const m=$('#gameM'),f=m.querySelector('iframe');{const n=f.cloneNode(false);n.removeAttribute('src');f.replaceWith(n)}/* quadro novo: não deixa passos no histórico do voltar */m.hidden=true;document.body.style.overflow='';try{$('#backCar').hidden=false}catch(e){}render()}
 function openTreta(){if(REMOTE)return;const m=$('#tretaM'),f=m.querySelector('iframe');if(!f.getAttribute('src')||f.getAttribute('src')==='about:blank'){f.onload=()=>{try{if(window.claude&&!f.contentWindow.claude)f.contentWindow.claude=window.claude}catch(e){}};f.setAttribute('src','treta/index.html')}m.hidden=false;document.body.style.overflow='hidden'}
-function closeTreta(){const m=$('#tretaM'),f=m.querySelector('iframe');f.src='about:blank';f.removeAttribute('src');m.hidden=true;document.body.style.overflow='';$('#backCar').hidden=false}
-function closeTc(){const m=$('#tcM'),f=m.querySelector('iframe');f.src='about:blank';f.removeAttribute('src');m.hidden=true;document.body.style.overflow='';$('#backCar').hidden=false}
-function closeRebg(){const m=$('#rebgM'),f=m.querySelector('iframe');try{const w=f.contentWindow;if(w&&w.AudioContext){}}catch(e){}f.removeAttribute('src');f.src='about:blank';f.removeAttribute('src');m.hidden=true;document.body.style.overflow='';$('#backCar').hidden=false}
+function closeTreta(){const m=$('#tretaM'),f=m.querySelector('iframe');{const n=f.cloneNode(false);n.removeAttribute('src');f.replaceWith(n)}/* quadro novo: não deixa passos no histórico do voltar */m.hidden=true;document.body.style.overflow='';$('#backCar').hidden=false}
+function closeTc(){const m=$('#tcM'),f=m.querySelector('iframe');{const n=f.cloneNode(false);n.removeAttribute('src');f.replaceWith(n)}/* quadro novo: não deixa passos no histórico do voltar */m.hidden=true;document.body.style.overflow='';$('#backCar').hidden=false}
+function closeRebg(){const m=$('#rebgM'),f=m.querySelector('iframe');try{const w=f.contentWindow;if(w&&w.AudioContext){}}catch(e){}f.removeAttribute('src');{const n=f.cloneNode(false);n.removeAttribute('src');f.replaceWith(n)}/* quadro novo: não deixa passos no histórico do voltar */m.hidden=true;document.body.style.overflow='';$('#backCar').hidden=false}
 
 function putChest(p,k){if(p.chest||p.out||p.inv[k]<1)return;p.inv[k]--;p.chest={k,offers:[],day:S.day};log(`🧰 ${esc(p.name)} guardou um item secreto no baú.`);if(!p.bot)SFX.click();render()}
 function offerChest(p,o,k){const c=o.chest,pi=S.players.indexOf(p);if(!c||o===p||p.out||p.inv[k]<1||c.offers.some(x=>x.pi===pi))return;p.inv[k]--;c.offers.push({pi,k});log(`🧰 ${esc(p.name)} fez uma oferta secreta no baú de ${esc(o.name)} (${c.offers.length} oferta${c.offers.length>1?'s':''}).`);if(!p.bot)SFX.click();render()}
@@ -3585,6 +3585,24 @@ const n=netClick;netClick=function(t){if(t.id==='netCopy'){const s=`Vamos jogar 
  const cs=(new URLSearchParams(location.search).get('sala')||'').toUpperCase();if(/^[A-Z0-9]{5}$/.test(cs)){NET.ui.code=cs;try{history.replaceState(null,'',location.pathname)}catch(e){}
   const q=setInterval(()=>{if(document.getElementById('cartadaV')||document.getElementById('introM'))return;clearInterval(q);NET.ui.code=cs;AUL.feito.s_net=1;gxOpen('net');netUI();setTimeout(()=>{const j=document.getElementById('netJoin');if(j)j.scrollIntoView({block:'center'})},300);const v=document.getElementById('vovo');if(v)v.hidden=true;toast(`🌐 Convite para a sala ${cs}: escreva seu nome e toque em Entrar.`)},400)}}
 /* ===== v10: física nas máquinas, oficina de engenhocas, reboques, trens e carga; tudo compartilhado online (js3d/maquinas.js, comboio.js, fisrede.js) ===== */
+/* ===== v10.2: sair do celular do jogo (botão e gesto) e o gesto de voltar em todas as telas ===== */
+{const c=document.createElement('style');c.textContent='.pa-top{align-items:center}.pa-x{background:#c62f2f;color:#fff;border:2px solid #ffffff4d;border-radius:14px;min-height:44px;padding:0 16px;font:800 15px Nunito,Arial;touch-action:manipulation}.pa-x:active{background:#992020}.pa-top>span:nth-child(2){margin-left:auto;margin-right:10px}.pa-homebtn{bottom:0;width:190px;height:46px;background:none;touch-action:none}.pa-homebtn:after{content:"";position:absolute;left:25px;right:25px;top:20px;height:7px;border-radius:4px;background:#9a9a9a}';document.head.append(c);
+ const b=document.createElement('button');b.className='pa-x';b.id='phX2';b.textContent='✕ Fechar';b.setAttribute('aria-label','Fechar o celular');$('#phone .pa-top').append(b);b.onclick=e=>{e.stopPropagation();phoneClose()};
+ // arrastar a barra de baixo para cima também fecha
+ const h=$('#phX');let y0=null;h.addEventListener('pointerdown',e=>{y0=e.clientY;try{h.setPointerCapture(e.pointerId)}catch(q){}});h.addEventListener('pointermove',e=>{if(y0!=null&&y0-e.clientY>45){y0=null;phoneClose()}});for(const k of['pointerup','pointercancel'])h.addEventListener(k,()=>{y0=null})}
+// voltar: fecha só a tela de cima, uma por vez; devolve 'sair' quando não há mais nada aberto
+{const antes=window.onAndroidBack,ve=e=>{if(e.disabled)return 0;const r=e.getBoundingClientRect();if(r.width<8||r.height<8)return 0;const t=document.elementFromPoint(r.left+r.width/2,r.top+r.height/2);return!!t&&(t===e||e.contains(t))};
+ const fechar=()=>{const L=[...document.querySelectorAll('button')].filter(b=>!b.closest('.w3top')&&ve(b)),nm=b=>(b.getAttribute('aria-label')||b.textContent).trim(),A=L.filter(b=>/^(✕ ?|✖ ?|‹ ?|⬅️ ?)?(Fechar|Voltar)\b/i.test(nm(b)));if(A.length)return A[A.length-1];const X=L.filter(b=>/^[✕✖×]$/.test(nm(b)));return X.length===1?X[0]:null};
+ window.onAndroidBack=function(){const ab=s=>{const e=$(s);return e&&!e.hidden};
+  if(PH.open){if(PH.app!=='home'){if(MJA){try{MJA.morre()}catch(e){}MJA=null;try{if(naPista())M3D.debug().pausa=0}catch(e){}}PH.app='home';phoneRender()}else phoneClose();return'ok'}
+  if(ab('#gameM')){$('#gameClose').click();return'ok'}
+  if(!GAR.hidden||ab('#roulM')||ab('#byeM')||MN.open||ab('#tretaM')||ab('#regMap')||ab('#tcM')||ab('#rebgM')){antes();return'ok'}
+  const b=fechar();if(b){b.click();return'ok'}
+  if(ab('#w3d')||HM||S.raceOpen||S.casOpen||S.selLot||S.cityOpen){antes();return'ok'}
+  return'sair'};
+ // no navegador e no iPhone o gesto de voltar do sistema faz o mesmo, em vez de sair da página
+ if(!window.AppGermine&&window===window.top&&!/claude/i.test(location.hostname)){let arm=0;const poe=()=>{if(!arm)try{history.pushState({germine:1},'');arm=1}catch(e){}};addEventListener('pointerup',poe,true);
+  addEventListener('popstate',()=>{if(!arm)return;arm=0;if(window.onAndroidBack()==='sair')toast('Volte mais uma vez para sair do jogo.');else poe()})}}
 /* ===== v9.8: compartilhar no WhatsApp ===== */
 const zapSala=()=>NET.on&&NET.code&&(NET.role==='host'||NET.got)?NET.code:'';
 function zapTxt(){const c=zapSala(),cl=!(window.claude&&window.claude.firebase);
