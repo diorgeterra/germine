@@ -27,6 +27,7 @@ button:active,button.on{background:var(--a);color:#1b1b12}button:focus-visible,s
 #cred{justify-self:end;font-size:13px;text-shadow:0 1px 3px #000c,0 0 2px #000a;pointer-events:none!important}
 @media(min-width:800px){#acoes,#fer{flex-wrap:wrap}}
 @media(max-height:480px){#fogo{bottom:calc(env(safe-area-inset-bottom) + 178px);width:70px;height:70px}#toast{top:64px;max-width:34vw}#man{width:118px;height:118px}#pot{height:122px}#sob button{height:57px}#ped button{width:70px;height:56px;font-size:14px}}
+#avi.tem{background:#ffcf33;color:#1b1b12;border-radius:8px;padding:8px 10px;cursor:pointer;min-height:44px}#avi.tem small{display:block;margin-top:3px;opacity:.75;font-size:12px}
 </style></head><body>
 <canvas id="tela" aria-label="Mundo 3D da oficina"></canvas>
 <div id="luneta" hidden><svg viewBox="-52 -52 104 104" preserveAspectRatio="xMidYMid meet" style="overflow:visible" aria-hidden="true"><defs><mask id="lm"><rect x="-400" y="-400" width="800" height="800" fill="#fff"/><circle r="47" fill="#000"/></mask></defs><rect x="-400" y="-400" width="800" height="800" fill="#0b0f0c" mask="url(#lm)"/><circle r="47" fill="none" stroke="#000" stroke-width="1.2"/><path d="M-47 0H-5M5 0H47M0-47V-5M0 5V47" stroke="#000" stroke-width=".35"/><path d="M-3 6H3M-2.4 12H2.4M-1.8 18H1.8M-1.2 24H1.2" stroke="#000" stroke-width=".4"/><circle r=".5" fill="#d8402f"/></svg></div>
@@ -37,8 +38,8 @@ button:active,button.on{background:var(--a);color:#1b1b12}button:focus-visible,s
 <div id="dica" hidden><b id="dT"></b><span id="dX"></span><br><button id="dF">Fechar dicas</button></div>
 <div id="baixo">
  <div id="cred">Criado por Diorge Terra</div>
- <div id="bal"><div class="l"><span id="bF"></span><span id="bP"></span><span id="bT"></span></div><div class="bar"><i id="bB"></i></div><div id="avi"></div></div>
- <div class="fila" id="fer"><button id="fN">Novo projeto</button><button id="fP">Pôr</button><button id="fT">Tirar</button><button id="fC">Pintar</button><button id="fF">Fio</button><button id="fV"></button><button id="fE">Espelhar</button><button id="fD">Desfazer</button><select id="susp" aria-label="Amortecedor"></select><button id="fO">Voltar ao original</button></div>
+ <div id="bal"><div class="l"><span id="bF"></span><span id="bP"></span><span id="bT"></span></div><div class="bar"><i id="bB"></i></div><div id="avi" role="button" tabindex="0" aria-live="polite"></div></div>
+ <div class="fila" id="fer"><button id="fN">Novo projeto</button><button id="fP">Pôr</button><button id="fT">Tirar</button><button id="fC">Pintar</button><button id="fF">Fio e cano</button><button id="fV"></button><button id="fE">Espelhar</button><button id="fD">Desfazer</button><select id="susp" aria-label="Amortecedor"></select><button id="fO">Voltar ao original</button></div>
  <div class="fila" id="cat"></div>
  <div class="fila" id="pal"></div>
  <div class="fila" id="acoes"></div>

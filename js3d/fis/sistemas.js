@@ -1,7 +1,7 @@
 // ⚙️ Oficina — transmissão (engrenagens, eixos), fios e forças de voo.
 // Criado por Diorge Terra
 // Peça na ficha: [tipo, x, y, z, cor, virada]. virada: 0 frente, 1 cima, 2 esquerda, 3 trás, 4 baixo, 5 direita.
-// Fios na ficha: f: [[i, j], ...] (índices das peças). Sem fios, a ligação é automática.
+// Fios na ficha: f: [[i, j], ...] (índices das peças). Sem fios, o motor move as rodas sozinho; hélice e bateria precisam ser ligadas.
 const S2 = Math.SQRT1_2;
 export const VIRA = [{ x: 0, y: 0, z: 0, w: 1 }, { x: -S2, y: 0, z: 0, w: S2 }, { x: 0, y: S2, z: 0, w: S2 }, { x: 0, y: 1, z: 0, w: 0 }, { x: S2, y: 0, z: 0, w: S2 }, { x: 0, y: -S2, z: 0, w: S2 }];
 export const VIRADAS = ['para a frente', 'para cima', 'para a esquerda', 'para trás', 'para baixo', 'para a direita'];
@@ -32,8 +32,9 @@ export function rede(ks, fios, on, face, caixa) {
   const temMec = { r: 0, h: 0, m: 0, c: 0 }; for (const k of c.keys()) temMec[classe(k.P)] = 1; const ganha = (k, m) => !(c.get(k) || []).some(z => z.s === m);
   if (fios.length) { const g = new Map(); for (const [a, b] of fios) if (por.has(a) && por.has(b)) { (g.get(a) || g.set(a, []).get(a)).push(b); (g.get(b) || g.set(b, []).get(b)).push(a); }
     for (const m of fontes) { const ok = new Set([m.i]), fl = [m.i]; while (fl.length) { const i = fl.pop(), k = por.get(i); if (k.P.chave && !on[k.P.chave]) continue; if (k !== m && cons(k.P) && ganha(k, m)) liga(k, m, null, .85); for (const j of g.get(i) || []) if (!ok.has(j)) { ok.add(j); fl.push(j); } } }
-  } else for (const m of fontes) if (!trav.includes(m)) for (const k of vivos) if (cons(k.P) && !temMec[classe(k.P)]) liga(k, m, null, k.P.D ? .85 : 1);
-  if (!fios.length) for (const k of vivos) if (k.P.mf && !c.has(k)) c.set(k, []);
+  } // roda é a única que o motor move sozinho (tem câmbio embutido); hélice, rotor e bateria precisam de contato, engrenagem ou fio
+  if (!vivos.some(k => k.P.roda && c.has(k))) for (const m of fontes) if (!trav.includes(m) && !m.P.bat) for (const k of vivos) if (k.P.roda && cons(k.P)) liga(k, m, null, 1);
+  for (const k of vivos) if (k.P.mf && !c.has(k)) c.set(k, []);
   return { c, giro, trav, sem: vivos.filter(k => cons(k.P) && !c.has(k) && !(k.P.roda && temMec.r)) };
 }
 

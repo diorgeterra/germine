@@ -150,7 +150,7 @@ export const FICHAS = {
   helicoptero: { n: 'Helicóptero', susp: 'normal', p: [
     ['cockpit', -1, 0, 1, '#e8c341'], ['fuselagem', -1, 0, -3, '#e8c341'], ['fuselagem', -1, 0, -7, '#e8c341'], ['cauda', -1, 0, -11, '#e8c341'], ['rotorCauda', 1, 0, -11],
     ['trelica', 1, 1, -2, null, 2], ['trelica', -5, 1, -2, null, 2], ['motorA', 3, 2, -3], ['motorA', -5, 2, -3], ['engP', 3, 4, -2, null, 1], ['engP', -5, 4, -2, null, 1],
-    ['engG', -3, 4, -4, null, 1], ['rotor', -1, 5, -2], ['esqui', 1, -2, -5], ['esqui', -2, -2, -5], ['gancho', -1, -1, -1]] },
+    ['engG', -3, 4, -4, null, 1], ['rotor', -1, 5, -2], ['esqui', 1, -2, -5], ['esqui', -2, -2, -5], ['gancho', -1, -1, -1]], f: [[7, 4]] },
   foguete: { n: 'Nave foguete', susp: 'normal', p: [
     ['capsula', -2, 10, -2], ['tanqueC', -2, 6, -2, null, 1], ['tanqueC', -2, 2, -2, null, 1], ['motorFoguete', -1, 0, -1, null, 1], ['perna', 2, -1, -2], ['perna', -4, -1, -2], ['perna', 2, -1, 1], ['perna', -4, -1, 1], ['paraquedas', -1, 14, -1]] },
   drone: { n: 'Drone com fios', susp: 'normal', p: [
@@ -165,7 +165,7 @@ export const FICHAS = {
     ['chassi', -2, 0, -4], ['chassi', -2, 0, 0], ['longarina', -1, 0, 4], ['rodaM', 2, -2, -4], ['rodaM', -3, -2, -4], ['rodaM', 2, -2, -1], ['rodaM', -3, -2, -1], ['tanqueInf', -2, 1, -4]] },
   blindado: { n: 'Blindado', susp: 'reforcado', p: [
     ['cabine', -3, 1, 3, '#6b7a4a'], ['chassi', -2, 0, 4], ['chassi', -2, 0, 0], ['chassi', -2, 0, -4], ['chassi', -2, 0, -8], ['motorG', -2, 0, 8, '#6b7a4a'], ['rodaM', 2, -2, 5], ['rodaM', -3, -2, 5], ['rodaM', 2, -2, -4], ['rodaM', -3, -2, -4], ['rodaM', 2, -2, -7], ['rodaM', -3, -2, -7],
-    ['parachoque', -3, 0, 11, '#59636d'], ['peso', -2, 1, 2], ['chassi', -2, 1, -2, '#6b7a4a'], ['chassi', -2, 2, -2, '#6b7a4a'], ['chassi', -2, 3, -2, '#6b7a4a'], ['chassi', -2, 4, -2, '#6b7a4a'], ['canhao', -2, 5, -2], ['chassi', -2, 1, -6, '#6b7a4a'], ['tqDie', -1, 2, -6], ['metralhadora', 1, 6, 4], ['engate', -1, 0, -9]] },
+    ['parachoque', -3, 0, 11, '#59636d'], ['peso', -2, 1, 2], ['chassi', -2, 1, -2, '#6b7a4a'], ['chassi', -2, 2, -2, '#6b7a4a'], ['chassi', -2, 3, -2, '#6b7a4a'], ['chassi', -2, 4, -2, '#6b7a4a'], ['canhao', -2, 5, -2], ['chassi', -2, 1, -6, '#6b7a4a'], ['tqDie', -1, 2, -6], ['metralhadora', 1, 6, 4], ['engate', -1, 0, -9]], f: [[20, 5]] },
   bombeiro: { n: 'Caminhão de bombeiro', susp: 'reforcado', p: [
     ['cabine', -3, 1, 4], ['chassi', -2, 0, 4], ['chassi', -2, 0, 0], ['chassi', -2, 0, -4], ['chassi', -2, 0, -8], ['motorG', -2, 0, 8], ['rodaM', 2, -2, 5], ['rodaM', -3, -2, 5], ['rodaM', 2, -2, -4], ['rodaM', -3, -2, -4], ['rodaM', 2, -2, -7], ['rodaM', -3, -2, -7],
     ['parachoque', -3, 0, 11], ['tanque', -2, 1, -5, '#d8402f'], ['jato', -1, 5, 0 - 3], ['engate', -1, 0, -9]] },
@@ -197,7 +197,7 @@ export function face(p, q) { // eixo da face em que duas peças encostam, ou -1 
   const rl = t => PECAS[t].roda && !PECAS[t].trem; return n !== 1 || (rl(p[0]) || rl(q[0])) && f !== 0 ? -1 : f;
 }
 export const encosta = (p, q) => face(p, q) >= 0;
-export const redeDe = (ks, fios, on) => rede(ks, fios || [], on || {}, face, caixa);
+export const redeDe = (ks, fios, on) => { const T = new Set(ks.filter(k => k.P.opaco).map(k => k.i)); return rede(ks, (fios || []).filter(([a, b]) => !T.has(a) && !T.has(b)), on || {}, face, caixa); }; // cano de combustível não é fio
 export const meioRoda = (P, c) => P.trem ? v3(c.x, c.y - P.t[1] * C / 2 + P.roda, c.z) : c;
 export function ligados(ps, raiz = 0) { const ok = new Set([raiz]), fila = [raiz]; while (fila.length) { const i = fila.pop(); ps.forEach((q, j) => { if (!ok.has(j) && encosta(ps[i], q)) { ok.add(j); fila.push(j); } }); } return ok; }
 export function balanco(f) { // peso total, centro de massa e quanto cada eixo carrega
@@ -344,10 +344,10 @@ class Veiculo {
   granel() { return this.pecas.filter(k => k.preso && k.gran); }
   comboio() { const L = [this]; let a = this; while (a.rebo && L.length < 12) { a = a.rebo; L.push(a); } return L; }
   /* ----- força e voo ----- */
-  tanquesDe(k) { const q = k.tipo === 'motorA' ? ['gasolina', 'etanol'] : ['diesel']; return this.pecas.filter(t => t.preso && t.P.opaco && t.agua && q.includes(t.agua.liq) && t.agua.q > .05); }
+  tanquesDe(k) { const q = k.tipo === 'motorA' ? ['gasolina', 'etanol'] : ['diesel']; if (!k.canos) { const v = k.canos = new Set(), fl = [k]; while (fl.length) { const a = fl.pop(); for (const t of this.pecas) if (t.P.opaco && t.preso && !v.has(t) && (this.viz.get(a).includes(t) || this.fios.some(([x, y]) => x === a.i && y === t.i || y === a.i && x === t.i))) { v.add(t); fl.push(t); } } } return [...k.canos].filter(t => t.preso && t.agua && q.includes(t.agua.liq) && t.agua.q > .05); }
   forcaDe(k) { return k.P.bat && k.bat <= 0 || !k.P.bat && this.usaTq && !k.temC ? 0 : k.P.kw * (1 - k.dano * .6); }
   refaz() { // recalcula transmissão, fios, inércia e o que o veículo sabe fazer
-    this.sujo = false; this.rd = redeDe(this.pecas, this.fios, this.on); const ps = this.pecas.filter(k => k.preso), b = this.chassi.body; this.pesos = new Map();
+    this.sujo = false; for (const k of this.pecas) k.canos = null; this.rd = redeDe(this.pecas, this.fios, this.on); const ps = this.pecas.filter(k => k.preso), b = this.chassi.body; this.pesos = new Map();
     this.sup = ps.filter(k => k.P.S); this.usaTq = this.pecas.some(k => k.P.opaco); this.cx0 = null; this.rots = ps.filter(k => k.P.D && !k.P.cauda && k.d.y > .9); this.hels = ps.filter(k => k.P.D && !k.P.cauda && k.d.y <= .9); this.caudas = ps.filter(k => k.P.cauda); this.mfs = ps.filter(k => k.P.mf); this.tqs = ps.filter(k => k.P.comb); this.temAsa = this.sup.filter(k => k.P.camb > 0).length > 1;
     const mz = this.rots.reduce((s, k) => s + k.c.z, 0) / (this.rots.length || 1); this.rots.forEach(k => k.sg = this.rots.length > 1 ? (k.c.x >= 0 ? 1 : -1) * (k.c.z >= mz - .01 ? 1 : -1) : 1); this.hels.forEach((k, i) => k.sg = i % 2 ? -1 : 1); this.voa = !this.ficha.reboque && (this.rots.length > 0 || this.temAsa || this.mfs.some(k => k.d.y > .9));
     b.recomputeMassPropertiesFromColliders(); this.com = { ...b.localCom() }; const I = v3(40, 40, 40); let w = [0, 0], h = [0, 0], l = [0, 0]; for (const k of ps) { const m = k.P.m + k.comb + (k.agua ? k.agua.q : 0) + (k.gran ? k.gran.q : 0), d = sub(k.c, this.com), [a, e, z] = k.t.map(x => x * C); I.x += m * (d.y * d.y + d.z * d.z + (e * e + z * z) / 12); I.y += m * (d.x * d.x + d.z * d.z + (a * a + z * z) / 12); I.z += m * (d.x * d.x + d.y * d.y + (a * a + e * e) / 12); if (!k.P.S && !k.P.D && !k.P.trem && !k.P.T) { w = [Math.min(w[0], k.c.x - a / 2), Math.max(w[1], k.c.x + a / 2)]; h = [Math.min(h[0], k.c.y - e / 2), Math.max(h[1], k.c.y + e / 2)]; l = [Math.min(l[0], k.c.z - z / 2), Math.max(l[1], k.c.z + z / 2)]; } }
