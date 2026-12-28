@@ -3269,7 +3269,7 @@ Object.assign(NET,{fila:Promise.resolve(),snap:null,voo:null,
    if(fr===this.me||(g&&g.peer!==X.peer&&vivo(g.peer))){this.raw({t:'troca',p:X.peer},fr);return}
    if(!g){if(Object.keys(this.guests).length>=NMAX-1){this.raw({t:'deny',why:`A sala está cheia (${NMAX} jogadores).`},fr);return}
     const L=S.players,bom=(p,i)=>i>0&&p.bot&&!p.net&&!p.lost;let seat=L.findIndex((p,i)=>bom(p,i)&&p.netWas===fr);const volta=seat>0;if(seat<0)seat=L.findIndex((p,i)=>bom(p,i)&&!p.out&&!p.netWas);if(seat<0)seat=L.findIndex((p,i)=>bom(p,i)&&!p.out);if(seat<0){this.raw({t:'deny',why:'Não há fazenda livre nesta partida.'},fr);return}
-    const p=L[seat],nm=String(X.name||'').replace(/[<>&"'`]/g,'').trim().slice(0,14)||('Jogador '+(seat+1));p.botName=p.botName||p.name;p.bot=false;p.net=fr;p.netWas=null;p.name=p.netNome=nm;p.tut=9;
+    const p=L[seat],nm=String(X.name||'').replace(/[<>&"'`]/g,'').trim().slice(0,14)||('Jogador '+(seat+1));p.botName=p.botName||p.name;p.bot=false;p.net=fr;p.netWas=null;p.name=p.netNome=nm;p.tut=9;{const g=p.garage=p.garage||{};if(!Object.values(g).some(Boolean)){g.carro=true;p.carSel='carro'}}
     if(!volta||p.vz==null){const us=new Set(L.filter((q,i)=>q!==p&&(i===0||q.net)&&q.vz!=null).map(q=>q.vz));us.add(0);const gu=new Set(L.filter(q=>q!==p&&q.netWas&&q.vz!=null).map(q=>q.vz));let v=[1,2,3,4,5].find(i=>!us.has(i)&&!gu.has(i));if(v==null){v=[1,2,3,4,5].find(i=>!us.has(i));L.forEach(q=>{if(q!==p&&!q.net&&q.vz===v&&q!==L[0])q.vz=null})}p.vz=v}
     g=this.guests[fr]={seat,peer:X.peer,name:nm};plrBase(false,seat);log(`🌐 ${esc(nm)} ${volta?'voltou para':'entrou na'} partida (fazenda ${seat+1}).`);toast(`🌐 ${nm} ${volta?'voltou':'entrou'}! Casa ${p.vz+1} do bairro.`);SFX.good()}
    g.peer=X.peer;this.full(fr);render();return}
