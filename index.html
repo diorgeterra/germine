@@ -3570,6 +3570,20 @@ if(window.claude&&window.claude.firebase){const o=NET.join;NET.join=async functi
 const n=netClick;netClick=function(t){if(t.id==='netCopy'){const s=`Vamos jogar Diga, Ordene, Germine! online 🌱 Entre pelo link, no celular ou no computador: ${SITE}?sala=${NET.code}  Se já tem o aplicativo, vá em 🧺 Tudo › Jogar com amigos e digite o código ${NET.code}`;try{navigator.clipboard.writeText(s).then(()=>toast('📋 Convite copiado!'),()=>toast(s))}catch(e){toast(s)}return true}return n(t)};
  const cs=(new URLSearchParams(location.search).get('sala')||'').toUpperCase();if(/^[A-Z0-9]{5}$/.test(cs)){NET.ui.code=cs;try{history.replaceState(null,'',location.pathname)}catch(e){}
   const q=setInterval(()=>{if(document.getElementById('cartadaV')||document.getElementById('introM'))return;clearInterval(q);NET.ui.code=cs;AUL.feito.s_net=1;gxOpen('net');netUI();setTimeout(()=>{const j=document.getElementById('netJoin');if(j)j.scrollIntoView({block:'center'})},300);const v=document.getElementById('vovo');if(v)v.hidden=true;toast(`🌐 Convite para a sala ${cs}: escreva seu nome e toque em Entrar.`)},400)}}
+/* ===== v9.8: compartilhar no WhatsApp ===== */
+const zapSala=()=>NET.on&&NET.code&&(NET.role==='host'||NET.got)?NET.code:'';
+function zapTxt(){const c=zapSala(),cl=!(window.claude&&window.claude.firebase);
+ if(c&&cl)return`🌱 Vem jogar comigo! Diga, Ordene, Germine! é um jogo de fazenda online.\nAbra ${GAMEURL} , vá em Jogar com amigos e digite o código ${c}`;
+ if(c)return`🌱 Vem jogar comigo! Estou na sala *${c}* de Diga, Ordene, Germine!\nÉ só tocar no link, escrever seu nome e entrar: ${SITE}?sala=${c}`;
+ return`🌱 Conheça Diga, Ordene, Germine!, um jogo de fazenda para jogar sozinho ou online com amigos. Funciona no celular e no computador, sem instalar: ${SITE}`}
+const zapUrl=()=>'https://wa.me/?text='+encodeURIComponent(zapTxt());window.zapGermine=zapUrl;
+const zapB=(t,x)=>`<a class="btn zap9" href="${zapUrl()}" target="_blank" rel="noopener"${x||''}>💬 ${t}</a>`;
+{const c=document.createElement('style');c.textContent='.btn.zap9,#gxGrid .zap9{background:#0b7a4b;color:#fff;border-color:#064a2d;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:6px;text-align:center;min-height:48px}#gxGrid .zap9{grid-column:1/-1;margin:0;border:3px solid #064a2d;border-radius:18px;font-weight:900;font-size:16px;padding:8px 14px}';document.head.append(c)}
+{const o=netHTML;netHTML=function(){let h=o();if(NET.role==='guest'&&!NET.got)return h;const c=zapSala();
+ if(c)return h.replace('<div class="row" style="flex-wrap:wrap"><button class="btn" data-n9="plc">',`<div class="row" style="margin:10px 0">${zapB('Convidar pelo WhatsApp',' style="flex:1"')}</div>$&`);
+ return h+`<h3 style="margin:14px 0 4px">📣 Mostrar o jogo para alguém</h3><div class="row" style="flex-wrap:wrap;gap:8px">${zapB('Compartilhar no WhatsApp',' style="flex:1 1 220px"')}<button class="btn alt" id="zapCopia">📋 Copiar link</button></div>`}}
+{const o=netClick;netClick=function(t){if(t.id==='zapCopia'){try{navigator.clipboard.writeText(SITE).then(()=>toast('📋 Link copiado!'),()=>toast(SITE))}catch(e){toast(SITE)}return true}return o(t)}}
+{const o=gxOpen;gxOpen=function(k){o(k);if(k==='mais'&&!$('#gxGrid .zap9'))$('#gxGrid').insertAdjacentHTML('afterbegin',zapB(zapSala()?'Convidar para a sala no WhatsApp':'Compartilhar no WhatsApp'))}}
 setTimeout(gxBack,1800);
 wheel();tables();if(loadSave()){NET.role=null;LIVES={};initLife();S.players.forEach(p=>{if(p.net){p.net=null;p.bot=true;p.name=p.botName||p.name}});setTimeout(()=>toast('💾 Continuando o jogo salvo de onde você parou.',{force:true}),600)}else{newGame();setTimeout(showIntro,900)}setTimeout(()=>{try{boxBadge()}catch(e){}},50);wheel();resize();requestAnimationFrame(frame);
 }
