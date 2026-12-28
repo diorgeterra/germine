@@ -1,0 +1,51 @@
+<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>Oficina de Engenhocas</title>
+<meta name="claude:search" content="Jogo 3D de montar tratores, caminhões, aviões, helicópteros, drones e foguetes peça por peça, dirigir e voar com física real, parecido com Scrap Mechanic e Brick Rigs. Tem carga pesada, galão e tanque d'água que balançam, amortecedor, caçamba com pistão, pá com garra, asas, hélices, engrenagens, fios, explosões, fogo, prédios que desabam, estande de tiro, batida que solta peças e conserto. Também chamado de Oficina ou sandbox de veículos.">
+<link rel="icon" href="data:,"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;700&display=swap">
+<style>
+:root{color-scheme:dark;--p:#17301f;--p2:#24482f;--t:#fff;--a:#ffcf33;--r:#d8402f}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#9fd0ea;color:var(--t);font:500 15px/1.25 'Saira Semi Condensed',system-ui,sans-serif;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+button,select{font:inherit;color:var(--t);background:var(--p);border:0;border-radius:10px;min-height:44px;padding:0 13px;touch-action:manipulation;cursor:pointer}
+button:active,button.on{background:var(--a);color:#1b1b12}button:focus-visible,select:focus-visible{outline:3px solid var(--a);outline-offset:2px}
+[hidden]{display:none!important}
+#topo{position:fixed;inset:calc(env(safe-area-inset-top) + 8px) 8px auto;display:flex;gap:6px;align-items:center;pointer-events:none}#topo>*{pointer-events:auto}
+#abas{display:flex;flex:none;background:var(--p);border-radius:10px}#abas button{background:none;padding:0 11px}#abas button.on{background:var(--a)}
+#qual{flex:0 1 170px;padding:0 6px}.ic{width:44px;padding:0;font-weight:700;font-size:19px}.ic svg{width:25px;height:25px;fill:currentColor;display:block;margin:auto}#som .off,#som.mudo .on{display:none}#som.mudo .off{display:inline}#topo .fim{margin-left:auto}
+#info{position:fixed;top:calc(env(safe-area-inset-top) + 60px);left:8px;pointer-events:none;background:#17301fd9;border-radius:10px;padding:7px 11px;display:grid;grid-template-columns:auto auto;gap:1px 10px;font-size:14px}#info b{font-weight:700;text-align:right;font-variant-numeric:tabular-nums}
+#dica{position:fixed;top:calc(env(safe-area-inset-top) + 60px);right:8px;width:min(230px,49vw);background:var(--a);color:#1b1b12;border-radius:10px;padding:8px 11px;font-size:14px}#dica b{display:block;font-size:13px}#dica button{min-height:44px;padding:0 10px;margin:6px 0 0;background:#1b1b12;color:#fff}
+#baixo{position:fixed;inset:auto 0 0;padding:0 8px calc(env(safe-area-inset-bottom) + 10px);display:grid;gap:8px;pointer-events:none}#baixo>*{pointer-events:auto}
+.fila{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none}.fila>*{flex:none}.fila::-webkit-scrollbar{display:none}
+#ped{display:flex;justify-content:space-between;pointer-events:none!important}#ped div{display:flex;gap:8px;pointer-events:auto}#ped button{width:74px;height:74px;font-weight:700;font-size:15px;padding:0;touch-action:none;background:#17301fe0}#ped button:active,#ped button.on{background:var(--a)}#ped svg{width:34px;height:34px;fill:currentColor;display:block;margin:auto}
+.seg{touch-action:none}#ped #esqV,#ped #dirV{align-items:end}#man{width:138px;height:138px;border-radius:50%;background:#17301fc9;position:relative;touch-action:none;box-shadow:inset 0 0 0 2px #ffffff2e}#man i{position:absolute;left:50%;top:50%;width:62px;height:62px;margin:-31px;border-radius:50%;background:var(--a)}#man span{position:absolute;left:0;right:0;text-align:center;font-size:13px;pointer-events:none}#man .b{top:6px}#man .c{bottom:6px}#pot{width:66px;height:158px;border-radius:14px;background:#17301fc9;position:relative;overflow:hidden;touch-action:none;box-shadow:inset 0 0 0 2px #ffffff2e}#pot i{position:absolute;inset:auto 0 0;background:var(--a);height:0}#pot b{position:absolute;inset:8px 0 auto;text-align:center;font-size:14px;line-height:1.15;text-shadow:0 1px 3px #000}#luneta{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}#luneta svg{width:100%;height:100%;display:block}#mira{position:fixed;left:50%;top:44%;width:26px;height:26px;margin:-13px;pointer-events:none;border:2px solid #fff;border-radius:50%;box-shadow:0 0 3px #000,inset 0 0 3px #000}#mira::after{content:'';position:absolute;inset:9px;border-radius:50%;background:var(--r)}#fogo{position:fixed;right:10px;bottom:calc(env(safe-area-inset-bottom) + 246px);width:84px;height:84px;border-radius:50%;background:var(--r);font-weight:700;touch-action:none;padding:0;z-index:2}#fogo:active,#fogo.on{background:var(--a)}#apeB{align-items:end}#ped #sob:not([hidden]){display:grid}#sob button{height:75px}
+#pal button{display:grid;align-content:center;text-align:left;min-height:54px;border-radius:10px;line-height:1.2}#pal small{font-size:13px;opacity:.8}
+#bal{background:#17301fe8;border-radius:10px;padding:8px 11px;display:grid;gap:5px;max-width:460px}#bal .bar{height:12px;border-radius:6px;background:#3f7fc4;overflow:hidden}#bal .bar i{display:block;height:100%;background:var(--a)}#bal .l{display:flex;justify-content:space-between;gap:8px;font-size:14px}#avi{color:#ffd9a0;font-size:14px}
+#folha{position:fixed;inset:auto 0 0;background:var(--p);border-radius:16px 16px 0 0;padding:14px 12px calc(env(safe-area-inset-bottom) + 14px);display:grid;gap:8px;max-height:72vh;overflow:auto}#folha h2{margin:0;font-size:19px}#folha .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}#folha .g button{padding:8px 12px;line-height:1.2;background:var(--p2);min-height:54px;text-align:left}#folha .g small{display:block;font-size:13px;opacity:.8}#folha p{margin:0;font-size:15px}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 236px);z-index:3;transform:translateX(-50%);background:#17301ff0;border-radius:10px;padding:9px 14px;pointer-events:none;max-width:86vw;text-align:center}
+#carr{position:fixed;inset:0;display:grid;place-content:center;text-align:center;background:var(--p);font-size:17px;padding:20px}#carr h1{margin:0 0 6px;font-size:36px;line-height:1.05}
+#cred{justify-self:end;font-size:13px;text-shadow:0 1px 3px #000c,0 0 2px #000a;pointer-events:none!important}
+@media(min-width:800px){#acoes,#fer{flex-wrap:wrap}}
+@media(max-height:480px){#fogo{bottom:calc(env(safe-area-inset-bottom) + 178px);width:70px;height:70px}#toast{top:64px;max-width:34vw}#man{width:118px;height:118px}#pot{height:122px}#sob button{height:57px}#ped button{width:70px;height:56px;font-size:14px}}
+</style></head><body>
+<canvas id="tela" aria-label="Mundo 3D da oficina"></canvas>
+<div id="luneta" hidden><svg viewBox="-52 -52 104 104" preserveAspectRatio="xMidYMid meet" style="overflow:visible" aria-hidden="true"><defs><mask id="lm"><rect x="-400" y="-400" width="800" height="800" fill="#fff"/><circle r="47" fill="#000"/></mask></defs><rect x="-400" y="-400" width="800" height="800" fill="#0b0f0c" mask="url(#lm)"/><circle r="47" fill="none" stroke="#000" stroke-width="1.2"/><path d="M-47 0H-5M5 0H47M0-47V-5M0 5V47" stroke="#000" stroke-width=".35"/><path d="M-3 6H3M-2.4 12H2.4M-1.8 18H1.8M-1.2 24H1.2" stroke="#000" stroke-width=".4"/><circle r=".5" fill="#d8402f"/></svg></div>
+<div id="mira" hidden></div>
+<button id="fogo" hidden>Atirar</button>
+<div id="topo"><div id="abas"><button id="aM">Montar</button><button id="aD">Dirigir</button></div><select id="qual" aria-label="Veículo"></select><button id="som" class="fim ic"><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path class="on" d="M16 8.2a5 5 0 0 1 0 7.6M18.5 5.5a9 9 0 0 1 0 13" fill="none" stroke="currentColor" stroke-width="2"/><path class="off" d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2"/></svg></button><button id="ajuda" class="ic" aria-label="Ajuda">?</button></div>
+<div id="info"></div>
+<div id="dica" hidden><b id="dT"></b><span id="dX"></span><br><button id="dF">Fechar dicas</button></div>
+<div id="baixo">
+ <div id="cred">Criado por Diorge Terra</div>
+ <div id="bal"><div class="l"><span id="bF"></span><span id="bP"></span><span id="bT"></span></div><div class="bar"><i id="bB"></i></div><div id="avi"></div></div>
+ <div class="fila" id="fer"><button id="fN">Novo projeto</button><button id="fP">Pôr</button><button id="fT">Tirar</button><button id="fC">Pintar</button><button id="fF">Fio</button><button id="fV"></button><button id="fE">Espelhar</button><button id="fD">Desfazer</button><select id="susp" aria-label="Amortecedor"></select><button id="fO">Voltar ao original</button></div>
+ <div class="fila" id="cat"></div>
+ <div class="fila" id="pal"></div>
+ <div class="fila" id="acoes"></div>
+ <div id="ped"><div id="esqV"><div id="man" role="application" aria-label="Manche"><span class="b" id="mB"></span><i></i><span class="c" id="mC"></span></div></div><div class="ter"><button data-k="esq" aria-label="Virar à esquerda"><svg viewBox="0 0 24 24"><path d="M16 4 6 12l10 8z"/></svg></button><button data-k="dir" aria-label="Virar à direita"><svg viewBox="0 0 24 24"><path d="m8 4 10 8-10 8z"/></svg></button></div><div id="apeB" hidden><button id="mirar">Mirar</button><button data-k="pula">Pular</button></div><div class="ter"><button data-k="re">Freio e ré</button><button data-k="ac">Acelerar</button></div><div id="dirV"><button data-k="fr" id="bFr">Freio</button><div id="pot" role="slider" aria-label="Potência" aria-valuemin="0" aria-valuemax="100" tabindex="0"><i></i><b>Potência<br><span id="pT">0%</span></b></div><div id="sob"><button data-k="su">Subir</button><button data-k="dc">Descer</button></div></div></div>
+</div>
+<div id="folha" hidden></div><div id="toast" role="status" hidden></div>
+<div id="carr"><h1>Oficina de Engenhocas</h1><span id="cT">Carregando a física…</span></div>
+<script type="importmap">{"imports":{"three":"../../js3d/three.module.js"}}</script>
+<script type="module" src="jogo.js"></script>
+</body></html>

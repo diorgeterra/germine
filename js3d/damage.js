@@ -58,7 +58,7 @@ function prep(c) {
   const skip = new Set(); (obj.userData.wheels || []).forEach(w => w.traverse(o => skip.add(o)));
   obj.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert(), list = [], box = new THREE.Box3();
   obj.traverse(o => {
-    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || skip.has(o) || (o.geometry && o.geometry.userData.kit) || o.userData.xmas || !o.geometry || !o.geometry.attributes.position) return;
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || skip.has(o) || o.userData.xmas || !o.geometry || !o.geometry.attributes.position) return; if (o.geometry.userData.kit) { o.geometry = o.geometry.clone(); o.geometry.userData = {}; } // cópia só deste carro: as peças do kit são de todos
     let p = o.parent; while (p && p !== obj) { if (p.userData && p.userData.xmasRoot) return; p = p.parent; }
     const n = o.geometry.attributes.position.count; if (n < 8 || n > 80000) return;
     o.geometry.computeBoundingBox(); const bs = o.geometry.boundingBox.getSize(new THREE.Vector3()), big = Math.max(bs.x, bs.y, bs.z);
@@ -106,7 +106,7 @@ export function dent(c, side, k = .5) {
   const s = side.clone().normalize(), pt = new THREE.Vector3(mid.x + s.x * size.x * .5, box.min.y + size.y * (.42 + Math.random() * .3), mid.z + s.z * size.z * .5);
   pt.x += (Math.random() - .5) * size.x * .25 * (1 - Math.abs(s.x)); pt.z += (Math.random() - .5) * size.z * .2 * (1 - Math.abs(s.z));
   dentLocal(D, pt, s.clone().multiplyScalar(-1), Math.min(1, k)); rewrite(D);
-  if (k >= .55 && Math.random() < .5 + k * .5) { c.obj.updateMatrixWorld(true); shatter(c, c.obj.localToWorld(pt.clone())); }
+  if (k >= .72 && Math.random() < .3 + k * .6) { c.obj.updateMatrixWorld(true); shatter(c, c.obj.localToWorld(pt.clone())); }
 }
 // pancada a partir de um ponto do mundo (míssil, soco, explosão)
 export function hitWorld(c, wx, wz, k) {
@@ -155,7 +155,7 @@ function piecesStep(dt) {
 
 /* ---------------- consertar (respawn, box, mecânico) ---------------- */
 export function reset(c) {
-  if (!c || !c.obj) return; const obj = c.obj, D = obj.userData.dmg;
+  if (!c || !c.obj) return; const obj = c.obj, D = obj.userData.dmg; c.pch = null; for (const g of obj.userData.buraco || []) g.parent && g.parent.remove(g); obj.userData.buraco = null; // para-choque de volta
   for (let k = PIECES.length - 1; k >= 0; k--) if (PIECES[k].c === c) { const o = PIECES[k].o; o.parent && o.parent.remove(o); PIECES.splice(k, 1); }
   if (obj.userData.split) { obj.userData.split = false; obj.visible = true; }
   restoreGlass(obj);
@@ -196,7 +196,7 @@ export function step(cars, dt, opt = {}) {
     // aceleração no próprio carrinho: freada brusca/pancada lateral = amassado do lado que bateu
     const p = obj.getWorldPosition(V1); obj.getWorldQuaternion(Q1);
     if (D.prev) { const v = V2.copy(p).sub(D.prev).divideScalar(dt).applyQuaternion(Q1.clone().invert()); if (v.length() < 300) { const acc = v.clone().sub(D.vl).divideScalar(dt); acc.y = 0; const A = acc.length(); D.vl.lerp(v, .6);
-      if (A > 650 && A < 9000 && D.cd <= 0 && !(c.blink > 0) && !opt.noDent) { D.cd = .18; const k = Math.min(1, (A - 650) / 2600); dent(c, acc.clone().multiplyScalar(-1), k); if (k > .45) { const wp = obj.getWorldPosition(new THREE.Vector3()); spark(wp.x, wp.y + 1, wp.z, 10 + k * 20, 0, 0, 1.2); } } } else D.vl.set(0, 0, 0); }
+      if (A > 1100 && A < 9000 && D.cd <= 0 && !(c.blink > 0) && !opt.noDent) { D.cd = .18; const k = Math.min(1, (A - 1100) / 3600); dent(c, acc.clone().multiplyScalar(-1), k); if (k > .45) { const wp = obj.getWorldPosition(new THREE.Vector3()); spark(wp.x, wp.y + 1, wp.z, 10 + k * 20, 0, 0, 1.2); } } } else D.vl.set(0, 0, 0); }
     D.prev = (D.prev || new THREE.Vector3()).copy(p);
     // dano crítico: abaixo de 35% de vida o chassi torce e empena
     if (c.hp != null && opt.hpOn) setTwist(D, c.hp < 35 ? Math.min(1, (35 - Math.max(0, c.hp)) / 35) : 0);

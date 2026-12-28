@@ -122,7 +122,7 @@ function roadSideOf(l, D) { // de que lado do terreno passa uma rua (porta e fai
   const R = (x, y) => D.roadX.includes(x) || (D.roadY.includes(y) && x >= 0 && x < D.CN);
   if (R(l.x, l.y + 1)) return [0, 1]; if (R(l.x, l.y - 1)) return [0, -1]; if (R(l.x + 1, l.y)) return [1, 0]; if (R(l.x - 1, l.y)) return [-1, 0]; return [0, 1];
 }
-const ABX = () => ({ lamp: (p, x, z, r) => lamp(p, x, z, r), tod: () => DN.tod(), viaja: () => AB.CD.viajando(), render: () => desenhaTudo(), alvos: () => gpsTargets(), rota: (x0, z0, x1, z1) => { if (!G.graph) buildGraph(); const p = astar(nearestNode(x0, z0), nearestNode(x1, z1)); return p ? [[x0, z0]].concat(p.map(i => [G.graph[i].x, G.graph[i].z]), [[x1, z1]]) : null; }, moto: c => motoModel(c), arriveAt: (x, z, t) => arriveAt(x, z, t), abreMapa: () => { gpsOpen(); }, andares: (p, n, c) => { kfloors(p, n, (G.D && G.D.era) || 0, 0, 0, c); }, carroT, naRua, aVista, dados: () => G.D || H.data(), ponteH, arco, vadeia: AB.vadeia, levaMercado: (c, o, p) => AB.MO.mercado(c, o, p), LE: AB.LE, VO: AB.VO, mochila: (i, c) => AB.MO.ganha(i, 1, c), gente: () => CRW.a, conserta: () => { try { DMG.reset(G.car); } catch (e) { } }, balao: c => c ? carBalloon(c) : carBalloonOff(), get G() { return G; }, get H() { return H; }, W, AU, keep, KTR, OCEAN, box, gable, hip, label, sign, solid, ribbon, straight, std, mat, padTex, canvasTex, walker, carroDe: (k, c) => (Object.prototype.hasOwnProperty.call(KIND, k) ? KIND[k] : KIND.carro).m(c), mdl, mulb, blocked, near, inWater, roadAt, buildGraph, nearestNode, gpsGo, gpsOff, teleport, footOn, footOff, swapVehicle, endRide, arriveAt, panel, toast, emit, drawBigMap, hx, crash, terrainH: (x, z) => terrainH(x, z), ter: () => TER.g ? [TER.X0, TER.Z0, TER.X1, TER.Z1] : null, GE, corPes: (a, cam, cal) => { if (!a.L) return; const L = a.L, k = H.look(); if (cam) { L.cam = cam; L.est = 0; delete k.cam; } if (cal) { L.cal = cal; delete k.cal; } GE.veste(a); return; const P = CRW.P; if (!P || a.i == null) return; const set = (m, k, c) => { m.setColorAt(k, _cc.set(c)); m.instanceColor.needsUpdate = true; }; const c1 = cam || (G.D.me.col || '#d9402b'); set(P.torso, a.i, c1); for (const s of [0, 1]) { set(P.uarm, a.i * 2 + s, c1); if (cal) { set(P.uleg, a.i * 2 + s, cal); set(P.lleg, a.i * 2 + s, cal); } } }, camera: () => W.cam, remede: () => { const c = G.car, n = makeCar(G.D); G.root.remove(n.obj); if (c.mode === 'foot' && G.parked) G.parked.st = n.st; else c.st = n.st; const f = c.fuel; c.tankL = n.tankL; c.autU = n.autU; c.fuel = f; } });
+const ABX = () => ({ railAt: s => railAt(s), DMG, KS, batProps, arvG: () => [GEOS.frT, GEOS.frC, GEOS.frP], lamp: (p, x, z, r) => lamp(p, x, z, r), tod: () => DN.tod(), viaja: () => AB.CD.viajando(), render: () => desenhaTudo(), alvos: () => gpsTargets(), rota: (x0, z0, x1, z1) => { if (!G.graph) buildGraph(); const p = astar(nearestNode(x0, z0), nearestNode(x1, z1)); return p ? [[x0, z0]].concat(p.map(i => [G.graph[i].x, G.graph[i].z]), [[x1, z1]]) : null; }, moto: c => motoModel(c), arriveAt: (x, z, t) => arriveAt(x, z, t), abreMapa: () => { gpsOpen(); }, andares: (p, n, c) => { kfloors(p, n, (G.D && G.D.era) || 0, 0, 0, c); }, carroT, naRua, aVista, dados: () => G.D || H.data(), ponteH, arco, vadeia: AB.vadeia, levaMercado: (c, o, p) => AB.MO.mercado(c, o, p), LE: AB.LE, VO: AB.VO, mochila: (i, c) => AB.MO.ganha(i, 1, c), gente: () => CRW.a, conserta: () => { try { DMG.reset(G.car); } catch (e) { } }, balao: c => c ? carBalloon(c) : carBalloonOff(), get G() { return G; }, get H() { return H; }, W, AU, keep, KTR, OCEAN, box, gable, hip, label, sign, solid, ribbon, straight, std, mat, padTex, canvasTex, walker, carroDe: (k, c) => (Object.prototype.hasOwnProperty.call(KIND, k) ? KIND[k] : KIND.carro).m(c), mdl, mulb, blocked, near, inWater, roadAt, buildGraph, nearestNode, gpsGo, gpsOff, teleport, footOn, footOff, swapVehicle, endRide, arriveAt, panel, toast, emit, drawBigMap, hx, crash, terrainH: (x, z) => terrainH(x, z), ter: () => TER.g ? [TER.X0, TER.Z0, TER.X1, TER.Z1] : null, GE, corPes: (a, cam, cal) => { if (!a.L) return; const L = a.L, k = H.look(); if (cam) { L.cam = cam; L.est = 0; delete k.cam; } if (cal) { L.cal = cal; delete k.cal; } GE.veste(a); return; const P = CRW.P; if (!P || a.i == null) return; const set = (m, k, c) => { m.setColorAt(k, _cc.set(c)); m.instanceColor.needsUpdate = true; }; const c1 = cam || (G.D.me.col || '#d9402b'); set(P.torso, a.i, c1); for (const s of [0, 1]) { set(P.uarm, a.i * 2 + s, c1); if (cal) { set(P.uleg, a.i * 2 + s, cal); set(P.lleg, a.i * 2 + s, cal); } } }, camera: () => W.cam, remede: () => { const c = G.car, n = makeCar(G.D); G.root.remove(n.obj); if (c.mode === 'foot' && G.parked) G.parked.st = n.st; else c.st = n.st; const f = c.fuel; c.tankL = n.tankL; c.autU = n.autU; c.fuel = f; } });
 function build(D) {
   const root = new THREE.Group(); G.root = root; W.scene.add(root);
   crowdInit(root);
@@ -371,7 +371,7 @@ setTimeout(() => { KIND.meucarro = { m: () => AB.carW(H.meuCarro()), maxv: 1.05,
 const KIND = { velho: { m: fuscaModel, maxv: .76, acc: .78, off: .8 }, caminhonete: { m: c => carK('pick', c), maxv: .86, acc: .92, off: .8 }, carro: { m: c => carK('hatch', c), maxv: .92, acc: 1 }, esportivo: { m: c => carK('esp', c), maxv: 1.12, acc: 1.12 }, jipe: { m: c => carK('suv', c), maxv: .9, acc: .95, off: .95 }, moto: { m: motoModel, maxv: 1.0, acc: 1.25, off: .7 }, motoesp: { m: motoModel, maxv: 1.22, acc: 1.4, off: .6 }, bike: { m: bikeModel, maxv: .42, acc: .7, off: .85 }, mtb: { m: bikeModel, maxv: .5, acc: .8, off: 1 }, seda: { m: c => carK('seda', c), maxv: 1.08, acc: 1.05 }, super: { m: c => carK('esp', c), maxv: 1.32, acc: 1.3 }, eco: { m: c => carK('hatch', c), maxv: .98, acc: 1.18 }, raio: { m: c => carK('esp', c), maxv: 1.26, acc: 1.4 } };
 function kitCar(n, col, [xs, w, r], s = 1.7) { const o = new THREE.Group(), g = new THREE.Group(); if (!KIT[n]) return toyCar(col, '#f2f2f2', '7'); const b = new THREE.Mesh(tinted(n, col), KCAR); b.castShadow = true; g.add(b); g.scale.setScalar(s); o.add(g); const W4 = []; for (const x of [xs[1], xs[0]]) for (const z of [w, -w]) { const m = new THREE.Mesh(KIT.cs_roda || KIT.cr_roda, KM); m.position.set(x, r, z * .955); m.scale.setScalar(r / .36); m.castShadow = true; m.rotation.order = 'YXZ'; m.userData.r = r * s; g.add(m); W4.push(m); } o.userData = { wheels: W4, kind: '3d', dm: 1 }; return o; }
 const KCS = { seda: ['cs_seda', [[-1.38, 1.4], .88, .33]], hatch: ['cs_hatch', [[-1.12, 1.18], .86, .32]], suv: ['cs_suv', [[-1.32, 1.36], .94, .39]], pick: ['cs_picape', [[-1.62, 1.62], .93, .4]], esp: ['cs_esporte', [[-1.36, 1.42], .93, .35]] };
-const carK = (k, c) => kitCar(KCS[k][0], c, KCS[k][1]); let TRF = 0; const carroT = col => { const g = AB.LE.carroM(TRF++); return g; };
+const carK = (k, c) => kitCar(KCS[k][0], c, KCS[k][1]); let TRF = 0; const carroT = col => { const n = TRF++, g = AB.LE.carroM(n); g.userData.nm = n; return g; };
 function fuscaModel(col) { const g = new THREE.Group(), o = mdl('fusca', 1.85); o.rotation.y = 0; g.add(o); g.userData.wheels = []; return g; }
 function makeCar(D) {
   const me = D.me; let k = KIND[me.carSel] || KIND.carro, obj = null; if (me.rc && H.raceCar) { try { obj = H.raceCar(me.rc.id); } catch (e) { console.warn('race', e); } if (obj) k = { maxv: me.rc.v * 1.02, acc: me.rc.a, off: Math.max(.6, me.rc.off || .6) }; } if (!obj) obj = k.m(me.paint || me.col); obj.traverse(o => { if (o.isMesh) o.castShadow = true; });
@@ -400,7 +400,7 @@ const roadAt = (x, z) => { const ab = AB.roadAt(x, z); if (ab) return ab;
   return 'grama';
 };
 function stepCar(c, dt, I) {
-  if (AB.FR.passo(c, dt, I)) return; if (c.mode === 'foot') return footStep(c, dt, I); if (c.mode === 'fly' && AB.VO.passoVoo(c, dt, I)) return;
+  if (c.mode === 'maq' && AB.MQ.passo(c, dt, I)) return; if (AB.FR.passo(c, dt, I)) return; if (c.mode === 'foot') return footStep(c, dt, I); if (c.mode === 'fly' && AB.VO.passoVoo(c, dt, I)) return;
   const st = c.st, surf = c.mode ? 'asfalto' : roadAt(c.x, c.z), off = surf === 'grama' || surf === 'terra' || surf === 'areia', grip0 = surf === 'grama' ? .8 : surf === 'terra' ? .85 : 1;
   const vmax = MAXV * st.maxv * (c.x > 300 && !c.mode && AB.LE.livre(c.x, c.z) ? 1.3 : 1) * (c.turboT > 0 ? st.turbo.mult || 1.3 : 1) * (off ? st.off : 1) * (c.hp < 30 ? .85 : 1) * (c.hp <= 0 ? 0 : 1);
   if (I.nitro && c.turboC >= 1 && !(c.turboT > 0) && st.turbo.mult && c.hp > 0) { c.turboT = st.turbo.dur; c.turboC = 0; AU.sfx('turbo'); toast('NITRO! 🔥', 800); G.fovK = 1; }
@@ -435,24 +435,29 @@ function stepCar(c, dt, I) {
     if (!inside && d >= R) continue;
     if (inside || d < 1e-4) { if (o.b) { const e = [c.x - o.b.x0, o.b.x1 - c.x, c.z - o.b.z0, o.b.z1 - c.z], m = Math.min(...e), k = e.indexOf(m); dx = [-1, 1, 0, 0][k]; dz = [0, 0, -1, 1][k]; d = -m; } else { dx = c.x - o.c.x; dz = c.z - o.c.z; const L = Math.hypot(dx, dz) || 1; dx /= L; dz /= L; d = -1; } } else { dx /= d; dz /= d; }
     const pen = R - d; c.x += dx * pen; c.z += dz * pen;
-    const vn = vx * dx + vz * dz; if (vn < 0) { vx -= 1.25 * vn * dx; vz -= 1.25 * vn * dz; vx *= .8; vz *= .8; if (!hit || -vn > hit.k) hit = { k: -vn, nx: dx, nz: dz }; }
+    const vn = vx * dx + vz * dz; if (vn < 0) { vx -= 1.25 * vn * dx; vz -= 1.25 * vn * dz; vx *= .8; vz *= .8; if (!hit || -vn > hit.k) hit = { k: -vn, nx: dx, nz: dz, b: o.b }; }
   }
   if (hit) { c.v = vx * fx + vz * fz; c.vs = -vx * fz + vz * fx; crash(c, hit); }
   // coisas que voam (cones, lixeiras) e pessoas pulando
-  for (const p of G.props) if (!p.fly && Math.hypot(p.x - c.x, p.z - c.z) < p.r + R && sp > 4) { if (p.ip || p.tip) { const d = Math.hypot(vx, vz) || 1; p.fly = .001; p.ax = vz / d; p.az = -vx / d; p.ang = 0; p.av = 2 + sp * .06; if (p.tip) { p.vx = vx * .15; p.vz = vz * .15; } else { p.vx = vx * .8 + (Math.random() - .5) * 6; p.vz = vz * .8 + (Math.random() - .5) * 6; p.vy = 8 + sp * .2; p.spin = (Math.random() - .5) * 12; } if (p.heavy) { c.v *= .7; G.shake = Math.max(G.shake, .35); AU.sfx('crunch', .7); } else AU.sfx('bump', .6); continue; } p.fly = 1; p.vx = vx * .9 + (Math.random() - .5) * 8; p.vz = vz * .9 + (Math.random() - .5) * 8; p.vy = 12 + sp * .25; p.spin = (Math.random() - .5) * 14; AU.sfx('bump', .5); }
+  batProps(c, vx, vz, sp, R);
   // limites do mapa
   if (c.x > -20000) { c.x = clamp(c.x, AB.OE.pronto() ? -19300 : -3500, AB.LE.X1 - 40); if (c.x > -3500) c.z = clamp(c.z, -900, Math.max(G.D.rows * T + 900, (G.rodZ1 || 0) + 900)); }
   c.surf = surf;
 }
+function batProps(c, vx, vz, sp, R) {
+  for (const p of G.props) if (!p.fly && Math.hypot(p.x - c.x, p.z - c.z) < p.r + R && sp > 4) { if (p.ip || p.tip) { const d = Math.hypot(vx, vz) || 1; p.fly = .001; p.ax = vz / d; p.az = -vx / d; p.ang = 0; p.av = 2 + sp * .06; if (p.tip) { p.vx = vx * .15; p.vz = vz * .15; } else { p.vx = vx * .8 + (Math.random() - .5) * 6; p.vz = vz * .8 + (Math.random() - .5) * 6; p.vy = 8 + sp * .2; p.spin = (Math.random() - .5) * 12; } if (p.heavy) { c.v *= .7; G.shake = Math.max(G.shake, .35); AU.sfx('crunch', .7); } else AU.sfx('bump', .6); continue; } p.fly = 1; p.vx = vx * .9 + (Math.random() - .5) * 8; p.vz = vz * .9 + (Math.random() - .5) * 8; p.vy = 12 + sp * .25; p.spin = (Math.random() - .5) * 14; AU.sfx('bump', .5); }
+}
 function crash(c, h) {
+  if (c.mode === 'maq') return;
   if (c.mode === 'foot') { G.shake = Math.max(G.shake, .4); return; }
   if (h.k < 10 || G.t - (c.obT || 0) < .3) return; c.obT = G.t;
-  const k = Math.min(1, h.k / 85), dmg = h.k * .22; c.hp = Math.max(0, c.hp - dmg);
+  const k = Math.min(1, Math.pow(h.k / 95, 1.3)), dmg = h.k * (h.k < 22 ? .05 : h.k < 45 ? .12 : .22); c.hp = Math.max(0, c.hp - dmg);
   // lado da pancada no espaço do carrinho (de onde veio o obstáculo)
   const dx = -h.nx, dz = -h.nz, lx = dx * Math.cos(c.h) + dz * Math.sin(c.h), lz = -dx * Math.sin(c.h) + dz * Math.cos(c.h);
   if (c.obj) DMG.dent(c, new THREE.Vector3(lx, 0, lz), k);
   DMG.spark(c.x - h.nx * 3, 1.5, c.z - h.nz * 3, 10 + Math.round(k * 24), 0, 0, 1 + k);
   AU.sfx(h.k > 40 ? 'crunch' : 'bump', h.k > 40 ? 1 : .6); G.shake = Math.max(G.shake, Math.min(1, h.k / 50)); if (navigator.vibrate) try { navigator.vibrate(30); } catch (e) { }
+  try { AB.MQ.batida(c, h, lx); } catch (e) { console.warn('batida', e); }
   if (h.k > 40) toast('BATEU! 💥 −' + Math.round(dmg) + '% de lataria', 1100);
   if (c.hp <= 0 && !c.broke) { c.broke = true; toast('🚨 Carro quebrado! Chame o guincho ou empurre até a oficina.', 2600); AU.sfx('lose'); }
   if (h.k > 55) { c.spinT = .6; }
@@ -470,7 +475,7 @@ const bz = (P, u) => { const v = 1 - u, a = v * v * v, b = 3 * v * v * u, c = 3 
 function trafficStep(dt) {
   const me = G.car, long = me.x < -20000;
   for (const t of G.traf) {
-    if (t.x == null) { const q = ptAx(t.ax, t.p, t.d), h = dirAx(t.ax, t.d); t.x = q[0]; t.z = q[1]; t.h = Math.atan2(h[1], h[0]); escolhe(t); } if (long) continue;
+    if (t.x == null) { const q = ptAx(t.ax, t.p, t.d), h = dirAx(t.ax, t.d); t.x = q[0]; t.z = q[1]; t.h = Math.atan2(h[1], h[0]); escolhe(t); } if (long || t.solto) continue;
     const fx = Math.cos(t.h), fz = Math.sin(t.h); let block = false, dev = 0;
     const ahead = (px, pz, D) => { const ddx = px - t.x, ddz = pz - t.z, along = ddx * fx + ddz * fz; return along > 0 && along < D && Math.abs(-ddx * fz + ddz * fx) < 4.4; };
     if (!t.arc && trafLightBlock(t, t.ax, t.x, t.z)) block = true;
@@ -489,7 +494,7 @@ function trafficStep(dt) {
     if (!t.w) t.w = t.o.userData.wheels || []; for (const w of t.w) { w.rotation.z -= t.v * dt / .58; if (w.position.x > 0) w.rotation.y = -t.gd; }
     // batida com o jogador
     const dx = me.x - t.x, dz = me.z - t.z, d = Math.hypot(dx, dz);
-    if (d < CAR_L * .8 && !(me.alt > 4)) { const nx = dx / (d || 1), nz = dz / (d || 1), pen = CAR_L * .8 - d; me.x += nx * pen; me.z += nz * pen; const vx = Math.cos(me.h) * me.v - Math.sin(me.h) * me.vs, vz = Math.sin(me.h) * me.v + Math.cos(me.h) * me.vs, vn = vx * nx + vz * nz; if (vn < 0) { me.v *= .55; crash(me, { k: -vn, nx, nz }); if (-vn > 18) { t.spin = .8; DMG.hitWorld({ obj: t.o, v: 0 }, me.x, me.z, Math.min(1, -vn / 70)); AU.sfx('horn', .8); } } }
+    if (d < CAR_L * .8 && !(me.alt > 4) && me.mode !== 'maq') { const nx = dx / (d || 1), nz = dz / (d || 1), pen = CAR_L * .8 - d; me.x += nx * pen; me.z += nz * pen; const vx = Math.cos(me.h) * me.v - Math.sin(me.h) * me.vs, vz = Math.sin(me.h) * me.v + Math.cos(me.h) * me.vs, vn = vx * nx + vz * nz; if (vn < 0) { me.v *= .55; crash(me, { k: -vn, nx, nz }); if (-vn > 18) { t.spin = .8; DMG.hitWorld({ obj: t.o, v: 0 }, me.x, me.z, Math.min(1, -vn / 70)); AU.sfx('horn', .8); } } }
   }
 }
 const lerpAng = (a, b, k) => { let d = ((b - a + Math.PI) % (Math.PI * 2) + Math.PI * 2) % (Math.PI * 2) - Math.PI; return a + d * k; };
@@ -519,7 +524,7 @@ const I = { gas: false, brk: false, steer: 0, nitro: false, hand: false }, K = {
 function toast(msg, ms = 1500) { const el = G.ui.toast; el.textContent = msg; el.hidden = false; clearTimeout(G.toastT); G.toastT = setTimeout(() => el.hidden = true, ms); }
 function makeUI(el) {
   const ui = document.createElement('div'); ui.className = 'w3ui'; ui.innerHTML = `
-  <div class="w3top"><button class="w3b" data-a="sair" aria-label="Sair">✕</button><button class="w3b" data-a="phone" aria-label="Celular">📱</button><button class="w3b" data-a="ab" data-x="mrlista" aria-label="Moradores">👥</button><button class="w3b" data-a="ab" data-x="ftabre" aria-label="Tirar foto">📸</button><button class="w3b" data-a="menu" aria-label="Menu do jogo">⚙️</button><button class="w3b" data-a="cam" aria-label="Trocar câmera">🎥</button><button class="w3b" data-a="farm" aria-label="Ir para a sua fazenda">🏡</button><button class="w3b" data-a="city" aria-label="Ir para a oficina na cidade">🏙️</button><button class="w3b" data-a="foot" aria-label="Descer do carro e andar a pé">🚶</button></div><button class="w3b w3gpsb" data-a="gps">🧭 GPS</button>
+  <div class="w3top"><button class="w3b" data-a="sair" aria-label="Sair">✕</button><button class="w3b" data-a="phone" aria-label="Celular">📱</button><button class="w3b" data-a="ab" data-x="mrlista" aria-label="Moradores">👥</button><button class="w3b" data-a="ab" data-x="ftabre" aria-label="Tirar foto">📸</button><button class="w3b" data-a="menu" aria-label="Menu do jogo">⚙️</button><button class="w3b" data-a="cam" aria-label="Trocar câmera">🎥</button><button class="w3b" data-a="farm" aria-label="Ir para a sua fazenda">🏡</button><button class="w3b" data-a="city" aria-label="Ir para a oficina na cidade">🏙️</button><button class="w3b" data-a="foot" aria-label="Descer do carro e andar a pé">🚶</button><button class="w3b" data-a="ab" data-x="mq" aria-label="Oficina de engenhocas">🛠️</button></div><button class="w3b w3gpsb" data-a="gps">🧭 GPS</button>
   <div class="w3hud"><div class="w3spd"><b>0</b><small>km/h</small></div><div class="w3hp"><i></i></div><div class="w3nit"><i></i></div><div class="w3fuel"><span>⛽</span><div><i></i></div></div><div class="w3clk"></div></div><div class="w3nav" hidden></div>
   <div class="w3gps" hidden><div class="gh"><b>🧭 Para onde vamos?</b><button data-a="gpsoff" class="gx">Cancelar rota</button><button data-a="gpsx" class="gx">✕ Fechar</button></div><canvas width="720" height="840"></canvas><div class="gmh"><button data-a="bmz" data-i="-1">−</button><span><b>Toque ou segure</b> no mapa para construir, ampliar ou ir até lá</span><button data-a="bmz" data-i="1">+</button><button data-a="bmz" data-i="0">🎯</button></div><input class="gq" type="search" placeholder="🔎 Procurar: prefeitura, posto, loja, bairro…" aria-label="Procurar lugar"><div class="gb"><input class="gbn" maxlength="22" placeholder="Nome para este lugar (bairro)" aria-label="Nome do bairro"><button data-a="bairro" class="gx">🏷️ Nomear aqui</button></div><div class="gl"></div></div>
   <canvas class="w3map" width="150" height="150" aria-label="Mapa"></canvas>
@@ -609,7 +614,7 @@ function act(a, i, x) {
   if (G) G.placeH = null;
 }
 function hudStep() {
-  const c = G.car, u = G.ui; u.spd.textContent = Math.round(Math.abs(c.v) * 1.6); u.hp.style.width = c.hp + '%'; u.hp.style.background = c.hp > 60 ? '#5fd36a' : c.hp > 30 ? '#f2c230' : '#e0302a';
+  const c = G.car, u = G.ui; u.spd.textContent = Math.round(Math.abs(c.v) * (c.mode === 'maq' ? 2.057 : 1.6)); u.hp.style.width = c.hp + '%'; u.hp.style.background = c.hp > 60 ? '#5fd36a' : c.hp > 30 ? '#f2c230' : '#e0302a';
   u.nit.parentNode.style.display = c.st.turbo.mult ? '' : 'none'; { const pe = c.mode === 'foot'; u.nb.style.display = pe || c.st.turbo.mult ? '' : 'none'; const tx = pe ? '🏃' : '🔥'; if (u.nb.textContent !== tx) { u.nb.textContent = tx; u.nb.setAttribute('aria-label', pe ? 'Correr' : 'Nitro'); } u.nb.classList.toggle('cor', pe && !!G.correr); } u.nit.style.width = (c.turboT > 0 ? c.turboT / c.st.turbo.dur : c.turboC) * 100 + '%';
   if (u.fuel) { u.fuel.parentNode.parentNode.style.display = c.fuel == null && !G.own ? 'none' : ''; const f = G.own || c.fuel == null ? 1 : c.fuel; u.fuel.style.width = f * 100 + '%'; u.fuel.style.background = f > .25 ? (c.ev ? '#2fb86a' : '#f2c230') : f > .1 ? '#e8781e' : '#e0302a'; u.fuelI.textContent = c.ev ? '🔋' : '⛽'; }
   const nv = G.gps && G.gps.left != null ? `🧭 ${G.gps.dst.e || ''} ${G.gps.dst.n} · ${km(G.gps.left)}` : ''; if (nv !== G.navH) { G.navH = nv; u.nav.textContent = nv; u.nav.hidden = !nv; }
@@ -652,6 +657,7 @@ function hudStep() {
     if (c.hp > 0) h += `<button data-a="galao">${c.ev ? '🔋 Carga de emergência' : '🛢️ Pedir galão'} (💰8 · +15%)</button>`; }
   // missão: texto, cronômetro
   const mt = G.mis ? G.mis.text() : ''; if (mt !== G.misH) { G.misH = mt; u.mis.innerHTML = mt; u.mis.hidden = !mt; }
+  h += AB.MQ.hudCarro();
   if (h !== G.placeH) { G.placeH = h; u.place.innerHTML = h; u.place.hidden = !h; }
   // minimapa
   { const m = u.map, g = m.getContext('2d'), S0 = 150, c = G.foco || G.car, voa = (G.ui.root.classList.toggle('voa', AB.VO.voando()), G.ui.root.classList.toggle('vcab', !!G.foco && !G.ed), G.ui.root.classList.toggle('ved', !!G.ed), G.ui.root.classList.toggle('viaj', AB.CD.viajando()), G.ui.root.classList.toggle('vsent', !!(G.foco && AB.LU.sentado())), AB.VO.voando() || !!G.foco), sc = voa ? .07 : .28, cx = c.x, cz = c.z; g.clearRect(0, 0, S0, S0); g.save(); g.translate(S0 / 2, S0 / 2); g.rotate(-c.h - Math.PI / 2); g.scale(sc, sc); g.translate(-cx, -cz);
@@ -1308,19 +1314,19 @@ function farStep() { fatStep(); if (!G.far || G.frame % 20) return; const ff = G
 function hwTrafStep(dt) {
   if (!G.hwTraf) return; const me = G.car, Lmax = G.rodDirtI * 20 - 40;
   for (const t of G.hwTraf) {
-    let block = false; const i0 = Math.floor(t.s / 20), p0 = G.rod[clamp(i0, 0, G.rod.length - 1)], p1 = G.rod[clamp(i0 + 1, 0, G.rod.length - 1)], f = (t.s - i0 * 20) / 20;
+    if (t.solto) continue; let block = false; const i0 = Math.floor(t.s / 20), p0 = G.rod[clamp(i0, 0, G.rod.length - 1)], p1 = G.rod[clamp(i0 + 1, 0, G.rod.length - 1)], f = (t.s - i0 * 20) / 20;
     const cx = p0[0] + (p1[0] - p0[0]) * f, cz = p0[1] + (p1[1] - p0[1]) * f, h = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]) + (t.d < 0 ? Math.PI : 0);
     t.lt = t.lt == null ? t.d : lerp(t.lt, t.d, Math.min(1, dt * 1.6)); const h2 = Math.atan2(p1[1] - p0[1], p1[0] - p0[0]), nx = -Math.sin(h2) * t.lt, nz = Math.cos(h2) * t.lt, x = cx + nx * T * .23, z = cz + nz * T * .23, vira = Math.abs(t.lt - t.d) > .15; t.hh = t.hh == null ? h : lerpAng(t.hh, vira && t.x != null && Math.hypot(x - t.x, z - t.z) > .002 ? Math.atan2(z - t.z, x - t.x) : h, Math.min(1, dt * (vira ? 7 : 5)));
     const ddx = me.x - x, ddz = me.z - z, along = ddx * Math.cos(h) + ddz * Math.sin(h), side = Math.abs(-ddx * Math.sin(h) + ddz * Math.cos(h)); if (along > 0 && along < 24 && side < 5) { block = true; if (Math.random() < dt * .4) AU.sfx('horn', .9); }
     t.v = lerp(t.v, block ? 0 : vira ? 9 : t.vt, Math.min(1, dt * (block || vira ? 4 : .8))); if (t.spin > 0) { t.spin -= dt; t.v = 0; }
     t.s += t.d * t.v * dt; if (t.s > Lmax) { t.s = Lmax; t.d = -1; } if (t.s < 40) { t.s = 40; t.d = 1; }
     t.x = x; t.z = z; t.o.position.set(x, .3, z); t.o.rotation.set(0, -t.hh + (t.spin > 0 ? t.spin * 6 : 0), 0); (t.o.userData.wheels || []).forEach(w => { w.rotation.z -= t.v * dt / .58; });
-    const d = Math.hypot(ddx, ddz); if (d < CAR_L * .8) { const ux = ddx / (d || 1), uz = ddz / (d || 1), pen = CAR_L * .8 - d; me.x += ux * pen; me.z += uz * pen; const vx = Math.cos(me.h) * me.v - Math.sin(me.h) * me.vs, vz = Math.sin(me.h) * me.v + Math.cos(me.h) * me.vs, vn = vx * ux + vz * uz; if (vn < 0) { me.v *= .55; crash(me, { k: -vn + t.v * .3, nx: ux, nz: uz }); if (-vn > 18) { t.spin = .8; AU.sfx('horn', .8); } } }
+    const d = Math.hypot(ddx, ddz); if (d < CAR_L * .8 && me.mode !== 'maq') { const ux = ddx / (d || 1), uz = ddz / (d || 1), pen = CAR_L * .8 - d; me.x += ux * pen; me.z += uz * pen; const vx = Math.cos(me.h) * me.v - Math.sin(me.h) * me.vs, vz = Math.sin(me.h) * me.v + Math.cos(me.h) * me.vs, vn = vx * ux + vz * uz; if (vn < 0) { me.v *= .55; crash(me, { k: -vn + t.v * .3, nx: ux, nz: uz }); if (-vn > 18) { t.spin = .8; AU.sfx('horn', .8); } } }
   }
 }
 /* ---------------- combustível ---------------- */
 function fuelStep(dt) {
-  const c = G.car; if (G.own || c.fuel == null || c.mode === 'foot') return;
+  const c = G.car; if (G.own || c.fuel == null || c.mode === 'foot' || c.mode === 'maq') return;
   const use = (Math.abs(c.v) * (c.turboT > 0 ? 1.7 : 1) + (I.gas ? 2 : .4)) * dt / c.autU; c.fuel = Math.max(0, c.fuel - use);
   if (c.fuel < .2 && !G.fw1) { G.fw1 = 1; toast(c.ev ? '🔋 Bateria baixa! Toque em 🧭 GPS → Postos' : '⛽ Combustível na reserva! Toque em 🧭 GPS → Postos', 3000); AU.sfx('beep'); }
   if (c.fuel < .07 && !G.fw2) { G.fw2 = 1; toast(c.ev ? '🔋 Quase sem bateria!' : '⛽ Quase sem gasolina!', 2400); AU.sfx('beep'); }
@@ -2080,7 +2086,7 @@ function fishPadBtns(p, pi) {
 /* ---- 🚶 andar a pé ---- */
 // aparência do jogador: a que ele montou no editor, ou uma inicial
 function euLook() { const p = H.P ? H.P() : {}; if (!p.pers) { p.pers = GE.look('Homem casual', { cam: G.D.me.col || '#d9402b' }); Object.assign(p.pers, { cab: 'lateral', cabC: '#2b1a12', pele: '#ecb68a', bar: '', est: 0, cal: '#2f4468', sap: '#f0f0ee', mg: .36, eu: 1 }); } return p.pers; }
-function footOn() { const c = G.car; if (c.mode) { toast('Atraque ou pouse primeiro', 1300); return; } if (G.mis) { toast('Termine o trabalho primeiro', 1300); return; } if (G.pkRide) return;
+function footOn() { const c = G.car; if (c.mode === 'maq') { AB.MQ.cmd('mq|sai'); return; } if (c.mode) { toast('Atraque ou pouse primeiro', 1300); return; } if (G.mis) { toast('Termine o trabalho primeiro', 1300); return; } if (G.pkRide) return;
   if (Math.abs(c.v) > 6) { toast('Pare o carro para descer', 1100); return; }
   G.parked = { obj: c.obj, st: c.st, x: c.x, z: c.z, h: c.h }; c.obj = new THREE.Group(); G.root.add(c.obj); c.mode = 'foot'; c.v = 0; c.vs = 0;
   c.st = { maxv: .1, acc: 1, turn: 1, grip: 1, drift: 0, off: 1, turbo: { mult: 0, dur: 0, rech: 1 } }; c.x += Math.sin(c.h) * 5; c.z -= Math.cos(c.h) * 5;
@@ -2104,7 +2110,7 @@ function footBtns() { const c = G.car, P = G.parked; let h = ''; if (c.x < -5000
   if (P && Math.hypot(P.x - c.x, P.z - c.z) < 14) h += `<button data-a="foot">🚗 Entrar no carro</button>`;
   if (G.vara) return h + rodBtns();
   const px = c.x + Math.cos(c.h) * 8, pz = c.z + Math.sin(c.h) * 8; if (fishZone(px, pz) && G.fishI && G.fishI.rod) h += `<button data-a="vara">🎣 Pescar aqui</button>`;
-  if (!inWater(c.x, c.z)) h += AB.CD.pe() + `<button class="alt" data-a="ab" data-x="cdesc">🚕 Chamar carro</button>`;
+  h += AB.MQ.pe(); if (!inWater(c.x, c.z)) h += AB.CD.pe() + `<button class="alt" data-a="ab" data-x="cdesc">🚕 Chamar carro</button>`;
   return h; }
 
 /* ================= ☁️ CÉU DINÂMICO, NUVENS, PÁSSAROS, ⛰️ RELEVO E FLORESTAS ================= */
@@ -2442,7 +2448,7 @@ function trilhos(root, D) {
 function railAt(s) { const P = G.railPts, Ls = G.railL; s = clamp(s, 0, Ls[Ls.length - 1]); let lo = 0, hi = Ls.length - 1; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (Ls[m] <= s) lo = m; else hi = m; } const k = (s - Ls[lo]) / Math.max(1e-6, Ls[hi] - Ls[lo]); return { p: P[lo].clone().lerp(P[hi], k), t: P[hi].clone().sub(P[lo]).normalize() }; }
 function nextStop(tr) { const S0 = G.stations; if (tr.dir > 0) return S0.find(s => s.s > tr.s + .01 && s !== tr.last) || null; for (let i = S0.length - 1; i >= 0; i--) if (S0[i].s < tr.s - .01 && S0[i] !== tr.last) return S0[i]; return null; }
 function trainStep(dt) {
-  if (!G.trains) return;
+  if (!G.trains) return; const lin = AB.MQ.naLinha() && !G.trainRide; for (const tr of G.trains) tr.g.visible = !lin; if (lin) return; // o trem do jogador está nos trilhos: a linha fica livre para ele
   G.trains.forEach(tr => {
     if (tr.dwell > 0) { tr.dwell -= dt; tr.v = 0; if (tr.dwell <= 0) { const n = nextStop(tr); if (!n) { tr.dir *= -1; } AU.sfx && tr === (G.trainRide && G.trainRide.tr) && AU.sfx('join'); } }
     else { const n = nextStop(tr); if (!n) { tr.dir *= -1; tr.dwell = 3; } else { const d = Math.abs(n.s - tr.s); tr.v = Math.min(TRV, Math.sqrt(2 * 7 * d) + 1.5); tr.s += tr.dir * Math.min(d, tr.v * dt); if (Math.abs(n.s - tr.s) < .05) { tr.s = n.s; tr.at = G.stations.indexOf(n); tr.last = n; tr.dwell = TRDW; } } }
@@ -2913,7 +2919,7 @@ function frame(now) { swayU.value = now / 1000; if (W.R && G) { W.R.shadowMap.au
   const dt = Math.min(.05, (now - (G.last || now)) / 1000); G.last = now; G.t += dt; W.t = G.t;
   I.gas = !!(K.gas || K.tgas); I.brk = !!(K.brk || K.tbrk); I.steer = ((K.right || K.tright) ? 1 : 0) - ((K.left || K.tleft) ? 1 : 0); I.nitro = !!(K.nitro || K.tnitro); I.hand = !!K.hand;
   if (G.pkRide || G.trainRide || G.busRide || AB.CD.viajando() || G.ed || G.foto || AB.FS.jogando()) { G.pkIn = { gas: I.gas, brk: I.brk, steer: I.steer }; I.gas = I.brk = I.nitro = false; I.steer = 0; }
-  const c = G.car; if (G.mis && G.mis.freeze > 0) { G.mis.freeze -= dt; I.gas = false; } const vAir = c.air ? c.v : null; stepCar(c, dt, c.air ? Object.assign({}, I, { gas: false, brk: false, nitro: false, steer: (I.steer || 0) * .25 }) : I); if (vAir != null && c.air) c.v = vAir * (1 - .04 * dt); try { pkStep(dt); fishStep(dt); skyStep(dt); birdsStep(dt); trainStep(dt); taxiStep(dt); farmLifeStep(dt); try { lazerStep(dt); } catch (e) { console.warn('lazer', e); G.mg = null; G.camOv = null; } try { faunaStep(dt); } catch (e) { console.warn('fauna', e); G.fauna = []; } } catch (e) { console.warn(e); } wxStep(dt); crowdStep(dt); flyStep(dt); fuelStep(dt); lightStep(dt); boatStep(dt); dayNight(); missionStep(dt); gpsStep(dt); farStep(); hwTrafStep(dt); try { AB.step(dt, G.t); } catch (e) { console.warn('aberto', e); } try { mergeStep(); } catch (e) { console.warn('merge', e); G.merged = 2; } fxStep(dt); trafficStep(dt); pplStep(dt); propsStep(dt); G.anim.forEach(f => f(G.t));
+  const c = G.car; if (G.mis && G.mis.freeze > 0) { G.mis.freeze -= dt; I.gas = false; } const vAir = c.air ? c.v : null, v0R = c.v; stepCar(c, dt, c.air ? Object.assign({}, I, { gas: false, brk: false, nitro: false, steer: (I.steer || 0) * .25 }) : I); if (vAir != null && c.air) c.v = vAir * (1 - .04 * dt); AB.MQ.reboca(c, v0R, dt); try { pkStep(dt); fishStep(dt); skyStep(dt); birdsStep(dt); trainStep(dt); taxiStep(dt); farmLifeStep(dt); try { lazerStep(dt); } catch (e) { console.warn('lazer', e); G.mg = null; G.camOv = null; } try { faunaStep(dt); } catch (e) { console.warn('fauna', e); G.fauna = []; } } catch (e) { console.warn(e); } wxStep(dt); crowdStep(dt); flyStep(dt); fuelStep(dt); lightStep(dt); boatStep(dt); dayNight(); missionStep(dt); gpsStep(dt); farStep(); hwTrafStep(dt); try { AB.step(dt, G.t); } catch (e) { console.warn('aberto', e); } try { mergeStep(); } catch (e) { console.warn('merge', e); G.merged = 2; } fxStep(dt); trafficStep(dt); pplStep(dt); propsStep(dt); G.anim.forEach(f => f(G.t));
   if (c.spinT > 0) c.spinT -= dt;
   const onB = false; let th = (!c.mode && !onB) ? terrainH(c.x, c.z) : c.mode === 'foot' ? (c.py || 0) : 0; if (!c.mode && !onB) th = carGravity(c, th, dt); else { c.air = false; c.y = null; c.vy = 0; } G.th = th; c.obj.position.set(c.x, (onB ? 1.5 : .3) + (c.mode === 'foot' ? 0 : th) + (c.alt || 0) + (c.mode === 'boat' ? Math.sin(G.t * 2) * .2 - .1 : 0), c.z); c.obj.rotation.set(0, -c.h - Math.atan2(c.vs, Math.max(8, Math.abs(c.v))) * .8 + (c.spinT > 0 ? c.spinT * 5 : 0), c.mode === 'fly' ? -c.steer * .35 : c.mode === 'boat' ? Math.sin(G.t * 1.7) * .04 : 0, 'YXZ'); if (c.mode === 'fly') AB.VO.pose(c);
   if (!c.mode && c.air) { c.obj.rotation.z += Math.atan2(c.vy, Math.abs(c.v) + 4) * .75 * Math.sign(c.v || 1); c.obj.rotation.x += Math.sin(G.t * 3) * .02; }
@@ -2921,15 +2927,15 @@ function frame(now) { swayU.value = now / 1000; if (W.R && G) { W.R.shadowMap.au
   if (c.mode === 'foot' && G.meW) { G.meW.position.set(c.x, c.py || .05, c.z); G.meW.rotation.y = Math.PI / 2 - c.h; }
   if (G.head) { if (G.lant) G.head.intensity = 4; else if (G.lantA) G.head.intensity = G.tlNight ? 3.2 : 0; G.lantA = G.lant; const hx2 = Math.cos(c.h), hz2 = Math.sin(c.h); G.head.position.set(c.x + hx2 * 3, 3 + (c.alt || 0), c.z + hz2 * 3); G.head.target.position.set(c.x + hx2 * 40, 0, c.z + hz2 * 40); }
   (c.obj.userData.wheels || []).forEach(w => { const r = (w.userData && w.userData.r) || .58; w.rotation.z -= c.v * dt / r; if (w.userData && w.userData.steer) w.rotation.y = -c.steer * .45; });
-  if (c.mode !== 'foot') DMG.step([c], dt, { hpOn: true });
-  if (c.hp < 30 && Math.random() < dt * (c.hp <= 0 ? 14 : 5)) DMG.spark(c.x - Math.cos(c.h) * 3, 2.5, c.z - Math.sin(c.h) * 3, 1, 0, 0, .3);
-  if (H.sound().sfx && !c.bike && c.mode !== 'foot') AU.engine(Math.abs(c.v) / MAXV, c.hp > 0, c.surf === 'grama' ? 'grama' : 'asfalto', { gas: I.gas, brk: I.brk, slip: c.slip }); else AU.engine(0, false, 'asfalto', {});
-  if (c.slip > .6 && Math.abs(c.v) > 20 && Math.random() < dt * 6) AU.sfx('skid', .6);
+  if (c.mode !== 'foot' && c.mode !== 'maq') DMG.step([c], dt, { hpOn: true });
+  if (c.mode !== 'maq' && c.hp < 30 && Math.random() < dt * (c.hp <= 0 ? 14 : 5)) DMG.spark(c.x - Math.cos(c.h) * 3, 2.5, c.z - Math.sin(c.h) * 3, 1, 0, 0, .3);
+  if (c.mode === 'maq') { } else if (H.sound().sfx && !c.bike && c.mode !== 'foot') AU.engine(Math.abs(c.v) / MAXV, c.hp > 0, c.surf === 'grama' ? 'grama' : 'asfalto', { gas: I.gas, brk: I.brk, slip: c.slip }); else AU.engine(0, false, 'asfalto', {});
+  if (c.mode !== 'maq' && c.slip > .6 && Math.abs(c.v) > 20 && Math.random() < dt * 6) AU.sfx('skid', .6);
   if (G.pkRide) { try { pkRideStep(dt); } catch (e) { console.warn(e); pkRideEnd(''); } } else if (G.camOv) { try { G.camOv(dt); } catch (e) { console.warn(e); G.camOv = null; } } else {
   // câmera de perseguição (perto, longe, de cima)
   if (!G.drag && G.yaw) { G.yawT = (G.yawT || 0) - dt; if (G.yawT <= 0) G.yaw *= Math.exp(-dt * 2.5); if (Math.abs(G.yaw) < .01) G.yaw = 0; }
   if (!G.drag && G.pit) { if (!G.yaw) G.yawT = (G.yawT || 0) - dt; if (G.yawT <= 0 && c.mode !== 'foot' && Math.abs(c.v) > 4) { G.pit *= Math.exp(-dt * 2); if (Math.abs(G.pit) < .01) G.pit = 0; } } const pit = G.camMode === 2 ? 0 : G.pit || 0;
-  const cam = W.cam, fx = Math.cos(c.h + (G.yaw || 0)), fz = Math.sin(c.h + (G.yaw || 0)), M = (c.mode === 'foot' ? (c.x < -20000 ? [[11, 6, 5], [15, 7.5, 6], [5, 30, 0]] : [[15, 6.4, 6], [26, 12, 7], [5, 60, 0]]) : G.mis && (G.mis.bus || G.mis.k === 'carga') ? [[34, 15, 9], [46, 24, 12], [6, 120, 0]] : [[22, 9, 8], [40, 18, 12], [6, 120, 0]])[G.camMode];
+  const cam = W.cam, fx = Math.cos(c.h + (G.yaw || 0)), fz = Math.sin(c.h + (G.yaw || 0)), M = (c.mode === 'foot' ? (c.x < -20000 ? [[11, 6, 5], [15, 7.5, 6], [5, 30, 0]] : [[15, 6.4, 6], [26, 12, 7], [5, 60, 0]]) : AB.MQ.puxando() ? [[30 + AB.MQ.puxando() * 6, 14 + AB.MQ.puxando() * 2, 9], [46 + AB.MQ.puxando() * 6, 24, 12], [6, 120, 0]] : G.mis && (G.mis.bus || G.mis.k === 'carga') ? [[34, 15, 9], [46, 24, 12], [6, 120, 0]] : [[22, 9, 8], [40, 18, 12], [6, 120, 0]])[G.camMode];
   const A = c.alt || 0, tx = c.x - fx * M[0] * (A > 5 ? 1.6 : 1), tz = c.z - fz * M[0] * (A > 5 ? 1.6 : 1), ty = M[1] + A + (G.th || 0) + (A > 5 ? 10 : 0) + (G.camMode < 2 ? Math.abs(c.v) * .02 - (pit > 0 ? Math.min(M[1] - 1.6, pit * M[1]) : pit * M[1] * 2.2) : 0);
   let ctx = tx, ctz = tz; if (G.camMode < 2 && !A) { for (let f = 1; f > .25; f -= .15) { ctx = c.x - fx * M[0] * f; ctz = c.z - fz * M[0] * f; if (!near(ctx, ctz).some(o => o.b && ctx > o.b.x0 - 1 && ctx < o.b.x1 + 1 && ctz > o.b.z0 - 1 && ctz < o.b.z1 + 1)) break; } }
   const k = 1 - Math.exp(-dt * (G.camMode === 2 ? 6 : 4)); const tx2 = ctx, tz2 = ctz; G.cp.x += (tx2 - G.cp.x) * k; G.cp.y += (ty - G.cp.y) * k; G.cp.z += (tz2 - G.cp.z) * k;
