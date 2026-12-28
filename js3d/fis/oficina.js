@@ -7,6 +7,8 @@
 //   x,y,z = canto inferior da peça, em células de 40 cm. x: lado (positivo = esquerda do motorista), y: cima, z: frente.
 // Para outro jogo: new Mundo(RAPIER), mundo.veiculo(ficha, pos, giro), mundo.passo(), e desenhar mundo.ents.
 
+import * as AR from './articula.js';
+export { AR };
 import { rede, helice, pas, asa, vir, VIRA, DIRS } from './sistemas.js';
 export const C = .4;                       // tamanho da célula, em metros
 const G = 9.81, DT = 1 / 60;
@@ -112,7 +114,22 @@ export const PECAS = {
   graneleiraG: { n: 'Vagão graneleiro 40 t', t: [6, 6, 14], m: 4200, r: 3200, cor: '#b9532f', gran: 40000 },
   plataforma: { n: 'Plataforma de carga', t: [6, 1, 10], m: 460, r: 1700, cor: '#59636d', plano: 1 },
   rodaL:     { n: 'Roda monstro', t: [1, 6, 6], m: 90,  r: 520,  cor: '#e87a24', roda: 1.15 },
+  // mecanismos (art: tipo de movimento; forca: limite do motor; curso: metros; areia: quilos que cabem) — peças novas sempre no fim, a rede usa a ordem
+  dobra:     { n: 'Articulação sobe e desce', t: [2, 2, 2], m: 70, r: 1600, cor: '#e8c341', art: 'sobe', forca: 2.6e5, dura: 3e6, g: 1 },
+  dobraL:    { n: 'Articulação vira de lado', t: [2, 2, 2], m: 70, r: 1600, cor: '#e8c341', art: 'lado', forca: 2.6e5, dura: 3e6, g: 1 },
+  dobraP:    { n: 'Junta pequena sobe e desce', t: [1, 1, 1], m: 16, r: 900, cor: '#e8c341', art: 'sobe', forca: 3e4, dura: 4e5, g: 1 },
+  dobraLP:   { n: 'Junta pequena vira de lado', t: [1, 1, 1], m: 16, r: 900, cor: '#e8c341', art: 'lado', forca: 3e4, dura: 4e5, g: 1 },
+  giro:      { n: 'Base giratória', t: [4, 1, 4], m: 190, r: 1700, cor: '#59636d', art: 'giro', ax: 1, forca: 3e5, dura: 3e6 },
+  pistao:    { n: 'Pistão que estica', t: [2, 2, 4], m: 90, r: 1500, cor: '#59636d', art: 'estica', curso: 1.44, forca: 2.4e5, dura: 4e6, g: 1 },
+  mastro:    { n: 'Mastro elevador', t: [4, 7, 1], m: 160, r: 1500, cor: '#59636d', art: 'mastro', curso: 2.2, forca: 2.2e5, dura: 4e6 },
+  guincho:   { n: 'Guincho com cabo', t: [2, 2, 2], m: 60, r: 1100, cor: '#d8402f', cabo: 12 },
+  garraM:    { n: 'Garra', t: [2, 2, 2], m: 50, r: 1100, cor: '#c9d0d6', garra: 1, g: 1 },
+  garfo:     { n: 'Garfo de empilhadeira', t: [4, 3, 3], m: 90, r: 1300, cor: '#33383d', garra: 1, garfo: 1 },
+  concha:    { n: 'Concha para areia', t: [4, 3, 3], m: 140, r: 1300, cor: '#e8c341', areia: 600 },
+  pe:        { n: 'Pé de borracha', t: [2, 1, 2], m: 14, r: 1200, cor: '#33383d', atrito: 1.5, g: 1 },
+  estab:     { n: 'Estabilizador', t: [2, 1, 2], m: 30, r: 700, cor: '#2f6fc8', estab: 1 },
 };
+PECAS.cacamba.areia = 6000; PECAS.pa.areia = 700;
 export const CARGAS = {
   ibc:      { n: "Galão d'água de 1.000 L", m: 60, agua: 1000, t: [1.2, 1.16, 1], r: 520 },
   galao:    { n: "Galão d'água de 20 L", m: 1, agua: 20, t: [.3, .46, .3], r: 60 },
@@ -129,6 +146,8 @@ export const CARGAS = {
   saco:     { n: 'Saco de 60 kg', m: 60, t: [.55, .28, .85], r: 1e9 },
   bag:      { n: 'Big bag de 1 t', m: 1000, t: [1, 1.1, 1], r: 1e9 },
   conteiner: { n: 'Contêiner de 8 t', m: 8000, t: [2.3, 2.3, 4], r: 1e9 },
+  lixeira:  { n: 'Lixeira cheia', m: 40, solto: ['lixo', 110], t: [.8, 1, .7], r: 1e9 },
+  tijolos:  { n: 'Palete de tijolos', m: 700, t: [1.1, .8, 1], r: 1e9 },
   concreto: { n: 'Bloco de concreto', m: 2400, t: [1.25, .8, 1], r: 1e9 },
 };
 export const FICHAS = {
@@ -188,6 +207,27 @@ export const FICHAS = {
   bombeiro: { n: 'Caminhão de bombeiro', susp: 'reforcado', p: [
     ['cabine', -3, 1, 4], ['chassi', -2, 0, 4], ['chassi', -2, 0, 0], ['chassi', -2, 0, -4], ['chassi', -2, 0, -8], ['motorG', -2, 0, 8], ['rodaM', 2, -2, 5], ['rodaM', -3, -2, 5], ['rodaM', 2, -2, -4], ['rodaM', -3, -2, -4], ['rodaM', 2, -2, -7], ['rodaM', -3, -2, -7],
     ['parachoque', -3, 0, 11], ['tanque', -2, 1, -5, '#d8402f'], ['jato', -1, 5, 0 - 3], ['engate', -1, 0, -9]] },
+  guindaste: { n: 'Guindaste', susp: 'carreta', p: [
+    ['cabine', -3, 1, 4, '#e8c341'], ['chassi', -2, 0, 4], ['chassi', -2, 0, 0], ['chassi', -2, 0, -4], ['chassi', -2, 0, -8], ['motorG', -2, 0, 8, '#e8c341'], ['rodaM', 2, -2, 5], ['rodaM', -3, -2, 5], ['rodaX', 2, -2, -4], ['rodaX', -4, -2, -4], ['rodaX', 2, -2, -8], ['rodaX', -4, -2, -8], ['parachoque', -3, 0, 11, '#33383d'], ['peso', -2, 1, 3], ['peso', -2, 3, 3],
+    ['giro', -2, 1, -2], ['cubo', -1, 2, -1, '#e8c341'], ['cubo', -1, 4, -1, '#e8c341'], ['dobra', -1, 6, -1, null, 3], ['vigaL', -1, 6, -9, '#e8c341'], ['vigaL', 0, 6, -9, '#e8c341'], ['pistao', -1, 6, -13, null, 3], ['guincho', -1, 6, -15]],
+    a: [[15, 0, -170, 170, 1, 0, 0], [18, 0, -20, 65, 1, 0, 1], [21, 0, 0, 100, 2, 0, 2]], c: { 0: 'Girar', 1: 'Lança', 2: 'Esticar' }, q: [['Guardar tudo', 0, [[92, 5, 1], [2, 0, 1], [0, 50, 0], [1, 25, 0]]]] },
+  lixo: { n: 'Caminhão de lixo', susp: 'reforcado', p: [
+    ['cabine', -3, 1, 4, '#2f8f3e'], ['chassi', -2, 0, 4], ['chassi', -2, 0, 0], ['chassi', -2, 0, -4], ['chassi', -2, 0, -8], ['motorG', -2, 0, 8, '#2f8f3e'], ['rodaM', 2, -2, 5], ['rodaM', -3, -2, 5], ['rodaM', 2, -2, -4], ['rodaM', -3, -2, -4], ['rodaM', 2, -2, -7], ['rodaM', -3, -2, -7], ['cacamba', -3, 1, -7, '#2f8f3e'], ['parachoque', -3, 0, 11],
+    ['cubo', -1, 0, -10], ['cubo', -1, 2, -10], ['dobra', -1, 4, -10, null, 3], ['cubo', -1, 4, -12, '#e8c341'], ['tubo', -1, 0, -12, '#e8c341', 4], ['tubo', 0, 0, -12, '#e8c341', 4], ['garraM', -1, 0, -14, null, 3]],
+    a: [[16, 1, 0, 150, 2, 0, 0]], c: { 0: 'Braço' }, q: [['Recolher lixo', 0, [[91, 1, 0], [0, 100, 0], [90, 15, 0], [0, 0, 0], [91, 0, 0]]]] },
+  empilhadeira: { n: 'Empilhadeira', susp: 'sem', p: [
+    ['cabTrator', -2, 1, -3, '#e87a24'], ['chassi', -2, 0, -4], ['chassi', -2, 0, 0], ['motorA', -1, 1, 0], ['rodaP', 2, -1, -4], ['rodaP', -3, -1, -4], ['rodaP', 2, -1, 2], ['rodaP', -3, -1, 2], ['peso', -2, 0, -5], ['cubo', -1, 2, -5, '#33383d'], ['mastro', -2, 0, 4], ['garfo', -2, -1, 5]],
+    a: [[10, 0, 0, 100, 2, 0, 0]], c: { 0: 'Garfo' } },
+  escavadeira: { n: 'Escavadeira', susp: 'carreta', p: [
+    ['cabTrator', -2, 1, -5, '#e8c341'], ['chassi', -2, 0, -8], ['chassi', -2, 0, -4], ['chassi', -2, 0, 0], ['motorG', -2, 1, -8, '#e8c341'], ['rodaM', 2, -2, -7], ['rodaM', -3, -2, -7], ['rodaM', 2, -2, 0], ['rodaM', -3, -2, 0], ['peso', -2, 0, -9], ['peso', -2, 2, -9],
+    ['giro', -2, 1, 0], ['cubo', -1, 2, 1, '#e8c341'], ['dobra', -1, 2, 3], ['tubo', -1, 3, 5, '#e8c341'], ['tubo', 0, 3, 5, '#e8c341'], ['dobra', -1, 2, 9], ['tubo', -1, 3, 11, '#e8c341'], ['tubo', 0, 3, 11, '#e8c341'], ['dobraP', -1, 3, 15], ['dobraP', 0, 3, 15], ['concha', -2, 1, 16], ['peso', -2, 2, 0]],
+    a: [[11, 0, -170, 170, 1, 0, 0], [13, 0, -30, 60, 1, 0, 1], [16, 0, -90, 40, 1, 0, 2], [19, 0, -90, 90, 2, 0, 3], [20, 0, -90, 90, 2, 0, 3]], c: { 0: 'Girar', 1: 'Lança', 2: 'Braço', 3: 'Concha' } },
+  aranha: { n: 'Aranha gigante', susp: 'normal', p: [
+    ['chassi', -2, 3, -4, '#33383d'], ['chassi', -2, 3, 0, '#33383d'], ['receptor', -1, 4, 0, '#d8402f'], ['estab', -1, 4, -2], ['bateria', -1, 4, 2], ['dobraLP', 2, 3, -4, null, 2], ['dobraP', 3, 3, -4, null, 2], ['tuboC', 4, 3, -4, '#8a4fb0', 2], ['tubo', 5, -1, -4, '#8a4fb0', 4], ['pe', 5, -2, -4, null, 0], ['dobraLP', -3, 3, -4, null, 5], ['dobraP', -4, 3, -4, null, 5], ['tuboC', -6, 3, -4, '#8a4fb0', 5], ['tubo', -6, -1, -4, '#8a4fb0', 4], ['pe', -7, -2, -4, null, 0], ['dobraLP', 2, 3, -1, null, 2], ['dobraP', 3, 3, -1, null, 2], ['tuboC', 4, 3, -1, '#8a4fb0', 2], ['tubo', 5, -1, -1, '#8a4fb0', 4], ['pe', 5, -2, -1, null, 0], ['dobraLP', -3, 3, -1, null, 5], ['dobraP', -4, 3, -1, null, 5], ['tuboC', -6, 3, -1, '#8a4fb0', 5], ['tubo', -6, -1, -1, '#8a4fb0', 4], ['pe', -7, -2, -1, null, 0], ['dobraLP', 2, 3, 3, null, 2], ['dobraP', 3, 3, 3, null, 2], ['tuboC', 4, 3, 3, '#8a4fb0', 2], ['tubo', 5, -1, 3, '#8a4fb0', 4], ['pe', 5, -2, 3, null, 0], ['dobraLP', -3, 3, 3, null, 5], ['dobraP', -4, 3, 3, null, 5], ['tuboC', -6, 3, 3, '#8a4fb0', 5], ['tubo', -6, -1, 3, '#8a4fb0', 4], ['pe', -7, -2, 3, null, 0]],
+    a: [[5, 2, -26, 26, 3, 0, 0], [6, 2, -4, 24, 3, 1, 2], [10, 2, -26, 26, 3, 2, 1], [11, 2, -4, 24, 3, 3, 2], [15, 2, -26, 26, 3, 2, 1], [16, 2, -4, 24, 3, 3, 2], [20, 2, -26, 26, 3, 0, 0], [21, 2, -4, 24, 3, 1, 2], [25, 2, -26, 26, 3, 0, 0], [26, 2, -4, 24, 3, 1, 2], [30, 2, -26, 26, 3, 2, 1], [31, 2, -4, 24, 3, 3, 2]], c: { 0: 'Patas 1', 1: 'Patas 2', 2: 'Joelhos' } },
+  robo: { n: 'Robô que anda', susp: 'normal', p: [
+    ['receptor', -1, 11, -1, '#c9d0d6'], ['estab', -1, 10, -1], ['cubo', -1, 8, -1, '#c9d0d6'], ['placa', -2, 7, -1, '#33383d'], ['farol', -1, 11, 1], ['farol', 0, 11, 1], ['estab', -1, 9, -3], ['dobraP', 1, 6, 0, null, 4], ['tuboC', 1, 4, 0, '#c9d0d6', 4], ['dobraP', 1, 3, 0, null, 4], ['tuboC', 1, 1, 0, '#c9d0d6', 4], ['pe', 1, 0, 0], ['tuboC', 1, 9, 0, '#33383d', 2], ['bloco', 3, 9, 0, '#33383d'], ['dobraP', 3, 8, 0, null, 4], ['tuboC', 3, 6, 0, '#c9d0d6', 4], ['dobraP', 3, 5, 0, null, 4], ['tuboC', 3, 3, 0, '#c9d0d6', 4], ['dobraP', -2, 6, 0, null, 4], ['tuboC', -2, 4, 0, '#c9d0d6', 4], ['dobraP', -2, 3, 0, null, 4], ['tuboC', -2, 1, 0, '#c9d0d6', 4], ['pe', -3, 0, 0], ['tuboC', -3, 9, 0, '#33383d', 2], ['bloco', -4, 9, 0, '#33383d'], ['dobraP', -4, 8, 0, null, 4], ['tuboC', -4, 6, 0, '#c9d0d6', 4], ['dobraP', -4, 5, 0, null, 4], ['tuboC', -4, 3, 0, '#c9d0d6', 4]],
+    a: [[7, 2, -22, 24, 3, 0, 0], [9, 2, -60, 0, 3, 3, 2], [14, 2, -26, 26, 3, 2, 3], [16, 1, 0, 100, 3, 0, 4], [18, 2, -22, 24, 3, 2, 1], [20, 2, -60, 0, 3, 1, 2], [25, 2, -26, 26, 3, 0, 3], [27, 1, 0, 100, 3, 0, 4]], c: { 0: 'Perna 1', 1: 'Perna 2', 2: 'Joelhos', 3: 'Braços', 4: 'Cotovelos' }, q: [['Dar tchau', 0, [[4, 100, 0], [4, 40, 0], [4, 100, 0], [4, 40, 0], [4, 0, 0]]]] },
   carretaCacamba: { n: 'Carreta basculante', susp: 'reforcado', reboque: true, p: [
     ['chassi', -2, 0, -4], ['chassi', -2, 0, 0], ['longarina', -1, 0, 4], ['rodaM', 2, -2, -4], ['rodaM', -3, -2, -4],
     ['rodaM', 2, -2, -1], ['rodaM', -3, -2, -1], ['cacamba', -3, 1, -5]] },
@@ -232,7 +272,7 @@ const G_PARTE = grp(PARTE, 0xffff & ~PARTE), G_FORA = grp(FORA, 0xffff), G_CHAO 
 export class Mundo {
   constructor(R, { altura = null, lado = 160, n = 160, maxFrag = 90, longe = null, vazio = false, suave = .42 } = {}) {
     this.suave = suave; this.R = R; this.w = new R.World(v3(0, -G, 0)); this.w.timestep = DT; this.w.numSolverIterations = 8;
-    this.fila = new R.EventQueue(true); this.ents = new Set(); this.dono = new Map(); this.veics = []; this.maxFrag = maxFrag; this.t = 0; this.ouve = () => {}; this.golpes = [];
+    this.fila = new R.EventQueue(true); this.ents = new Set(); this.dono = new Map(); this.veics = []; this.maxFrag = maxFrag; this.t = 0; this.montes = []; this.ouve = () => {}; this.golpes = [];
     const ch = this.w.createRigidBody(R.RigidBodyDesc.fixed());
     if (altura) { const h = new Float32Array((n + 1) * (n + 1)); for (let c = 0; c <= n; c++) for (let r = 0; r <= n; r++) h[c * (n + 1) + r] = altura((c / n - .5) * lado, (r / n - .5) * lado); this.w.createCollider(R.ColliderDesc.heightfield(n, n, h, v3(lado, 1, lado)).setFriction(.9).setCollisionGroups(G_CHAO), ch); }
     else if (!vazio) this.w.createCollider(R.ColliderDesc.cuboid(200, 1, 200).setTranslation(0, -1, 0).setFriction(.9).setCollisionGroups(G_CHAO), ch);
@@ -251,7 +291,7 @@ export class Mundo {
     if (D.t) d = R.ColliderDesc.cuboid(D.t[0] / 2, D.t[1] / 2, D.t[2] / 2);
     else if (D.cil) d = R.ColliderDesc.cylinder(D.cil[1] / 2, D.cil[0]).setRotation({ x: 0, y: 0, z: Math.SQRT1_2, w: Math.SQRT1_2 });
     else { const pts = []; for (let i = 0; i < 16; i++) { const y = 1 - 2 * (i + .5) / 16, a = i * 2.4, s = Math.sqrt(1 - y * y), k = D.pedra * (1 + .16 * Math.sin(i * 5.1)); pts.push(Math.cos(a) * s * k * 1.1, y * k * .85, Math.sin(a) * s * k); } e.pts = pts; d = R.ColliderDesc.convexHull(new Float32Array(pts)); }
-    e.c = this.col(d.setMass(D.m + (D.agua || 0)).setFriction(.75), e.body, e, G_FORA, 1.5e4);
+    e.c = this.col(d.setMass(D.m + (D.agua || 0) + (D.solto ? D.solto[1] : 0)).setFriction(.75), e.body, e, G_FORA, 1.5e4);
     if (D.agua) { e.agua = agua(D.agua, D.t[0], D.t[1], D.t[2], D.m, D.liq); e.agua.pos = v3(); } return e;
   }
   solto(tipo, t, m, p, q = QI, r = 1e9) { const e = this.ent({ tipo, t, r, body: this.corpo(p, q) }); e.c = this.col(this.R.ColliderDesc.cuboid(t[0] / 2, t[1] / 2, t[2] / 2).setMass(m).setFriction(.8), e.body, e, G_FORA, 6e3); e.body.sleep(); return e; }
@@ -274,7 +314,7 @@ export class Mundo {
 
   passo() {
     this.t += DT; for (const v of this.veics) v.passo(DT);
-    for (const e of this.ents) { if (e.agua) balanca(this, e.body, e.agua, e.c, DT); if (e.fim && this.t > e.fim) this.tira(e); else if (e.body.translation().y < -30 && !e.v) this.tira(e); }
+    for (const e of this.ents) { if (e.tipo === 'carga' && CARGAS[e.carga].solto) AR.solta1(this, e, DT); if (e.agua) balanca(this, e.body, e.agua, e.c, DT); if (e.fim && this.t > e.fim) this.tira(e); else if (e.body.translation().y < -30 && !e.v) this.tira(e); }
     this.w.step(this.fila); this.golpes.length = 0;
     this.fila.drainContactForceEvents(ev => { const f = ev.totalForceMagnitude() / 1000, a = this.dono.get(ev.collider1()), b = this.dono.get(ev.collider2()); if (f > 25) { if (a) this.golpes.push([a, f, b]); if (b) this.golpes.push([b, f, a]); } });
     let pior = 0, pp = null; for (const [d, f, o] of this.golpes) {
@@ -306,17 +346,18 @@ class Veiculo {
     const raiz = Math.max(0, ficha.p.findIndex(x => PECAS[x[0]].cab)), ok = ligados(ficha.p, raiz);
     this.chassi = M.ent({ tipo: 'chassi', v: this, body: M.corpo(p, q), pecas: new Set() }); this.chassi.body.setCanSleep?.(false);
     this.pecas = ficha.p.map((x, i) => ({ peca: 1, v: this, i, x, P: PECAS[x[0]], tipo: x[0], c: centro(x), w: meioRoda(PECAS[x[0]], centro(x)), t: tam(x), q: VIRA[vir(PECAS[x[0]], x)], d: v3(...DIRS[vir(PECAS[x[0]], x)]), n: 0, def: 0, comb: PECAS[x[0]].comb || 0, bat: 1, dano: 0, raiz: i === raiz, preso: false, sorte: undefined })).filter(k => ok.has(k.i));
-    this.viz = new Map(this.pecas.map(a => [a, this.pecas.filter(b => a !== b && encosta(a.x, b.x))]));
-    this.pecas.forEach(k => { if (k.P.agua) { const t = k.P.t; k.agua = agua(k.P.agua, t[0] * C, t[1] * C, t[2] * C, k.P.m, k.P.liq); k.agua.pos = k.c; } if (k.P.gran) k.gran = { q: 0, max: k.P.gran, k: '', cor: '#e6b93c', alvo: 0 }; this.prende(k); }); this.rodas();
+    this.porI = new Map(this.pecas.map(k => [k.i, k])); this.mem = new Map(); this.G = AR.grupos(ficha.p, raiz, ok); this.viz = new Map(this.pecas.map(a => [a, this.pecas.filter(b => a !== b && encosta(a.x, b.x))]));
+    this.pecas.forEach(k => { if (k.P.agua) { const t = k.P.t; k.agua = agua(k.P.agua, t[0] * C, t[1] * C, t[2] * C, k.P.m, k.P.liq); k.agua.pos = k.c; } if (k.P.gran) k.gran = { q: 0, max: k.P.gran, k: '', cor: '#e6b93c', alvo: 0 }; this.prende(k); }); AR.comecaProg(this); this.montado = true; AR.juntas(this); this.rodas();
   }
   colidePeca(k, ent, g) {
     const R = this.M.R, t = k.t; let pos = k.c, hx = t[0] * C / 2 - .01, hy = t[1] * C / 2 - .01, hz = t[2] * C / 2 - .01; if (k.P.S) { if (k.P.sup === 'leme') hx = .07; else hy = .08; } if (k.P.trem) { hy = .3; hz = hx = .12; pos = v3(k.c.x, k.c.y + k.P.t[1] * C / 2 - .32, k.c.z); } else if (k.P.D) { hx *= .5; hy *= k.P.ax === 1 ? .9 : .5; hz *= k.P.ax === 1 ? .5 : .9; } else if (k.P.roda && g === G_PARTE) { hy = k.P.roda * .42; hz = k.P.roda * .8; }
-    const d = k.P.roda && !k.P.trem && g !== G_PARTE ? R.ColliderDesc.cylinder(hx, k.P.roda).setRotation({ x: 0, y: 0, z: Math.SQRT1_2, w: Math.SQRT1_2 }) : R.ColliderDesc.cuboid(hx, hy, hz);
-    k.col = this.M.col(d.setTranslation(pos.x, pos.y, pos.z).setMass(k.P.m + (k.agua ? k.agua.q : 0) + (k.gran ? k.gran.q : 0) + k.comb).setFriction(.45), ent.body, k, g); k.ent = ent; ent.pecas.add(k); ent.rev++;
+    const mb = ent !== this.chassi; if (k.P.concha || k.P.garfo || k.P.areia && !k.P.acao) { pos = v3(k.c.x, k.c.y, k.c.z - hz + .06); hz = .06; if (k.P.garfo) pos.z = k.c.z - hz * 0 - t[2] * C / 2 + .07; }
+    const d = k.P.roda && !k.P.trem && (g !== G_PARTE || mb) ? R.ColliderDesc.cylinder(hx, k.P.roda).setRotation({ x: 0, y: 0, z: Math.SQRT1_2, w: Math.SQRT1_2 }) : R.ColliderDesc.cuboid(hx, hy, hz);
+    k.col = this.M.col(d.setTranslation(pos.x, pos.y, pos.z).setMass(k.P.m + (k.agua ? k.agua.q : 0) + (k.gran ? k.gran.q : 0) + k.comb).setFriction(k.P.atrito || (mb && k.P.roda ? .06 : .45)), ent.body, k, g); k.cols2 = null; if (k.P.garfo || k.P.areia && !k.P.acao) { const X = R.ColliderDesc, c = (sx, sy, sz, x, y, z) => this.M.col(X.cuboid(sx, sy, sz).setTranslation(k.c.x + x, k.c.y + y, k.c.z + z).setMass(5).setFriction(.7), ent.body, k, g, 4e4), H = t[1] * C / 2, W = t[0] * C / 2, L = t[2] * C / 2; k.cols2 = k.P.garfo ? [-1, 1].map(s => c(.09, .035, L - .06, s * W * .55, -H + .05, .06)) : [c(W - .02, .035, L - .02, 0, -H + .05, 0), ...[-1, 1].map(s => c(.03, H * .7, L - .05, s * (W - .03), -H * .3, 0))]; } k.ent = ent; ent.pecas.add(k); ent.rev++;
   }
-  prende(k) { this.sujo = true; this.colidePeca(k, this.chassi, G_PARTE); k.preso = true; if (k.P.acao) this.acao(k); }
+  prende(k) { this.sujo = true; this.colidePeca(k, AR.membro(this, k), G_PARTE); k.preso = true; if (k.P.acao) this.acao(k); if (this.montado) AR.juntas(this); }
   acao(k) { // caçamba e pá são corpos próprios, movidos por pistão
-    const M = this.M, R = M.R, cb = this.chassi.body, p = cb.translation(), q = cb.rotation(), v = cb.linvel(), t = k.P.t, X = R.ColliderDesc, B = () => M.corpo(p, q, v, cb.angvel());
+    const M = this.M, R = M.R, cb = k.ent.body, p = cb.translation(), q = cb.rotation(), v = cb.linvel(), t = k.P.t, X = R.ColliderDesc, B = () => M.corpo(p, q, v, cb.angvel());
     const cx = (e, sx, sy, sz, x, y, z, m) => { const c = M.col(X.cuboid(sx / 2, sy / 2, sz / 2).setTranslation(x, y, z).setMass(m).setFriction(.7), e.body, k, G_PARTE, 4e4); return c; };
     const junta = (a, b, an, lo, hi, kk, dd, mx) => { const j = M.w.createImpulseJoint(R.JointData.revolute(an, an, v3(1, 0, 0)), a, b, true); j.setContactsEnabled(false); j.setLimits(lo, hi); j.configureMotorModel(R.MotorModel.ForceBased); j.setMotorMaxForce(mx); j.kk = kk; j.dd = dd; j.configureMotorPosition(0, kk, dd); return j; };
     if (k.P.acao === 'cacamba') {
@@ -326,13 +367,13 @@ class Veiculo {
     } else {
       const zf = k.c.z + t[2] * C / 2, y = k.c.y + .2, L = 1.45, a = M.ent({ tipo: 'acao', sub: 'braco', k, v: this, body: B() }), b = M.ent({ tipo: 'acao', sub: 'balde', k, v: this, body: B() });
       for (const s of [-1, 1]) cx(a, .12, .16, L, k.c.x + s * .34, y, zf + L / 2, 55); cx(b, 2, .06, .9, k.c.x, y - .5, zf + L + .5, 70); cx(b, 2, .7, .06, k.c.x, y - .16, zf + L + .05, 60); for (const s of [-1, 1]) cx(b, .05, .4, .8, k.c.x + s * .97, y - .3, zf + L + .45, 15);
-      k.cx = { y, zf, L, c: k.c }; k.es = [a, b]; k.js = [junta(cb, a.body, v3(k.c.x, y, zf), -1.2, .8, 1.6e6, 1.6e5, 9e4), junta(a.body, b.body, v3(k.c.x, y, zf + L), -1.7, 1.6, 9e5, 7e4, 5e4)]; k.ang = 0; k.tomba = 0;
+      k.cx = { y, zf, L, c: k.c }; k.es = [a, b]; k.js = [junta(cb, a.body, v3(k.c.x, y, zf), -1.2, .8, 1.6e6, 1.6e5, 9e4), junta(a.body, b.body, v3(k.c.x, y, zf + L), -1.7, 2.4, 9e5, 7e4, 5e4)]; k.ang = 0; k.tomba = 0;
     }
   }
   rodas() { // refaz as rodas presas; cada uma com sua mola
-    const M = this.M; if (this.vc) this.vc.free(); this.vc = null; const rs = this.R = this.pecas.filter(k => k.preso && k.P.roda && !(k.P.trem && this.trA > .4)); if (!rs.length) return;
+    const M = this.M; if (this.vc) this.vc.free(); this.vc = null; const rs = this.R = this.pecas.filter(k => k.preso && k.ent === this.chassi && k.P.roda && !(k.P.trem && this.trA > .4)); if (!rs.length) return;
     const vc = this.vc = M.w.createVehicleController(this.chassi.body); vc.indexUpAxis = 1; vc.setIndexForwardAxis = 2; const S = SUSP[this.ficha.susp || 'normal'], zs = rs.map(k => k.w.z), zm = (Math.min(...zs) + Math.max(...zs)) / 2, uma = Math.max(...zs) - Math.min(...zs) < .3;
-    const kk = G / (Math.max(3, rs.length) * .1) * S.k, rest = S.c + .02, sag = Math.min(.1 / S.k, S.c);
+    const kk = G / (Math.max(3, rs.length) * .1) * S.k * (this.G.js.length ? this.massa() / this.chassi.body.mass() : 1), rest = S.c + .02, sag = Math.min(.1 / S.k, S.c);
     rs.forEach((k, i) => { vc.addWheel(v3(k.w.x, k.w.y + rest - sag, k.w.z), v3(0, -1, 0), v3(-1, 0, 0), rest, k.P.roda * raioPneu(k)); k.atr = aderePneu(k); k.lis = 1; vc.setWheelSuspensionStiffness(i, kk); vc.setWheelMaxSuspensionTravel(i, S.c); vc.setWheelSuspensionCompression(i, 2 * S.d * Math.sqrt(kk)); vc.setWheelSuspensionRelaxation(i, 2.4 * S.d * Math.sqrt(kk)); vc.setWheelMaxSuspensionForce(i, 9e5); vc.setWheelFrictionSlip(i, k.atr); vc.setWheelSideFrictionStiffness(i, .8); k.dirige = !this.ficha.reboque && !uma && k.c.z > zm + .1; k.gz = k.c.z - zm; }); { const t = rs.filter(k => !k.dirige), z = t.map(k => k.w.z), m = z.reduce((a, b) => a + b, 0) / (t.length || 1); this.solta2 = t.length > 2 && Math.max(...z) - Math.min(...z) > .4 && !(this.ficha.reboque ? 0 : !rs.some(k => k.dirige)); for (const k of t) k.dz = k.w.z - m; } // eixos de trás se alinham à curva, para não arrastar o pneu
   }
   get kw() { return this.pecas.reduce((s, k) => s + (k.preso && k.P.kw ? this.forcaDe(k) : 0), 0); }
@@ -354,11 +395,12 @@ class Veiculo {
       if (k.js && k.P.acao === 'cacamba') { k.ang = cl(k.ang + c.cacamba * .42 * dt, 0, .92); k.js[0].configureMotorPosition(-k.ang, k.js[0].kk, k.js[0].dd); }
       if (k.js && k.P.acao === 'pa') { k.ang = cl(k.ang + c.pa * .5 * dt, -.7, 1.15); k.tomba = cl(k.tomba + c.tomba * 1.1 * dt, -.5, 1.1); k.js[0].configureMotorPosition(-k.ang, k.js[0].kk, k.js[0].dd); k.js[1].configureMotorPosition(k.ang + k.tomba, k.js[1].kk, k.js[1].dd); }
     }
+    if (this.arts.length || this.res.length || this.seqs.length || this.temMec) AR.passoArt(this, dt);
     if (this.pin && this.rebo) { const d = len(sub(mundoP(b, this.pa), mundoP(this.rebo.chassi.body, this.pb))); if (d > .45) this.desengata(); else { // batente do engate: a carreta não dobra por cima do trator
       const rb = this.rebo.chassi.body, a = gira(b.rotation(), v3(0, 0, 1)), z = gira(rb.rotation(), v3(0, 0, 1)), y = Math.atan2(cross(a, z).y, dot(a, z)), ex = Math.abs(y) - .85, w = rb.angvel().y - b.angvel().y; if (ex > 0) { const T = (-Math.sign(y) * ex * 14 - w * 3) * Math.min(this.massa(), this.rebo.massa()) * dt * 1.6; rb.applyTorqueImpulse(v3(0, T, 0), true); b.applyTorqueImpulse(v3(0, -T, 0), true); } } }
   }
   grao(k, dt) { // enche aos poucos, pesa de verdade e derrama se virar
-    const g = k.gran, q0 = g.q; if (g.q !== g.alvo) g.q += cl(g.alvo - g.q, -g.max * .16 * dt - 60 * dt, g.max * .16 * dt + 60 * dt); if (g.q > 1 && gira(k.ent.body.rotation(), v3(0, 1, 0)).y < .3) { const d = Math.min(g.q, g.max * .3 * dt); g.q -= d; g.alvo = g.q; g.perdeu = (g.perdeu || 0) + d; this.M.ouve('derrama', { k, kg: d, p: mundoP(k.ent.body, k.c) }); }
+    const g = k.gran, q0 = g.q; if (g.q !== g.alvo) g.q += cl(g.alvo - g.q, -g.max * .16 * dt - 60 * dt, g.max * .16 * dt + 60 * dt); if (g.q > 1 && gira(k.ent.body.rotation(), v3(0, 1, 0)).y < .3) { const d = Math.min(g.q, g.max * .3 * dt); g.q -= d; g.alvo = g.q; g.perdeu = (g.perdeu || 0) + d; if (g.solto) AR.despeja(this.M, mundoP(k.ent.body, k.c), d, g.solto, k); this.M.ouve('derrama', { k, kg: d, p: mundoP(k.ent.body, k.c) }); }
     if (g.q !== q0) { g.tm = (g.tm || 0) + dt; if (g.tm > .12 || g.q === g.alvo) { g.tm = 0; k.col.setMass(k.P.m + g.q); } if (g.q > q0) this.M.ouve('enche', { k, p: mundoP(k.ent.body, k.c) }); } }
   granel() { return this.pecas.filter(k => k.preso && k.gran); }
   comboio() { const L = [this]; let a = this; while (a.rebo && L.length < 12) { a = a.rebo; L.push(a); } return L; }
@@ -368,8 +410,8 @@ class Veiculo {
   refaz() { // recalcula transmissão, fios, inércia e o que o veículo sabe fazer
     this.sujo = false; for (const k of this.pecas) k.canos = null; this.rd = redeDe(this.pecas, this.fios, this.on); const ps = this.pecas.filter(k => k.preso), b = this.chassi.body; this.pesos = new Map();
     this.sup = ps.filter(k => k.P.S); this.usaTq = this.pecas.some(k => k.P.opaco); this.cx0 = null; this.rots = ps.filter(k => k.P.D && !k.P.cauda && k.d.y > .9); this.hels = ps.filter(k => k.P.D && !k.P.cauda && k.d.y <= .9); this.caudas = ps.filter(k => k.P.cauda); this.mfs = ps.filter(k => k.P.mf); this.tqs = ps.filter(k => k.P.comb); this.temAsa = this.sup.filter(k => k.P.camb > 0).length > 1;
-    const mz = this.rots.reduce((s, k) => s + k.c.z, 0) / (this.rots.length || 1); this.rots.forEach(k => k.sg = this.rots.length > 1 ? (k.c.x >= 0 ? 1 : -1) * (k.c.z >= mz - .01 ? 1 : -1) : 1); this.hels.forEach((k, i) => k.sg = i % 2 ? -1 : 1); this.voa = !this.ficha.reboque && (this.rots.length > 0 || this.temAsa || this.mfs.some(k => k.d.y > .9));
-    b.recomputeMassPropertiesFromColliders(); this.com = { ...b.localCom() }; const I = v3(40, 40, 40); let w = [0, 0], h = [0, 0], l = [0, 0]; for (const k of ps) { const m = k.P.m + k.comb + (k.agua ? k.agua.q : 0) + (k.gran ? k.gran.q : 0), d = sub(k.c, this.com), [a, e, z] = k.t.map(x => x * C); I.x += m * (d.y * d.y + d.z * d.z + (e * e + z * z) / 12); I.y += m * (d.x * d.x + d.z * d.z + (a * a + z * z) / 12); I.z += m * (d.x * d.x + d.y * d.y + (a * a + e * e) / 12); if (!k.P.S && !k.P.D && !k.P.trem && !k.P.T) { w = [Math.min(w[0], k.c.x - a / 2), Math.max(w[1], k.c.x + a / 2)]; h = [Math.min(h[0], k.c.y - e / 2), Math.max(h[1], k.c.y + e / 2)]; l = [Math.min(l[0], k.c.z - z / 2), Math.max(l[1], k.c.z + z / 2)]; } }
+    this.temMec = ps.some(k => k.P.cabo || k.P.estab); const mz = this.rots.reduce((s, k) => s + k.c.z, 0) / (this.rots.length || 1); this.rots.forEach(k => k.sg = this.rots.length > 1 ? (k.c.x >= 0 ? 1 : -1) * (k.c.z >= mz - .01 ? 1 : -1) : 1); this.hels.forEach((k, i) => k.sg = i % 2 ? -1 : 1); this.voa = !this.ficha.reboque && (this.rots.length > 0 || this.temAsa || this.mfs.some(k => k.d.y > .9));
+    b.recomputeMassPropertiesFromColliders(); this.com = { ...b.localCom() }; const I = v3(40, 40, 40); let w = [0, 0], h = [0, 0], l = [0, 0]; for (const k of ps) { if (k.ent !== this.chassi) continue; const m = k.P.m + k.comb + (k.agua ? k.agua.q : 0) + (k.gran ? k.gran.q : 0), d = sub(k.c, this.com), [a, e, z] = k.t.map(x => x * C); I.x += m * (d.y * d.y + d.z * d.z + (e * e + z * z) / 12); I.y += m * (d.x * d.x + d.z * d.z + (a * a + z * z) / 12); I.z += m * (d.x * d.x + d.y * d.y + (a * a + e * e) / 12); if (!k.P.S && !k.P.D && !k.P.trem && !k.P.T) { w = [Math.min(w[0], k.c.x - a / 2), Math.max(w[1], k.c.x + a / 2)]; h = [Math.min(h[0], k.c.y - e / 2), Math.max(h[1], k.c.y + e / 2)]; l = [Math.min(l[0], k.c.z - z / 2), Math.max(l[1], k.c.z + z / 2)]; } }
     this.I = I; const W = w[1] - w[0], H = h[1] - h[0], L = l[1] - l[0]; this.CdA = v3(H * L * .7, W * L * .7, W * H * .22);
   }
   reparte() { if (this.usaTq) for (const k of this.pecas) if (k.P.kw && !k.P.bat && k.preso) { const t = this.tanquesDe(k); k.temC = t.length > 0; if (t.length && this.pesos.has(k)) t[0].agua.q = Math.max(0, t[0].agua.q - k.P.kw * 2.6 / 3600 / 60); } // cada motor divide a força entre o que está ligado a ele e em uso
@@ -422,33 +464,34 @@ class Veiculo {
   }
   /* ----- gancho com cabo ----- */
   get gan() { return this.pecas.find(k => k.preso && k.P.gancho); }
-  cabo() { const k = this.gan; if (!k) return null; if (k.cb) { this.solteCabo(k); return 'soltou'; } const p = mundoP(this.chassi.body, k.c); let m = null, md = 7; for (const e of this.M.ents) if (e.tipo === 'carga') { const d = len(sub(e.body.translation(), p)); if (d < md) { md = d; m = e; } } if (!m) return 'longe'; const D = CARGAS[m.carga], h = D.t ? D.t[1] / 2 : D.cil ? D.cil[0] : D.pedra * .85; k.po = v3(0, h, 0); k.cb = this.M.w.createImpulseJoint(this.M.R.JointData.rope(Math.max(4.5, md), k.c, k.po), this.chassi.body, m.body, true); k.peso = m; return 'pegou'; }
+  cabo() { const k = this.gan; if (!k) return null; if (k.cb) { this.solteCabo(k); return 'soltou'; } const p = mundoP(k.ent.body, k.c); let m = null, md = 7; for (const e of this.M.ents) if (e.tipo === 'carga') { const d = len(sub(e.body.translation(), p)); if (d < md) { md = d; m = e; } } if (!m) return 'longe'; const D = CARGAS[m.carga], h = D.t ? D.t[1] / 2 : D.cil ? D.cil[0] : D.pedra * .85; k.po = v3(0, h, 0); k.cb = this.M.w.createImpulseJoint(this.M.R.JointData.rope(Math.max(4.5, md), k.c, k.po), k.ent.body, m.body, true); k.peso = m; return 'pegou'; }
   solteCabo(k) { if (k.cb) { if (k.cb.isValid()) this.M.w.removeImpulseJoint(k.cb, true); k.cb = null; k.peso = null; } }
-  massa() { let m = this.chassi.body.mass(); for (const k of this.pecas) if (k.preso && k.es) for (const e of k.es) m += e.body.mass(); return m; }
+  massa() { let m = this.chassi.body.mass(); for (const k of this.pecas) if (k.preso && k.es) for (const e of k.es) m += e.body.mass(); for (const e of this.mem.values()) if (e.body.isValid()) m += e.body.mass(); return m; }
 
   /* ----- quebra e conserto ----- */
   golpe(k, f, fundo = 0) {
     if (!k.preso || this.M.t < this.macaco + 1) return; const r = k.P.amort ? k.P.r * (k.sorte ??= .85 + Math.random() * .9) : k.P.r; if (f < r * .4) return; { const a = k.dano; k.dano = f < r ? Math.max(a, Math.min(.7, a + (f / r - .3) * .4)) : Math.min(1, a + (f / r - .3) * .45); if (k.dano !== a) k.ent.rev++; } // pancada pequena só amassa
     if (f > r * .6 && fundo < 2) for (const z of this.viz.get(k)) this.golpe(z, k.P.amort ? Math.max(0, f - k.P.r * 1.6) * .75 : f * .45, k.P.amort ? fundo : fundo + 1); if (!k.raiz && k.preso && (f > r || k.dano >= 1)) this.solta(k);
   }
-  solta(k) { this.larga(k); // tudo que ficou sem ligação com a cabine cai junto, em blocos
+  solta(k) { const pc = new Map(), pose = new Map(); for (const x of this.pecas) if (x.preso) { if (!pc.has(x.ent)) pc.set(x.ent, { p: { ...x.ent.body.translation() }, q: { ...x.ent.body.rotation() } }); pose.set(x, pc.get(x.ent)); } this.larga(k); // tudo que ficou sem ligação com a cabine cai junto, em blocos
     const vivos = this.pecas.filter(x => x.preso), raiz = this.pecas.find(x => x.raiz), ok = new Set([raiz]), fl = [raiz]; while (fl.length) for (const z of this.viz.get(fl.pop())) if (z.preso && !ok.has(z)) { ok.add(z); fl.push(z); }
     const grupos = [[k]]; const resto = new Set(vivos.filter(x => !ok.has(x))); while (resto.size) { const g = [], f = [resto.values().next().value]; resto.delete(f[0]); while (f.length) { const a = f.pop(); g.push(a); for (const z of this.viz.get(a)) if (resto.has(z)) { resto.delete(z); f.push(z); } } g.forEach(x => this.larga(x)); grupos.push(g); }
-    const cb = this.chassi.body, p = cb.translation(), q = cb.rotation(), w = cb.angvel();
-    for (const g of grupos) { const m = mundoP(cb, g[0].c), e = this.M.ent({ tipo: 'destroco', v: this, pecas: new Set(), body: this.M.corpo(p, q) }); g.forEach(x => this.colidePeca(x, e, G_FORA)); const vv = cb.velocityAtPoint(m); e.body.recomputeMassPropertiesFromColliders(); e.body.setLinvel(v3(vv.x + (Math.random() - .5) * 1.5, vv.y + 1 + Math.random(), vv.z + (Math.random() - .5) * 1.5), true); e.body.setAngvel(v3(w.x + Math.random() - .5, w.y + Math.random() - .5, w.z + Math.random() - .5), true); }
+    const cb = this.chassi.body, w = cb.angvel(), por = []; for (const g of grupos) { const m = new Map(); for (const x of g) { const c = pose.get(x); if (!m.has(c)) m.set(c, []); m.get(c).push(x); } for (const [c, l] of m) por.push([c, l]); }
+    for (const [ps, g] of por) { const { p, q } = ps; const m = add(p, gira(q, g[0].c)), e = this.M.ent({ tipo: 'destroco', v: this, pecas: new Set(), body: this.M.corpo(p, q) }); g.forEach(x => this.colidePeca(x, e, G_FORA)); const vv = cb.velocityAtPoint(m); e.body.recomputeMassPropertiesFromColliders(); e.body.setLinvel(v3(vv.x + (Math.random() - .5) * 1.5, vv.y + 1 + Math.random(), vv.z + (Math.random() - .5) * 1.5), true); e.body.setAngvel(v3(w.x + Math.random() - .5, w.y + Math.random() - .5, w.z + Math.random() - .5), true); }
     this.rodas(); this.M.ouve('soltou', { v: this, k, n: grupos.reduce((s, g) => s + g.length, 0), p: mundoP(cb, k.c) });
   }
-  larga(k) { if (k.gran && k.gran.q > 1) { this.M.ouve('derrama', { k, kg: k.gran.q, tudo: 1, p: mundoP(this.chassi.body, k.c) }); k.gran.perdeu = (k.gran.perdeu || 0) + k.gran.q; k.gran.q = k.gran.alvo = 0; } k.preso = false; this.sujo = true; k.n = 0; if (k.P.gancho) this.solteCabo(k); this.M.dono.delete(k.col.handle); this.M.w.removeCollider(k.col, true); k.ent.pecas.delete(k); k.ent.rev++; if (k.P.engate) this.desengata(); if (k.js) { this.solteGarra(k); k.js.forEach((j, i) => { if (i === 0 && j.isValid()) this.M.w.removeImpulseJoint(j, true); }); k.solta = k.es; for (const e of k.es) for (let i = 0; i < e.body.numColliders(); i++) e.body.collider(i).setCollisionGroups(G_FORA); k.js = k.es = null; } }
+  larga(k) { if (k.gran && k.gran.q > 1) { this.M.ouve('derrama', { k, kg: k.gran.q, tudo: 1, p: mundoP(this.chassi.body, k.c) }); k.gran.perdeu = (k.gran.perdeu || 0) + k.gran.q; k.gran.q = k.gran.alvo = 0; } k.preso = false; this.sujo = true; k.n = 0; if (k.P.gancho) this.solteCabo(k); if (k.P.cabo) AR.tiraCabo(this, k); if (k.P.garra) this.solteGarra(k); if (k.P.art) AR.soltaJunta(this, k); if (k.areia && k.areia.q > 1) { AR.despeja(this.M, mundoP(k.ent.body, k.c), k.areia.q, k.areia.tipo, k); k.areia.q = 0; } if (k.colA && k.colA.isValid()) this.M.w.removeCollider(k.colA, true); k.colA = null; this.tiraCols(k); k.ent.pecas.delete(k); k.ent.rev++; if (k.ent.tipo === 'membro' && !k.ent.pecas.size) { this.mem.delete(k.ent.g); for (const x of this.arts || []) if (x.placa === k.ent) { x.jt = null; x.placa = null; } this.M.tira(k.ent); } if (k.P.engate) this.desengata(); if (k.js) { this.solteGarra(k); k.js.forEach((j, i) => { if (i === 0 && j.isValid()) this.M.w.removeImpulseJoint(j, true); }); k.solta = k.es; for (const e of k.es) for (let i = 0; i < e.body.numColliders(); i++) e.body.collider(i).setCollisionGroups(G_FORA); k.js = k.es = null; } }
+  tiraCols(k) { for (const c of [k.col, ...(k.cols2 || [])]) if (c && c.isValid()) { this.M.dono.delete(c.handle); this.M.w.removeCollider(c, true); } k.cols2 = null; }
   get faltam() { return this.pecas.filter(k => !k.preso).length; }
   get dano() { return this.pecas.reduce((s, k) => s + (k.preso ? k.dano : 1), 0) / this.pecas.length; }
   conserta() { // o macaco levanta e segura o veículo enquanto conserta
     if (this.faltam && !(this.M.t < this.macaco)) { this.desvira(.55); this.vaga(); } if (this.faltam || this.M.t < this.macaco) this.macaco = this.M.t + .35;
     // uma peça por vez: volta a que encosta em algo já preso; depois desamassa
     const k = this.pecas.find(x => !x.preso && this.viz.get(x).some(z => z.preso)) ;
-    if (k) { if (k.solta) { k.solta.forEach(e => this.M.tira(e)); k.solta = null; } const e = k.ent; this.M.dono.delete(k.col.handle); if (e.body.isValid()) this.M.w.removeCollider(k.col, true); e.pecas.delete(k); e.rev++; if (!e.pecas.size) this.M.tira(e); k.dano = 0; if (k.agua) { k.agua.furo = 0; if (k.agua.q < k.agua.max * .5) k.agua.q = k.agua.max; } k.murcha = k.aro = k.cinza = false; k.ar = 1; k.vaza = 0; k.press = k.calor = 0; if (this.M.cb) this.M.cb.fogos.delete(k); k.comb = k.P.comb || 0; k.bat = 1; this.prende(k); if (k.P.roda) this.rodas(); return k; }
+    if (k) { if (k.solta) { k.solta.forEach(e => this.M.tira(e)); k.solta = null; } const e = k.ent; if (e.body.isValid()) this.tiraCols(k); e.pecas.delete(k); e.rev++; if (!e.pecas.size) this.M.tira(e); k.dano = 0; if (k.agua) { k.agua.furo = 0; if (k.agua.q < k.agua.max * .5) k.agua.q = k.agua.max; } k.murcha = k.aro = k.cinza = false; k.ar = 1; k.vaza = 0; k.press = k.calor = 0; if (this.M.cb) this.M.cb.fogos.delete(k); k.comb = k.P.comb || 0; k.bat = 1; this.prende(k); if (k.P.roda) this.rodas(); return k; }
     const d = this.pecas.find(x => x.dano > 0 || x.murcha || x.agua && x.agua.furo); if (d) { d.dano = 0; d.ent.rev++; d.press = d.calor = 0; if (this.M.cb) this.M.cb.fogos.delete(d); if (d.murcha) { d.murcha = d.aro = false; d.ar = 1; d.vaza = 0; this.rodas(); } if (d.agua) { d.agua.furo = 0; if (d.agua.q < d.agua.max * .5) { d.agua.q = d.agua.max; d.col.setMass(d.agua.casca + d.agua.q); } } return d; } return null;
   }
-  corpos() { const r = [this.chassi.body]; for (const k of this.pecas) if (k.es) r.push(...k.es.map(e => e.body)); if (this.rebo) r.push(...this.rebo.corpos()); return r; }
+  corpos() { const r = [this.chassi.body]; for (const k of this.pecas) { if (k.es) r.push(...k.es.map(e => e.body)); if (k.gc && k.gc.body.isValid()) r.push(k.gc.body); } for (const e of this.mem.values()) if (e.body.isValid()) r.push(e.body); if (this.rebo) r.push(...this.rebo.corpos()); return r; }
   desvira(sobe = 1.3) { const b = this.chassi.body, p0 = { ...b.translation() }, q0 = b.rotation(), f = gira(q0, v3(0, 0, 1)), qn = qY(Math.atan2(f.x, f.z)), dq = qmul(qn, conj(q0)), p1 = add(p0, v3(0, sobe, 0)); for (const x of this.corpos()) { const t = x.translation(), r = x.rotation(); x.setTranslation(add(p1, gira(dq, sub(t, p0))), true); x.setRotation(qmul(dq, r), true); x.setLinvel(v3(), true); x.setAngvel(v3(), true); } }
 
   vaga() { // sai de dentro de paredes: recua até a caixa do veículo caber, sem encostar em nada fixo
@@ -470,7 +513,7 @@ class Veiculo {
     b.setTranslation(mundoP(a, no), true); b.setRotation(a.rotation(), true); b.setLinvel(a.linvel(), true); b.setAngvel(v3(), true); k.garra = this.M.w.createImpulseJoint(this.M.R.JointData.fixed(no, QI, v3(), QI), a, b, true); k.garra.setContactsEnabled(false); k.peso = m; return 'pegou'; }
   solteGarra(k) { if (k.garra) { if (k.garra.isValid()) this.M.w.removeImpulseJoint(k.garra, true); k.garra = null; k.peso = null; } }
   cacambas() { return this.pecas.filter(k => k.preso && k.js && k.P.acao === 'cacamba'); }
-  cargaKg() { let s = 0; for (const k of this.cacambas()) { const b = k.es[0].body, X = k.cx; for (const e of this.M.ents) if (e.tipo === 'carga') { const l = local(b, e.body.translation()); if (Math.abs(l.x - X.c.x) < X.W / 2 && Math.abs(l.z - X.c.z) < X.L / 2 && l.y > X.y0 && l.y < X.y0 + 3) s += e.body.mass(); } } const p = this.pas; if (p && p.peso) s += p.peso.body.mass(); const gn = this.gan; if (gn && gn.peso) s += gn.peso.body.mass(); for (const k of this.pecas) if (k.preso && k.agua) s += k.agua.q; if (this.rebo) s += this.rebo.cargaKg(); return s; }
-  some() { this.desengata(); for (const k of this.pecas) { this.solteCabo(k); if (k.es) { this.solteGarra(k); k.es.forEach(e => this.M.tira(e)); } if (k.solta) k.solta.forEach(e => this.M.tira(e)); if (k.ent !== this.chassi) this.M.tira(k.ent); } if (this.vc) { this.vc.free(); this.vc = null; } this.M.tira(this.chassi); }
+  cargaKg() { let s = 0; for (const k of this.cacambas()) { const b = k.es[0].body, X = k.cx; for (const e of this.M.ents) if (e.tipo === 'carga') { const l = local(b, e.body.translation()); if (Math.abs(l.x - X.c.x) < X.W / 2 && Math.abs(l.z - X.c.z) < X.L / 2 && l.y > X.y0 && l.y < X.y0 + 3) s += e.body.mass(); } } const p = this.pas; if (p && p.peso) s += p.peso.body.mass(); const gn = this.gan; if (gn && gn.peso) s += gn.peso.body.mass(); s += AR.kgAreia(this); for (const k of this.pecas) if (k.peso && (k.P.garra || k.P.cabo) && k.peso.body.isValid()) s += k.peso.body.mass(); for (const k of this.pecas) if (k.preso && k.agua) s += k.agua.q; if (this.rebo) s += this.rebo.cargaKg(); return s; }
+  some() { this.desengata(); for (const e of this.mem.values()) this.M.tira(e); this.mem.clear(); for (const k of this.pecas) { if (k.P.cabo) AR.tiraCabo(this, k); else this.solteCabo(k); if (k.garra && !k.es) this.solteGarra(k); if (k.es) { this.solteGarra(k); k.es.forEach(e => this.M.tira(e)); } if (k.solta) k.solta.forEach(e => this.M.tira(e)); if (k.ent !== this.chassi && this.M.ents.has(k.ent)) this.M.tira(k.ent); } if (this.vc) { this.vc.free(); this.vc = null; } this.M.tira(this.chassi); }
 }
 export { mundoP, local };

@@ -386,6 +386,8 @@ function makeCar(D) {
 function startPos(D) {
   if (D.startAt === 'farm' && G.myFarm) return { x: G.myFarm.x, z: G.myFarm.z, h: G.myFarm.side * Math.PI / 2 };
   if (keep.car) return keep.car;
+  if (D.wp) { const d = (() => { try { return AB.LE.desl(); } catch (e) { return 0; } })(), [x, z0, h] = D.wp, z = z0 + d; if (!inWater(x, z) && !(G.aabb || []).some(b => x > b.x0 - 2 && x < b.x1 + 2 && z > b.z0 - 2 && z < b.z1 + 2)) return { x, z, h }; }
+  if (G.myFarm) return { x: G.myFarm.x, z: G.myFarm.z, h: G.myFarm.side * Math.PI / 2 };
   const o = G.pads.find(p => p.kind === 'oficina'); if (o) return { x: o.x, z: o.z, h: 0 };
   return { x: -20, z: G.zR, h: 0 };
 }
@@ -560,7 +562,7 @@ function makeUI(el) {
   G.ui = { root: ui, spd: q('.w3spd b'), hp: q('.w3hp i'), nit: q('.w3nit i'), fuel: q('.w3fuel i'), fuelI: q('.w3fuel span'), clk: q('.w3clk'), nav: q('.w3nav'), gps: q('.w3gps'), map: q('.w3map'), place: q('.w3place'), toast: q('.w3toast'), nb: q('.w3n'), mis: q('.w3mis') };
   G.ui.nb.addEventListener('click', () => { if (G.car.mode === 'foot') { G.correr = !G.correr; toast(G.correr ? '🏃 Correndo' : '🚶 Andando', 700); } }); mapTouch(); ui.querySelectorAll('[data-k]').forEach(b => { const k = b.dataset.k, on = v => e => { e.preventDefault(); K['t' + k] = v; b.classList.toggle('on', v); }; b.addEventListener('pointerdown', on(true)); ['pointerup', 'pointercancel', 'pointerleave'].forEach(ev => b.addEventListener(ev, on(false))); });
   ui.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a; AU.sfx('ui');
-    if (a === 'sair') H.close(); else if (a === 'cam') G.camMode = (G.camMode + 1) % 3; else if ((a === 'farm' || a === 'city') && G.mis) toast('Termine ou desista do trabalho primeiro', 1300); else if (a === 'farm' && G.myFarm) teleport(G.myFarm.x, G.myFarm.z, G.myFarm.side * Math.PI / 2); else if (a === 'city') { const o = G.pads.find(p => p.kind === 'oficina') || { x: 20, z: G.zR }; teleport(o.x, o.z, 0); }
+    if (a === 'sair') H.close(); else if (a === 'cam') G.camMode = (G.camMode + 1) % 3; else if ((a === 'farm' || a === 'city') && G.mis) toast('Termine ou desista do trabalho primeiro', 1300); else if (a === 'farm' && G.myFarm) AB.CD.viaja({ x: G.myFarm.x, z: G.myFarm.z, n: 'sua fazenda', e: '🏡' }); else if (a === 'city') { const o = G.pads.find(p => p.kind === 'oficina') || { x: 20, z: G.zR }; AB.CD.viaja({ x: o.x, z: o.z, n: 'o centro da cidade', e: '🏙️' }); }
     else act(a, b.dataset.i, b.dataset.x); });
   G.onKey = e => { const d = e.type === 'keydown'; const m = { ArrowUp: 'gas', KeyW: 'gas', ArrowDown: 'brk', KeyS: 'brk', ArrowLeft: 'left', KeyA: 'left', ArrowRight: 'right', KeyD: 'right', Space: 'hand', KeyN: 'nitro', ShiftLeft: 'nitro' }[e.code]; if (m) { K[m] = d; e.preventDefault(); } if (d && e.code === 'KeyC') G.camMode = (G.camMode + 1) % 3; if (d && e.code === 'Enter') { const b = G.ui.place.querySelector('button'); b && b.click(); } };
   addEventListener('keydown', G.onKey); addEventListener('keyup', G.onKey);

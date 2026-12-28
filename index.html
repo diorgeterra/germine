@@ -2186,7 +2186,7 @@ function world3dData0(at){const C=S.city,p=me(),rows=C.rows,roadX=[0,3,6,9,12],r
   const pt=C.proj.find(x=>x.k==='ponte');const bridge=pt&&pt.state!=='captando'?{row:3,pr:pt.state==='pronto'?1:Math.max(.05,Math.min(1,1-(pt.until-S.day)/20))}:null;
   const farms=S.players.map((q,i)=>({an:{...(q.a||{})},lago:q.lago?{...q.lago.f}:null,pi:i,name:q.name,col:q.col,me:i===MI(),plant:q.plant||{},b:Object.fromEntries(Object.keys(q.builds||{}).filter(k=>q.builds[k]&&(typeof on!=='function'||on(q,k))).map(k=>[k,1])),dog:!!q.dog,lost:!!q.lost,sub:q.out?'🏆 venceu':null}));
   const lotSale=Object.fromEntries(Object.values(C.lots).filter(l=>l.t==='vazio'&&l.o<0&&!l.res&&!l.civic&&!(l.blk>S.day)).map(l=>[l.x+','+l.y,lotPrice(l)]));
-  return{lotSale,roads:roadsArr().map(r=>({...r})),dom:domN(),dayN:S.day,CN,rows,roadX,roadY,farmRow:6,lots,air,bridge,station:projBuilt('estacao')?{x:1,y:7}:null,newRoad:C.newRoad?{y:C.newRoad.y,open:S.day>=C.newRoad.until}:null,farms,pop:C.pop,startAt:at,version:S.day,
+  return{lotSale,roads:roadsArr().map(r=>({...r})),dom:domN(),dayN:S.day,CN,rows,roadX,roadY,farmRow:6,lots,air,bridge,station:projBuilt('estacao')?{x:1,y:7}:null,newRoad:C.newRoad?{y:C.newRoad.y,open:S.day>=C.newRoad.until}:null,farms,pop:C.pop,startAt:at,wp:me().wp||null,version:S.day,
     season:seasonOf(S.day),wx:S.wx||'sol',day:S.day,
     bairros:(S.city.bairros||[]).map(b=>({n:b.n,x:b.x,z:b.z})),
     parks:JSON.parse(JSON.stringify(S.parks||{})),trem:tremInfo(),
@@ -2220,7 +2220,9 @@ const HOST3D0=at=>({data:()=>world3dData(at),phone:(app,o)=>phoneOpen(app,o),men
     S.selLot=pd.key;const[x,y]=pd.key.split(',').map(Number);camC.x=x+.5;camC.y=y+.5;camC.z=Math.max(camC.z,1.2);render()}});
 const OPN=['dealerAct','job2Pay','distAct','vilaAct','visit','addBairro','bairroAct','parkAct','fishAct','aniAct','tremAct','jobPay','cgAct','helpBuild','buyLot','addRoad','delRoad','saveCar','charge','postoAct','regAct','regPay','shopAct','exportAct','fine','payFines'];
 let HOST3D=at=>{const H=HOST3D0(at);if(NET.role==='guest'&&NET.got)OPN.forEach(n=>{const f=H[n];if(f)H[n]=(...a)=>{NET.antes();const r=f(...a);NET.depois();NET.act({k:'op',n,a:JSON.parse(JSON.stringify(a))});return r}});return H};
-async function open3D(at){if(REMOTE)return;const p=me(),g=myCar(p),sel=p.carSel&&g[p.carSel]?p.carSel:Object.keys(g)[0];
+/* o mundo continua de onde o jogador parou, mesmo depois de fechar o jogo */
+setInterval(()=>{try{if(!naPista()||!M3D.debug)return;const G=M3D.debug(),c=G&&G.on&&G.car;if(!c||c.x<-20000||G.ride||G.mg||(c.mode&&c.mode!=='foot'&&c.mode!=='maq'))return;const D=M3D.AB.LE.desl()||0;me().wp=[Math.round(c.x),Math.round(c.z-D),Math.round(c.h*100)/100]}catch(e){}},2500);
+async function open3D(at){if(REMOTE)return;if((at==='farm'||at==='city')&&me().wp)at='keep';const p=me(),g=myCar(p),sel=p.carSel&&g[p.carSel]?p.carSel:Object.keys(g)[0];
   if(!sel){toast('🚗 Você precisa de um veículo: compre a caminhonete ou um carro na Oficina mecânica.');return}p.carSel=sel;
   S.selLot=null;S.casOpen=false;$('#backCar').hidden=true;const el=$('#w3d');el.hidden=false;document.body.style.overflow='hidden';
   if(!M3D){el.innerHTML='<p class="w3load">🚗 Carregando o mundo 3D…</p>';try{M3D=await import('./js3d/mundo.js');await M3D.ready()}catch(e){el.hidden=true;document.body.style.overflow='';toast('Não deu para abrir o mundo 3D neste aparelho.');console.error(e);return}el.innerHTML=''}
@@ -3044,7 +3046,10 @@ function parqueSt(p){if(!p.pkx)p.pkx=null;return p.pkx}
 async function abreParque(){const p=me();if(!p.pkx){const m=await import('./js3d/brinquedos.js');p.pkx=m.novo()}modo('brinquedos',p.pkx)}
 {const a=showLv,b=showCard,w=(f,x)=>{if(MD||MDL)LVQ.push(()=>f(...x));else f(...x)};showLv=function(...x){w(a,x)};showCard=function(...x){w(b,x)};const l=LVQ.shift.bind(LVQ);LVQ.shift=function(){return (MD||MDL)?()=>{}:l()};/*MDQ*/}
 const horaNoite=()=>{const h=new Date().getHours();return h>=19||h<6};
-async function abrePesca(lugar,lk){const p=me();const m=await import('./js3d/pesca.js');if(!p.pes)p.pes=m.novo();const g=myCar(p),t=p.carSel&&g[p.carSel]?p.carSel:Object.keys(g)[0]||'velho';modo('pesca',p.pes,{noite:horaNoite(),lugar,lk,cor:p.col,carro:()=>({t,c:p.col}),reabre(k){MDN=()=>abrePesca('',k)}})}
+/* presença de um modo na sala dos amigos: serve para a partida online e para o mundo com código */
+function salaAgora(){if(NET.on&&NET.r)return NET.r;try{const n=M3D&&M3D.AB.AM.dbg().N;return n&&n.r||null}catch(e){return null}}
+function netSala(k){if(!salaAgora())return null;let u='',t=0;return{pres:o=>{const r=salaAgora();if(!r)return;const s=JSON.stringify(o);if(s===u&&Date.now()-t<5000)return;u=s;t=Date.now();try{const q=r.presence({[k]:o||null});q&&q.catch&&q.catch(()=>{})}catch(e){}},quem:()=>{const r=salaAgora(),L=[];if(!r)return L;for(const q of r.peers()){const d=q.presence&&q.presence[k];if(q.isMe&&q.sameTab||!OBJ(d))continue;const m=q.presence.mun,on=q.presence.on,s=OBJ(on)&&S.players[on.s|0];L.push({id:q.peer,n:String(d.n||(NET.on&&s?s.name:OBJ(m)&&m.n)||'Amigo').slice(0,14),d})}return L}}}
+async function abrePesca(lugar,lk){const p=me();const m=await import('./js3d/pesca.js');if(!p.pes)p.pes=m.novo();const g=myCar(p),t=p.carSel&&g[p.carSel]?p.carSel:Object.keys(g)[0]||'velho';modo('pesca',p.pes,{noite:horaNoite(),lugar,lk,net:(n=>n&&{...n,pres:o=>n.pres(o&&{...o,n:String(p.name||'Jogador').slice(0,14)})})(netSala('ps')),cor:p.col,carro:()=>({t,c:p.col}),reabre(k){MDN=()=>abrePesca('',k)}})}
 async function abreCampo(){const p=me();const m=await import('./js3d/campo.js');if(!p.cpo)p.cpo=m.novo();modo('campo',p.cpo,{viz:()=>S.players.filter(q=>q.bot&&!q.out).slice(0,6).sort(()=>rnd()-.5).map(q=>q.name)})}
 async function abreCid(K){const p=me();const m=await import('./js3d/cidade.js');if(!p.cid&&!K)p.cid=m.novo();modo('cidade',K||p.cid,{noite:horaNoite(),andares:()=>p.htl?p.htl.an:2,carro:()=>p.mtd&&p.mtd.q,ir2(w){const H=MD;MDN=w==='hotel'?()=>abreHotel(1):()=>abreMont(1)}})}
 async function abreHotel(v){const p=me();const m=await import('./js3d/hotel.js');if(!p.htl)p.htl=m.novo();modo('hotel',p.htl,{volta:v?()=>abreCid():null})}
