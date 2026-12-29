@@ -56,7 +56,7 @@
   const ok3d = SC.init($('v')); if (TSF < 1) SC.speedMul = .06;
   SC.snd = (k, x) => { if (!GAME.quiet) AU.sfx(k, x); };
   const COVER = { tgt: new THREE.Vector3(0, 1.2, -1.5), r: 30, th: .3, ph: 1.02 };
-  if (ok3d) { SC.camTo(Object.assign({}, COVER, { r: 50, ph: 1.15 }), .01); }
+  if (ok3d && !window.MUNDO) { SC.camTo(Object.assign({}, COVER, { r: 50, ph: 1.15 }), .01); }
   SC.tap = (x, y) => { if (GAME.pick) { const i = SC.cellAt(x, y); if (i >= 0) GAME.pick(i); } };
 
   /* ---------- partida ---------- */
@@ -101,6 +101,7 @@
   }
 
   async function animEv(e, Vs) {
+    if (window.MUNDO && MUNDO.ev) MUNDO.ev(e, Vs);
     const q = GAME.quiet, p = e.p != null ? Vs.players[e.p] : null, nm = p ? p.name : '';
     switch (e.t) {
       case 'turn': GAME.cur = e.p; plates(Vs, e.p); if (!q) { AU.sfx('turn'); const mine = Object.keys(SC.cells).filter(k => SC.cells[k] && SC.cells[k].userData.o === p.c).map(Number); if (mine.length) SC.focus(mine); } break;
@@ -203,6 +204,7 @@
 
   /* ---------- entrada no jogo (zoom da capa para a mesa) ---------- */
   async function enterGame(mode, th) {
+    if (window.MUNDO && MUNDO.joga) MUNDO.joga(); const TH = SC.thB || 0;
     stopDemo(); GAME.quiet = false; SC.speed = 1; SC.autoCam = CFG.cam;
     mode = RG.MODES[mode] ? mode : 'classico'; th = th || RG.MODES[mode].th;
     hideMenu(); document.querySelectorAll('.panel.show').forEach(p => p.classList.remove('show'));
@@ -210,10 +212,10 @@
     SC.sway = null; SC.clearMarks(); SC.hideDie(); document.body.classList.remove('pan');
     AU.sfx('lift');
     SC.clearExtras();
-    await Promise.all([SC.clearBoard(true), SC.camTo({ tgt: new THREE.Vector3(0, 1.4, .8), r: 26, th: 0, ph: .98 }, 1.6)]);
+    await Promise.all([SC.clearBoard(true), SC.camTo({ tgt: new THREE.Vector3(0, 1.4, .8), r: 26, th: TH, ph: .98 }, 1.6)]);
     if (SC.theme !== th) await fadeTheme(th, mode); else SC.yokaiKind = mode === 'halloween' ? 'ghost' : 'lantern';
     SC.syncDeck(80); AU.sfx('stack');
-    await SC.camTo({ tgt: new THREE.Vector3(0, 1, .6), r: 21, th: 0, ph: .92 }, .9);
+    await SC.camTo({ tgt: new THREE.Vector3(0, 1, .6), r: 21, th: TH, ph: .92 }, .9);
     $('hud').classList.remove('hidden'); $('plates').innerHTML = ''; prompt('');
   }
   function seatsToGame(seats) {
@@ -248,6 +250,7 @@
   GAME._end = Vs => endScreen(Vs);
 
   function endScreen(Vs) {
+    if (window.MUNDO && MUNDO.fim) MUNDO.fim(Vs);
     const ws = Vs.winners || [], k = tileCounts();
     AU.sfx(ws.length ? 'win' : 'out'); prompt('');
     for (let i = 0; i < 4; i++) setTimeout(() => { Object.keys(SC.cells).forEach(c => { const t = SC.cells[c]; if (t && ws.some(w => Vs.players[w].c === t.userData.o) && Math.random() < .25) SC.fx.ringFx(t.position.x, t.position.z, SC.PIG_L[t.userData.o], 1.4); }); }, i * 420);
@@ -278,6 +281,7 @@
     if (NET.role) NET.bye();
     document.querySelectorAll('.panel.show').forEach(p => p.classList.remove('show')); document.body.classList.remove('pan');
     $('hud').classList.add('hidden'); $('roll').classList.add('hidden'); SC.clearMarks(); prompt('');
+    if (window.MUNDO) { MUNDO.levanta(); return; }
     $('title').classList.remove('hidden'); requestAnimationFrame(() => $('title').classList.add('show'));
     SC.autoCam = false; GAME.quiet = true; SC.sway = { a: .5, f: .05 };
     showMenu(); SC.camTo(COVER, 1.8); demo();
@@ -414,7 +418,10 @@
   $('paQuit').onclick = () => quitToMenu();
 
   /* ---------- portão e introdução ---------- */
-  if (ok3d) { SC.sway = { a: .5, f: .05 }; demo(); }
+  if (ok3d && !window.MUNDO) { SC.sway = { a: .5, f: .05 }; demo(); }
+  GAME.mundo = { CFG, MK, BASE_MODES, FEST, syncOpts, applyOpts,
+    async local(seats, mode) { GAME.last = seats; GAME.lastOpt = { mode }; GAME.phaseN = null; await enterGame(mode); newLocal(); },
+    async anfitriao(seats, mode) { GAME.phaseN = null; await enterGame(mode); const G = RG.newGame(seatsToGame(seats), null, { mode }); await popItems(G); runGame(G, 'host'); } };
   let entered = false;
   async function enter() {
     if (entered) return; entered = true;

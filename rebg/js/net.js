@@ -33,6 +33,7 @@
     pending: null, done: {}, hostPeer: null, lastSeq: -1, q: Promise.resolve(), lastLobby: '',
     available() { return !!(window.claude && typeof window.claude.use === 'function'); },
     async openRoom(code) {
+      if (window.MUNDO && MUNDO.sala) { this.room = MUNDO.sala; this.offP = this.room.onPeers(ch => this.peers(ch)); return; }
       const room = await window.claude.use('room'); if (!room) throw new Error('noroom');
       this.room = await room.join('rg-' + code.toLowerCase());
       this.offP = this.room.onPeers(ch => this.peers(ch), () => { });
@@ -49,6 +50,7 @@
     async host(name) {
       this.reset(); this.role = 'host'; this.hostName = name;
       this.code = Array.from({ length: 4 }, () => CODE_CH[Math.floor(Math.random() * CODE_CH.length)]).join('');
+      if (window.MUNDO) this.code = 'CHA0';
       this.seats = [0, 1, 2, 3].map(c => ({ c, kind: c === 0 ? 'host' : 'bot', name: c === 0 ? name : '', diff: 1, key: null })); this.mode = this.mode || 'classico';
       await this.openRoom(this.code); this.publish(); this.lobby(); return this.code;
     },

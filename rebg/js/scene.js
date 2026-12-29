@@ -488,7 +488,7 @@
 
   /* ---------- câmera livre ---------- */
   const CAM = { tgt: new T.Vector3(0, 1, .6), r: 21, th: 0, ph: .92, goal: null, minR: 6, maxR: 75 };
-  S.CAM = CAM;
+  S.CAM = CAM; S.applyCam = () => applyCam();
   function applyCam() {
     const c = S.cam, s = Math.sin(CAM.ph);
     c.position.set(CAM.tgt.x + CAM.r * s * Math.sin(CAM.th), CAM.tgt.y + CAM.r * Math.cos(CAM.ph), CAM.tgt.z + CAM.r * s * Math.cos(CAM.th));
@@ -509,7 +509,7 @@
     const spread = Math.max(...cells.map(i => cellPos(i).distanceTo(new T.Vector3(x, cellPos(i).y, z))));
     S.camTo({ tgt: new T.Vector3(x * .7, 1, z * .7 + .4), r: Math.max(close ? 10 : 13, Math.min(21, 9 + spread * 2.2)) }, .9);
   };
-  S.home = function (d) { return S.camTo({ tgt: new T.Vector3(0, 1, .6), r: 21, th: 0, ph: .92 }, d || 1); };
+  S.home = function (d) { return S.camTo({ tgt: new T.Vector3(0, 1, .6), r: 21, th: S.thB || 0, ph: .92 }, d || 1); };
   function bindControls(el) {
     const pts = new Map(); let last = null, lastD = 0, lastMid = null, moved = 0;
     const dist = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
@@ -684,7 +684,7 @@
     // câmera
     if (CAM.goal) { const g = CAM.goal, k = Math.min(1, (S.t - g.t0) / (g.dur * (S.speedMul || 1))), e = ease(k); CAM.tgt.lerpVectors(g.from.tgt, g.to.tgt, e); CAM.r = lerp(g.from.r, g.to.r, e); CAM.th = lerp(g.from.th, g.to.th, e); CAM.ph = lerp(g.from.ph, g.to.ph, e); if (k >= 1) { const r = g.res; CAM.goal = null; r && r(); } }
     else if (S.sway) CAM.th += Math.cos(S.t * S.sway.f) * S.sway.a * S.sway.f * dt;
-    applyCam();
+    if (S.livre) S.livre(dt); else applyCam();
     // marcadores pulsando
     if (S.markMat) S.markMat.opacity = .55 + .4 * Math.sin(S.t * 5);
     if (S.glowCells) S.glowCells.forEach(i => { const t = S.cells[i]; if (t && !t.userData.busy) t.position.y = cellPos(i).y + .05 + .05 * Math.sin(S.t * 5); });
@@ -703,7 +703,7 @@
     if (S.maple) S.maple.rotation.z = Math.sin(S.t * .5) * .012;
     if (S.dust) { S.dust.rotation.y = S.t * .02; S.dust.position.y = Math.sin(S.t * .3) * .6; }
     poolUpdate();
-    S.onFrame && S.onFrame(dt);
+    S.onFrame && S.onFrame(dt); if (window.MUNDO && MUNDO.quadro) MUNDO.quadro(dt, S.t);
     S.R.render(S.scene, S.cam);
   };
   S.cellPos = cellPos; S.PIG = PIG; S.PIG_L = PIG_L; S.syncDeck = syncDeck;
