@@ -2929,8 +2929,8 @@ function desenhaTudo() { const J = G.car.x < -73900 && G.car.x > -74100 && AB.VO
   _ej.set(J.b, -J.h, J.p, 'YZX'); _qj.setFromEuler(_ej); _cj.copy(cam); _cj.fov = cam.fov; _cj.aspect = cam.aspect; _cj.near = 1; _cj.far = far; _cj.updateProjectionMatrix(); _pj.set(cam.position.x + 74000, cam.position.y + 5, cam.position.z + 30000).applyQuaternion(_qj); _cj.position.set(J.x + _pj.x, J.y + _pj.y, J.z + _pj.z); _cj.quaternion.copy(_qj).multiply(cam.quaternion); _cj.updateMatrixWorld();
   const bg = W.scene.background; W.scene.background = null; if (G.sky) G.sky.position.copy(_cj.position); (G.clouds || []).forEach(c => { const u = c.userData; c.position.set(_cj.position.x + u.ox, u.y, _cj.position.z + u.oz); }); const cr = G.sun.castShadow; const ac = R.autoClear; R.autoClear = false; gl.depthRange(.08, 1); R.render(W.scene, _cj); R.autoClear = ac; gl.depthRange(0, 1); W.scene.background = bg; }
 function frame(now) { swayU.value = now / 1000; if (W.R && G) { W.R.shadowMap.autoUpdate = false; W.R.shadowMap.needsUpdate = G.frame % 3 === 0 || G.frame < 30; }
-  if (!G || !G.on) return; G.raf = requestAnimationFrame(frame); if (G.pausa) { G.last = now; return; }
-  const dt = Math.min(.05, (now - (G.last || now)) / 1000); G.last = now; G.t += dt; W.t = G.t;
+  if (!G || !G.on) return; G.raf = requestAnimationFrame(frame); if (G.pausa) { G.last = now; return; } if (G.jan) { if (now - (G.jan.t || 0) < 80) return; G.jan.t = now; for (const k in K) K[k] = false; }
+  const dt = Math.min(G.jan ? .1 : .05, (now - (G.last || now)) / 1000); G.last = now; G.t += dt; W.t = G.t;
   I.gas = !!(K.gas || K.tgas); I.brk = !!(K.brk || K.tbrk); I.steer = ((K.right || K.tright) ? 1 : 0) - ((K.left || K.tleft) ? 1 : 0); I.nitro = !!(K.nitro || K.tnitro); I.hand = !!K.hand;
   if (G.pkRide || G.trainRide || G.busRide || AB.CD.viajando() || G.ed || G.foto || AB.FS.jogando()) { G.pkIn = { gas: I.gas, brk: I.brk, steer: I.steer }; I.gas = I.brk = I.nitro = false; I.steer = 0; }
   const c = G.car; if (G.mis && G.mis.freeze > 0) { G.mis.freeze -= dt; I.gas = false; } const vAir = c.air ? c.v : null, v0R = c.v; stepCar(c, dt, c.air ? Object.assign({}, I, { gas: false, brk: false, nitro: false, steer: (I.steer || 0) * .25 }) : I); if (vAir != null && c.air) c.v = vAir * (1 - .04 * dt); AB.MQ.reboca(c, v0R, dt); try { pkStep(dt); fishStep(dt); skyStep(dt); birdsStep(dt); trainStep(dt); taxiStep(dt); farmLifeStep(dt); try { lazerStep(dt); } catch (e) { console.warn('lazer', e); G.mg = null; G.camOv = null; } try { faunaStep(dt); } catch (e) { console.warn('fauna', e); G.fauna = []; } } catch (e) { console.warn(e); } wxStep(dt); crowdStep(dt); flyStep(dt); fuelStep(dt); lightStep(dt); boatStep(dt); dayNight(); missionStep(dt); gpsStep(dt); farStep(); hwTrafStep(dt); try { AB.step(dt, G.t); } catch (e) { console.warn('aberto', e); } try { mergeStep(); } catch (e) { console.warn('merge', e); G.merged = 2; } fxStep(dt); trafficStep(dt); pplStep(dt); propsStep(dt); G.anim.forEach(f => f(G.t));
@@ -2965,12 +2965,19 @@ function frame(now) { swayU.value = now / 1000; if (W.R && G) { W.R.shadowMap.au
   { const yo = c.x < -20000 ? 0 : (c.alt || 0) + Math.max(0, c.mode === 'foot' ? c.py || 0 : G.th || 0); if (yo > 20) { G.sun.position.y += yo; G.sun.target.position.y = yo; } }
   if (G.frame++ % 2 === 0) hudStep();
   crowdDraw(dt);
-  desenhaTudo();
+  desenhaTudo(); if (G.jan) { G.jan.g.drawImage(W.R.domElement, 0, 0, JW, JH); return; }
   // resolução que se ajusta: se o celular não aguenta, desenha com menos pixels; se sobra, volta a ficar nítido
   const AQ = G.aq || (G.aq = { n: 0, t: performance.now(), pr: W.R.getPixelRatio(), max: Math.min(devicePixelRatio || 1, matchMedia('(pointer:coarse)').matches ? 1.25 : 2) }); AQ.n++; const el = performance.now() - AQ.t;
   if (el > 2500) { const fps = AQ.n * 1000 / el; let pr = AQ.pr; if (fps < 32 && pr > .75) pr = Math.max(.75, pr - .25); else if (fps > 55 && pr < AQ.max) pr = Math.min(AQ.max, pr + .25); if (pr !== AQ.pr) { AQ.pr = pr; W.R.setPixelRatio(pr); resize(); } AQ.n = 0; AQ.t = performance.now(); }
 }
-function resize() { if (!G) return; const el = G.el, w = el.clientWidth, h = el.clientHeight; W.R.setSize(w, h, false); W.cam.aspect = w / h; W.cam.updateProjectionMatrix(); }
+/* ---------- janela da taverna: o mundo continua andando, visto de dentro do bar ---------- */
+const JW = 384, JH = 222; export function janela(p) { if (!G) return null; const c = G.car;
+  if (!p) { const j = G.jan; if (!j) return null; G.jan = null; G.camOv = j.co; if (G.meW) G.meW.visible = c.mode === 'foot'; W.R.setPixelRatio(j.pr); if (G.aq) { G.aq.n = 0; G.aq.t = performance.now(); } resize(); G.placeH = null; if (c.mode === 'foot') { c.h = j.h; G.yaw = 0; } G.cp.set(c.x - Math.cos(c.h) * 15, 7 + (c.py || 0), c.z - Math.sin(c.h) * 15); W.cam.fov = 60; W.cam.updateProjectionMatrix(); AU.init(); return null; }
+  const l = G.D.lots.find(q => q.x + ',' + q.y === p.key); if (!l) return null; if (!c.mode && !G.mis) footOn(); const [cx, cz] = lotCenter(l), [sx, sz] = roadSideOf(l, G.D), cv = document.createElement('canvas'); cv.width = JW; cv.height = JH;
+  G.jan = { cv, g: cv.getContext('2d'), pr: W.R.getPixelRatio(), co: G.camOv, h: Math.atan2(sz, sx), t: 0 }; c.v = 0; c.vs = 0; if (c.mode === 'foot') { c.x = p.x - sx * 5; c.z = p.z - sz * 5; } if (G.meW) G.meW.visible = false; AU.suspend(); W.R.setPixelRatio(1); resize();
+  const e = new THREE.Vector3(cx + sx * 9 + sz * -6, 5.2, cz + sz * 9 + sx * 6), o = new THREE.Vector3(cx + sx * 60 + sz * 3, 3, cz + sz * 60 - sx * 3); G.camOv = () => { const m = W.cam; m.position.copy(e); m.lookAt(o); if (m.fov !== 48) { m.fov = 48; m.updateProjectionMatrix(); } }; return cv; }
+export const janelaInfo = () => ({ tod: G ? DN.tod() : null, noite: G && G.tlNight ? 1 : 0, chuva: G && G.wx && G.wx.cur === 'chuva' ? 1 : 0, cod: G ? (AB.AM.dbg().N || {}).cod || null : null });
+function resize() { if (!G) return; if (G.jan) { W.R.setSize(JW, JH, false); W.cam.aspect = JW / JH; W.cam.updateProjectionMatrix(); return; } const el = G.el, w = el.clientWidth, h = el.clientHeight; W.R.setSize(w, h, false); W.cam.aspect = w / h; W.cam.updateProjectionMatrix(); }
 
 /* ---------------- abrir e fechar ---------------- */
 export const ready = () => ready0().then(() => { const al = (de, pa, s) => { if (!KIT[pa] || KIT[pa].userData.novo) return; const g = KIT[pa].clone(); g.scale(s, s, s); g.userData = { kit: 1, novo: 1 }; KIT[de] = g; }; [['cid_casa0', 'ca_fazenda'], ['cid_casa1', 'ca_moderna'], ['cid_casa2', 'ca_chale'], ['cid_casa3', 'ca_sobrado'], ['cid_casa4', 'ca_colonial']].forEach(([a, b]) => al(a, b, 1.95)); [0, 1, 2].forEach(i => al('cid_loja' + i, 'ca_loja' + i, 2.35)); });
@@ -3021,7 +3028,7 @@ export function close(silent) {
   AB.fecha(); Object.keys(K).forEach(k => K[k] = false); G = null;
 }
 export { glb, GE }; export function eu() { if (!G) return; const L = euLook(); if (G.meW && G.meW.L) { G.meW.L = L; G.meW.L0 = null; G.meW.esc = L.alt || 1; GE.veste(G.meW); } } export const debug = () => G; export const abDbg = () => AB.dbg(); export { AB };
-export function pause(on) { try { if (on) AU.suspend(); else if (G) AU.init(); } catch (e) { } }
+export function pause(on) { try { if (on) AU.suspend(); else if (G && !G.jan) AU.init(); } catch (e) { } }
 
 /* 🚨 GUINCHO: o mais perto é barato (postos de estrada), mas pode estar ocupado; o da cidade sempre vem, só que caro */
 function towStations() { const L = [], add = (n, e, x, z, city) => L.push({ n, e, x, z, city });
