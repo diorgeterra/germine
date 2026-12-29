@@ -1,0 +1,11 @@
+<!doctype html><meta charset="utf-8"><title>teste da sala</title><pre id="o">rodando…</pre><script type="module">
+const o=document.getElementById('o'),L=t=>{o.textContent+='\n'+t},W=m=>new Promise(r=>setTimeout(r,m));
+try{const cfg={apiKey:"AIzaSyAPnoGOrnYr6XJD6QGHsvOdLE_KsgZctCQ",authDomain:"germine-84ff8.firebaseapp.com",databaseURL:"https://germine-84ff8-default-rtdb.firebaseio.com",projectId:"germine-84ff8",storageBucket:"germine-84ff8.firebasestorage.app",messagingSenderId:"459335343368",appId:"1:459335343368:web:9bb680d9a2463bc4fda0bd"};
+const a=(await import('./js3d/sala.js?a')).sala(cfg),b=(await import('./js3d/sala.js?b')).sala(cfg);
+for(const n of ['dog-lav-teste','tc-mundo-teste']){const T=n[0]==='t'?'tc':'dog';let A,B;try{A=await a.join(n);B=await b.join(n)}catch(e){L(n+' entrar FALHOU '+(e.code||e));continue}L(n+' entrou');
+ await W(800);const vê=()=>B.peers().find(p=>!p.isMe);
+ for(const [k,v] of [['lav',{n:'Diorge',k:'abc',c:'abc',ha:1}],['lm',{m1:'=agColhe|3.4.1',m2:'=graneleiro|'}],['lp','m1,1,2,3,4,5,6,7,8,9;m2,1,2,3,4,5,6,7,8,9'],['le',[1.5,2,3,.5,1]],['lj','1,2,3,4,5'],['tvl',{n:'Di',k:'x',L:{corpo:'homem',cam:'#ff0000',est:0}}],['tv',[1,2,3,'a','',0,0,0]],['t300','x'.repeat(300)],['t600','x'.repeat(600)],['t1000','x'.repeat(1000)],['t2000','x'.repeat(2000)]]){await A.presence({[k]:v});await W(900);const p=vê(),g=p&&p.presence[k];L(' presença '+k+': '+(JSON.stringify(g)===JSON.stringify(v)?'ok':g===undefined?'NÃO CHEGOU':'diferente '+JSON.stringify(g).slice(0,80)));if(/^t\d/.test(k))await A.presence({[k]:null})}
+ let r=[];B.on(T,m=>r.push(m.data));B.ouve('chaveB');for(const [t,s] of [['*',100],['chaveB',100],['*',2000],['chaveB',2000],['*',3500]]){r=[];await A.emit(T,{to:t,d:'y'.repeat(s)});await W(900);L(' mensagem '+t+' '+s+': '+(r.length?'ok':'NÃO CHEGOU'))}
+ r=[];for(let i=0;i<25;i++)A.emit(T,{to:'*',i});await W(2500);L(' rajada de 25: chegaram '+r.length);await A.leave();await B.leave()}
+}catch(e){L('ERRO '+(e.stack||e))}L('FIM');
+</script>
