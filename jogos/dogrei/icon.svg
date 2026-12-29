@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <radialGradient id="bg" cx="50%" cy="38%" r="70%">
+      <stop offset="0%" stop-color="#35261A" />
+      <stop offset="100%" stop-color="#140E0A" />
+    </radialGradient>
+    <linearGradient id="gold" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#F7DF8D" />
+      <stop offset="48%" stop-color="#D4AF37" />
+      <stop offset="100%" stop-color="#9B7718" />
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="96" fill="url(#bg)" />
+  <rect x="28" y="28" width="456" height="456" rx="74" fill="none" stroke="url(#gold)" stroke-width="6" stroke-opacity="0.55" />
+  <!-- Crown base formed by the paw pad -->
+  <path d="M132 344 C132 288 188 232 256 232 C324 232 380 288 380 344 C380 374 352 392 318 392 C294 392 276 378 256 378 C236 378 218 392 194 392 C160 392 132 374 132 344 Z" fill="url(#gold)" />
+  <!-- Royal headband band -->
+  <rect x="136" y="396" width="240" height="22" rx="11" fill="url(#gold)" opacity="0.92" />
+  <!-- Four paw toes acting as crown points -->
+  <ellipse cx="144" cy="212" rx="34" ry="44" transform="rotate(-24 144 212)" fill="url(#gold)" />
+  <ellipse cx="218" cy="144" rx="34" ry="46" transform="rotate(-8 218 144)" fill="url(#gold)" />
+  <ellipse cx="294" cy="144" rx="34" ry="46" transform="rotate(8 294 144)" fill="url(#gold)" />
+  <ellipse cx="368" cy="212" rx="34" ry="44" transform="rotate(24 368 212)" fill="url(#gold)" />
+  <!-- Subtle royal jewel dots on crown tips -->
+  <circle cx="131" cy="156" r="10" fill="#F7DF8D" />
+  <circle cx="214" cy="84" r="11" fill="#F7DF8D" />
+  <circle cx="298" cy="84" r="11" fill="#F7DF8D" />
+  <circle cx="381" cy="156" r="10" fill="#F7DF8D" />
+  <!-- Subtle center jewel -->
+  <circle cx="256" cy="316" r="18" fill="#1E150F" opacity="0.6" />
+  <path d="M256 298 L266 316 L256 334 L246 316 Z" fill="#F7DF8D" />
+</svg>
