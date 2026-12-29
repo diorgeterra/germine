@@ -66,8 +66,10 @@ export const soltaJunta = (v, k) => { if (k.jt) { if (k.jt.isValid()) v.M.w.remo
 export function comecaProg(v) { v.pg = new Map(progDe(v.ficha).map(x => [x[0], x])); v.arts = v.pecas.filter(k => k.P.art); v.lig = {}; v.can = {}; v.fi = 0; v.seqs = (v.ficha.q || []).map(q => ({ n: q[0], w: q[1], p: q[2], i: -1 })); v.andou = 0; v.res = v.pecas.filter(k => k.P.areia); }
 const alvoDe = (P, x) => linear(P) ? x / 100 * P.curso : x * RAD;
 export function passoArt(v, dt) {
+  if (!v.ctls || v.ctlN !== v.pecas.length + v.faltam * 99) { v.ctls = AV.controles(v); v.ctlN = v.pecas.length + v.faltam * 99; } if (v.ctls.size) AV.moveAlav(v, dt); if ((v.tEn = (v.tEn || 0) - dt) <= 0) { v.tEn = .3; for (const k of v.arts) if (k.P.ele) k.temE = AV.energia(v, k); }
   const c = v.ctl, ar = c.arts || {}, M = v.M; const mv = c.acel || (v.voa ? 0 : 0); v.fi += mv * dt;
-  for (const k of v.arts) { if (!k.jt || !k.preso || k.P.auto) continue; const [, modo, mi, ma, ve, at, cn] = v.pg.get(k.i) || [0, 0, -45, 80, 2, 0, 0], P = k.P, lo = alvoDe(P, mi), hi = alvoDe(P, ma), vel = (linear(P) ? .35 : .45) * ve, fr = ve * 1.5; let t = null, vm = vel;
+  for (const k of v.arts) { if (!k.jt || !k.preso || k.P.auto || k.P.ele && !k.temE) continue; const [, modo, mi, ma, ve, at, cn] = v.pg.get(k.i) || [0, 0, -45, 80, 2, 0, 0], P = k.P, lo = alvoDe(P, mi), hi = alvoDe(P, ma), vel = (linear(P) ? .35 : .45) * ve * (P.ele ? 2 : 1), fr = ve * 1.5; let t = null, vm = vel;
+    const ct9 = v.ctls.get(k); if (ct9) { const x = AV.valorCtl(v, ct9[0], k, dt), F0 = faixa(P); t = linear(P) ? lo + (hi - lo) * (x + 1) / 2 : x > 0 ? x * Math.max(hi, 0) : -x * Math.min(lo, 0); vm = 2.4; const a0 = k.ang; k.ang += cl(t - k.ang, -vm * dt, vm * dt); k.falta = Math.abs(t - k.ang); if (k.ang !== a0) k.zz = M.t; k.jt.configureMotorPosition(k.ang, k.kk, k.dd); k.placa.body.wakeUp(); continue; }
     if (v.can[cn] != null) t = lo + (hi - lo) * v.can[cn];
     if (modo === 0) { if (ar[cn]) { v.can[cn] = null; t = ar[cn] > 0 ? hi : lo; k.alvo = null; } else if (t == null) t = k.ang; }
     else if (modo === 1) { if (t == null) t = v.lig[cn] ? hi : lo; }
@@ -151,11 +153,11 @@ export function solta1(M, e, dt) { // lixeira: vira e o que está dentro cai
 
 /* ---------- botões de comando (iguais na Oficina e no mundo) ---------- */
 export function botoes(v) { // [id, texto, campo, valor] para segurar, ou [id, texto, função] para tocar
-  const L = []; if (!v || !v.arts) return L; const m = new Map(); for (const k of v.arts) if (k.preso && k.jt) { const x = v.pg.get(k.i); if (x && x[1] < 2 && !m.has(x[6])) m.set(x[6], [x, k]); }
+  const L = []; if (!v || !v.arts) return L; const m = new Map(); for (const k of v.arts) if (k.preso && k.jt) { const x = v.pg.get(k.i); if (x && x[1] < 2 && !m.has(x[6]) && !(v.ctls && v.ctls.get(k)) && !(k.P.ele && k.temE === false)) m.set(x[6], [x, k]); }
   v.seqs.forEach((s, i) => { if (s.p.length) L.push(['sq' + i, `${s.i >= 0 ? '⏹' : '▶'} ${s.n}`, () => toca(v, i)]); });
   for (const [c, [x, k]] of [...m].sort((a, b) => a[0] - b[0])) { const n = nomeCanal(v.ficha, c), [a, b] = linear(k.P) ? k.P.art === 'mastro' ? ['⬆', '⬇'] : ['⇥', '⇤'] : k.P.art === 'sobe' ? ['⬆', '⬇'] : ['↺', '↻']; if (x[1]) L.push(['lg' + c, `${v.lig[c] ? '◉' : '○'} ${n}`, () => { v.lig[c] = !v.lig[c]; v.can[c] = null; }]); else L.push(['cS' + c, `${a} ${n}`, 'c' + c, 1], ['cD' + c, `${b} ${n}`, 'c' + c, -1]); }
   if (v.pecas.some(k => k.preso && k.P.cabo)) L.push(['cbD', '⬇ Cabo', 'cabo', 1], ['cbS', '⬆ Cabo', 'cabo', -1]);
   const g = pegam(v); if (g.length) { const p = g.some(k => k.peso); L.push(['peg', `${p ? '✋ Soltar' : '🤏 Pegar'}`, () => pega(v, p ? 0 : 1)]); } return L.concat(v.av ? AV.botoesAv(v) : []);
 }
-export function comanda(v, h) { const c = v.ctl, a = c.arts || (c.arts = {}); for (let i = 0; i < 12; i++) a[i] = h['c' + i] || 0; c.cabo = h.cabo || 0; c.tens = h.tens || 0; if (!v.voa) c.sobe = h.sobe || 0; }
+export function comanda(v, h) { const c = v.ctl, a = c.arts || (c.arts = {}); for (let i = 0; i < 12; i++) a[i] = h['c' + i] || 0; c.cabo = h.cabo || 0; c.tens = h.tens || 0; c.bsu = h.bsu || 0; c.infl = h.infl || 0; const al = c.alav || (c.alav = {}); for (const k in al) al[k] = 0; for (const k in h) if (k[0] === 'a' && k[1] === 'l' && h[k]) al[+k.slice(2)] = h[k]; if (!v.voa) c.sobe = h.sobe || 0; }
 export const placasDe = e => e.v && e.v.arts ? e.v.arts.filter(k => k.jt && k.placa === e) : null;
