@@ -1,3 +1,4 @@
+export const W = { t: 0 };
 // Ficha técnica do carrinho: motor, turbo, rodas (tração e direção) e como isso muda o jeito de andar.
 // Race Maker ecaR — criado por Diorge Terra
 export const ENGINES = {

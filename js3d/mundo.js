@@ -3,7 +3,7 @@
 // Diga, Ordene, Germine! · Race Maker ecaR — criado por Diorge Terra
 import { KIT, kload, KM, KCAR, LUZ, LUZG, luzU, KS, kmesh, nightU, swayU, tinted } from './kit.js';
 import * as THREE from 'three';
-import { W } from './world.js';
+import { W } from './carspec.js';
 import { toyCar, CAR_L, CAR_W } from './car.js';
 import { carStats } from './carspec.js';
 import AU from './audio.js';

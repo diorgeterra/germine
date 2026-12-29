@@ -2,7 +2,7 @@
 // o carrinho entorta e torce, uma batida violenta parte o carrinho ao meio (as duas metades voam e arrastam
 // soltando faísca) e, quando perde rodas, ele arria daquele lado e o ferro raspa no chão soltando faísca.
 import * as THREE from 'three';
-import { W } from './world.js';
+import { W } from './carspec.js';
 
 const V1 = new THREE.Vector3(), V2 = new THREE.Vector3(), Q1 = new THREE.Quaternion(), M4 = new THREE.Matrix4();
 const PIECES = [], hash = i => { const x = Math.sin(i * 127.1) * 43758.5453; return x - Math.floor(x); };
