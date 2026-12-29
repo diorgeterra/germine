@@ -133,7 +133,7 @@
     hideSheet(); S.camTo(S.views.fogueira(), 1.6); AU.sfx('deal', N);
     await Promise.all(G.players.map((p, i) => S.dealFly(i, i * Math.min(.12, 1.8 / N)))); chk(G);
     // 3. pistas
-    await cluePhase(G); chk(G);
+    fase('cartas'); await cluePhase(G); chk(G);
     await showClues(G); chk(G);
     // 4. discussão
     await talkPhase(G); chk(G);
@@ -194,12 +194,15 @@
   }
   // balão de fala sobre o boneco
   function bubble(i, txt, ms) {
+    if (window.MUNDO && MUNDO.fala) MUNDO.fala(i, txt, ms);
     const b = document.createElement('div'); b.className = 'bub'; b.textContent = txt; $('bubbles').appendChild(b);
     const pos = () => { const p = S.toScreen(i); if (!p) { b.style.display = 'none'; return; } b.style.display = ''; b.style.left = p.x + 'px'; b.style.top = p.y + 'px'; };
     pos(); const h = setInterval(pos, 50); setTimeout(() => { clearInterval(h); b.remove(); }, (ms || 1800) * Math.max(TSF, .3));
   }
 
+  const fase = f => { if (window.MUNDO && MUNDO.fase) MUNDO.fase(f); };
   async function talkPhase(G) {
+    fase('conversa');
     S.camTo(S.views.fogueira(), 1.4); S.sway = { a: .05 };
     const sec = G.rel ? 30 : G.talk;
     pub(G, 'talk', { tEnd: sec });
@@ -213,7 +216,7 @@
     let left = 2; const log = [];
     const g = G; let stopT = null, timeUp = false;
     while (true) {
-      const html = `<div class="h">Interrogatório</div><p class="p">${left ? `Você pode fazer <b>${left}</b> pergunta${left > 1 ? 's' : ''}: escolha um boneco e pergunte o que fica ao lado do ícone dele. Repare se ele hesita.` : 'Sem perguntas sobrando. Hora de decidir.'}</p><div class="timer" id="tmr"><i></i></div>
+      const html = `<div class="h">Interrogatório</div><p class="p">${left ? `Você pode fazer <b>${left}</b> pergunta${left > 1 ? 's' : ''}: escolha ${window.MUNDO ? 'alguém' : 'um boneco'} e pergunte o que fica ao lado do ícone dele. Repare se ele hesita.` : 'Sem perguntas sobrando. Hora de decidir.'}</p><div class="timer" id="tmr"><i></i></div>
         ${clueList(G, p => p.kind === 'bot' && left ? `<span class="seg">${Object.keys(DIRS).map(k => `<button data-a="q:${p.i}:${k}" aria-label="${DIRS[k]}">${{ cima: '↑', baixo: '↓', esq: '←', dir: '→' }[k]}</button>`).join('')}</span>` : '')}
         ${log.length ? `<div class="list">${log.join('')}</div>` : ''}<button class="btn" data-a="ok">Ir para a votação</button>`;
       const pr = ask(html, true);
@@ -232,6 +235,7 @@
   }
 
   async function votePhase(G) {
+    fase('voto');
     AU.mood = 'tense';
     S.camTo(S.views.praca(), 1.4);
     const opts = (p, act) => G.players.map(q => q === p ? '' : `<button class="pl" data-a="v:${q.i}"><span class="dot" style="background:${col(q.i)}"></span><span class="nm">${esc(q.name)}<small>${q.clue}</small></span></button>`).join('') + (G.sur ? `<button class="pl" data-a="v:none"><span class="dot" style="background:#777"></span><span class="nm">Ninguém está blefando</span></button>` : '');
@@ -279,6 +283,7 @@
   }
   // mostra a revelação (usado pelo anfitrião/local e pelos convidados)
   async function revealShow(G, rev, local) {
+    fase('fim');
     const d = CARDS.D(); hideSheet(); AU.sfx('drum'); S.boilOn(true); S.camTo(S.views.palanque(), 1.6); await sleep(1700); S.boilOn(false);
     let html;
     if (rev.bl < 0) {
@@ -293,7 +298,8 @@
       else { AU.sfx('escape'); S.burst(S.seatPos(rev.bl).add(new THREE.Vector3(0, 2.5, 0)), ['#7aff8a', '#c8a0ff', '#fff'], 50, 7); }
       html = `<div class="h" style="text-align:center">Quem blefou foi</div><div class="big">${esc(p.name)}</div><p class="p" style="text-align:center">A carta nº ${rev.card} não tem <b>${esc(d.label(G.icon))}</b>. ${rev.caught ? 'A vila pegou o blefe!' : 'E escapou da fogueira: +3 pontos.'}</p>`;
     }
-    await sleep(900);
+    if (window.MUNDO && MUNDO.rev) MUNDO.rev(rev);
+    await sleep(window.MUNDO ? 3200 : 900);
     G.players.forEach((p, i) => { if (rev.gain[i] > 0) S.hop(i, .3); });
     const sorted = G.players.slice().sort((a, b) => b.score - a.score || b.esc - a.esc);
     const board = `<div class="list">${sorted.map(p => `<div class="pl${p.kind === 'me' || p.you ? ' me' : ''}"><span class="dot" style="background:${col(p.i)}"></span><span class="nm">${esc(p.name)}${rev.gain[p.i] ? ` <span class="tm">+${rev.gain[p.i]}</span>` : ''}</span><span class="sc2">${p.score}</span></div>`).join('')}</div>`;
@@ -310,6 +316,7 @@
     await finaleShow(G, w, true);
   }
   async function finaleShow(G, w, local) {
+    if (window.MUNDO && MUNDO.fim) MUNDO.fim(w);
     AU.mood = 'calm'; AU.sfx('win'); S.setTime('noite', 3); AU.setTime('noite');
     S.camTo(S.views.capa(), 2.4); S.sway = { a: .05 };
     for (let k = 0; k < 6; k++) setTimeout(() => { const p = new THREE.Vector3(rnd(-6, 6), rnd(6, 10), rnd(-12, 4)); S.burst(p, ['#ffb048', '#ffe08a', '#ff6a3a', '#fff'], 40, 4); S.flare(2); }, k * 500 * TSF);
@@ -361,7 +368,7 @@
     if (!GAME.G || GAME.G.mode !== 'guest') {
       await CARDS.load(st.deck); CARDS.cur = st.deck; S.setBack(CARDS.back(CARDS.mk(256, 358)));
       const G = { mode: 'guest', players: [], target: st.tgt, round: 0, seq: 0 }; GAME.G = G; stopDemo(); closePanel('pSet');
-      G.players = st.names.map((n, i) => ({ name: n, i, score: 0, esc: 0, you: i === seat })); seatAll(G);
+      G.players = st.names.map((n, i) => ({ name: n, i, score: 0, esc: 0, you: i === seat, net: (st.keys || [])[i] })); seatAll(G);
       await enterGame(); $('hud').classList.remove('hide'); $('zoom').classList.remove('hide');
     }
     const G = GAME.G; G.round = st.rd; G.icon = st.icon; G.target = st.tgt; G.sur = st.sur; G.seat = seat;
@@ -372,10 +379,10 @@
     switch (st.ph) {
       case 'draw': sheet(`<div class="h">Rodada ${st.rd}</div><p class="p">O Caldeirão Mestre está sorteando o ícone…</p>`); AU.sfx('bubble'); S.boilOn(true); S.camTo(S.views.caldeirao(), 1.6); break;
       case 'deal': S.boilOn(false); S.cast(); AU.sfx('poof'); S.camTo(S.views.carta(), 1.2); await S.easelFlip(cv => CARDS.icon(cv, st.icon)); sheet(`${iconHead(st.sur ? 'Surpresa: pode não haver blefadora…' : 'Uma pessoa recebeu a carta <b>sem</b> este ícone.')}<p class="p"><i>O anfitrião vai distribuir as cartas…</i></p>`); break;
-      case 'clue': if (!prev || prev.ph !== 'clue') { AU.sfx('deal', G.players.length); S.camTo(S.views.fogueira(), 1.4); G.players.forEach((p, i) => S.dealFly(i, i * Math.min(.12, 1.8 / G.players.length))); } break;
+      case 'clue': fase('cartas'); if (!prev || prev.ph !== 'clue') { AU.sfx('deal', G.players.length); S.camTo(S.views.fogueira(), 1.4); G.players.forEach((p, i) => S.dealFly(i, i * Math.min(.12, 1.8 / G.players.length))); } break;
       case 'show': { const i = st.clue.reduce((a, c, k) => c && !(prev && prev.clue[k]) ? k : a, -1); if (i >= 0) { S.hop(i, .5); S.highlight(i, col(i)); bubble(i, 'Tenho! ' + st.clue[i].replace(/<[^>]+>/g, ''), 1500); if (G.players.length <= 12) S.camTo(S.seatView(i), .9); } sheet(`${iconHead()}${clueList(G)}`); break; }
-      case 'talk': S.highlight(-1); S.camTo(S.views.fogueira(), 1.4); sheet(`<div class="h">Discussão</div><p class="p">Conversem! Repare em quem demorou para responder.</p>${clueList(G)}`, true); break;
-      case 'vote': if (!document.querySelector('#sh [data-a]')) sheet(`<div class="h">Votação</div><p class="p">Votem em segredo…</p>`); break;
+      case 'talk': fase('conversa'); S.highlight(-1); S.camTo(S.views.fogueira(), 1.4); sheet(`<div class="h">Discussão</div><p class="p">Conversem! Repare em quem demorou para responder.</p>${clueList(G)}`, true); break;
+      case 'vote': fase('voto'); if (!document.querySelector('#sh [data-a]')) sheet(`<div class="h">Votação</div><p class="p">Votem em segredo…</p>`); break;
       case 'votes': sheet(`<div class="h">Os votos</div><div class="list">${G.players.map((p, i) => `<div class="pl"><span class="dot" style="background:${col(i)}"></span><span class="nm">${esc(p.name)}<small>votou em ${st.rev.votes[i] === 'none' ? 'ninguém' : st.rev.votes[i] == null ? '—' : esc(G.players[st.rev.votes[i]].name)}</small></span><span class="sc2">${st.rev.cnt[i]}</span></div>`).join('')}</div><p class="p"><i>Revelando…</i></p>`, true); break;
       case 'reveal': await revealShow(G, st.rev, false); break;
       case 'end': await finaleShow(G, st.win.map(i => G.players[i]), false); break;
@@ -518,8 +525,9 @@
       if (k % 5 === 0 && CARDS.D()) { S.cast(); AU.sfx('bubble'); S.easelFlip(cv => CARDS.icon(cv, Math.floor(Math.random() * 30))); }
     }, 2600 * TSF);
   }
-  function stopDemo() { clearInterval(demoH); demoH = null; S.highlight(-1); $('bubbles').innerHTML = ''; }
+  function stopDemo() { if (window.MUNDO && MUNDO.joga) MUNDO.joga(); clearInterval(demoH); demoH = null; S.highlight(-1); $('bubbles').innerHTML = ''; }
   function showMenu(back) {
+    if (window.MUNDO) { $('menu').classList.add('hide'); MUNDO.levanta && MUNDO.levanta(); return; }
     $('menu').classList.remove('hide'); requestAnimationFrame(() => $('menu').classList.remove('off'));
     S.setTime(CFG.time, back ? 2.5 : 0); AU.setTime(CFG.time); AU.mood = 'calm';
     S.camTo(S.views.capa(), back ? 2.4 : .01).then(() => { if (!GAME.G) S.sway = { a: .035 }; });
@@ -567,9 +575,11 @@
     $('mDeckN').textContent = CARDS.DECKS[CARDS.cur].name;
     S.setBack(CARDS.back(CARDS.mk(256, 358))); S.easel_set(cv => CARDS.icon(cv, Math.floor(Math.random() * 30)));
     bind();
-    if (/[?&]nointro/.test(location.search) || (() => { try { return sessionStorage.getItem('izIntro'); } catch (e) { return 0; } })()) { $('fade').style.opacity = 0; showMenu(false); }
+    if (window.MUNDO) { $('menu').classList.add('hide'); }
+    else if (/[?&]nointro/.test(location.search) || (() => { try { return sessionStorage.getItem('izIntro'); } catch (e) { return 0; } })()) { $('fade').style.opacity = 0; showMenu(false); }
     else { try { sessionStorage.setItem('izIntro', 1); } catch (e) { } intro(); }
     GAME.clueFor = clueFor; GAME.start = start; GAME.CFG = CFG;
+    GAME.mundo = { CFG, start, salva: save, balao: bubble, baralhos: openDecks, regras: () => showPanel('pRules'), som() { save(); ['amb', 'mus', 'sfx'].forEach(k => AU.set(k, CFG.snd)); $('hSnd').classList.toggle('off', !CFG.snd); } };
   }
   boot();
 })();

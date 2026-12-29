@@ -12,7 +12,8 @@
     role: null, room: null, code: '', players: [], started: false, on: false, hostPeer: null, lastSeq: -1, q: Promise.resolve(), done: {},
     set: { deck: 'halloween', target: 10, rel: false, sur: false, bots: 0 },
     available() { return !!(window.claude && typeof window.claude.use === 'function'); },
-    async openRoom(code) { const room = await window.claude.use('room'); if (!room) throw new Error('noroom'); this.room = await room.join('iz-' + code.toLowerCase()); this.offP = this.room.onPeers(ch => this.peers(ch), () => { }); },
+    async openRoom(code) { if (window.MUNDO && MUNDO.sala) { this.room = MUNDO.sala; this.offP = this.room.onPeers(ch => this.peers(ch)); return; }
+      const room = await window.claude.use('room'); if (!room) throw new Error('noroom'); this.room = await room.join('iz-' + code.toLowerCase()); this.offP = this.room.onPeers(ch => this.peers(ch), () => { }); },
     myPeer() { const me = this.room && this.room.peers().find(p => p.isMe && p.sameTab); return me ? me.peer : null; },
     reset() {
       try { this.offP && this.offP(); this.room && this.room.leave(); } catch (e) { }
@@ -25,6 +26,7 @@
     async host(name) {
       this.reset(); this.role = 'host'; this.myName = name;
       this.code = Array.from({ length: 4 }, () => CODE_CH[Math.floor(Math.random() * CODE_CH.length)]).join('');
+      if (window.MUNDO) this.code = 'VILA';
       this.players = [{ key: 'host', name }];
       await this.openRoom(this.code); this.publish(); this.lobby(); return this.code;
     },

@@ -139,7 +139,7 @@ window.S = { t: 0, anims: [], speedMul: 1 };
     // tábuas encostadas e abóboras na porta
     if (Math.random() < .7) { const pk = pumpkin(.32 + Math.random() * .12); pk.position.set(w * .12 + .9, 0, -d / 2 - .6); g.add(pk); }
     if (Math.random() < .6) { const cs = cornStalks(); cs.position.set(w * .12 - 1, 0, -d / 2 - .3); g.add(cs); }
-    g.userData.roof = [w, h + rh]; sc.add(g); return g;
+    g.userData.roof = [w, h + rh, d, h, salt]; sc.add(g); return g;
   }
   function pumpkin(r) {
     const geo = new T.SphereGeometry(r, 16, 12), p = geo.attributes.position;
@@ -155,6 +155,7 @@ window.S = { t: 0, anims: [], speedMul: 1 };
   }
   // árvore seca, galhos em ramificação (fica linda em silhueta contra a lua)
   function tree(sc, x, z, h, leaves) {
+    if (Math.hypot(x, z) < 60) (S.troncos = S.troncos || []).push([x, z, h * .045]);
     const parts = [], lv = [];
     const branch = (p, dir, len, r, depth) => {
       const end = p.clone().addScaledVector(dir, len);
@@ -170,6 +171,7 @@ window.S = { t: 0, anims: [], speedMul: 1 };
     return m;
   }
   function fenceRail(sc, x0, z0, x1, z1) { // cerca de galhos cruzados
+    (S.cercas = S.cercas || []).push([x0, z0, x1, z1]);
     const l = [], n = Math.max(2, Math.round(Math.hypot(x1 - x0, z1 - z0) / 2.4)), ang = Math.atan2(z1 - z0, x1 - x0);
     for (let i = 0; i <= n; i++) { const x = x0 + (x1 - x0) * i / n, z = z0 + (z1 - z0) * i / n; l.push([new T.CylinderGeometry(.07, .09, 1.4, 5), M4(x, .7, z, 1), '#4a3a2a']); }
     for (let i = 0; i < n; i++) { const xa = x0 + (x1 - x0) * i / n, za = z0 + (z1 - z0) * i / n; [.45, .95].forEach((y, k) => { const geo = new T.CylinderGeometry(.05, .05, 2.6, 4); geo.rotateZ(Math.PI / 2 + (k ? .12 : -.08)); l.push([geo, M4(xa + (x1 - x0) / n / 2, y, za + (z1 - z0) / n / 2, 1, 1, 1, -ang), '#5a4632']); }); }
@@ -301,7 +303,7 @@ window.S = { t: 0, anims: [], speedMul: 1 };
     S.seats.forEach(s => S.scene.remove(s.g)); S.seats = [];
     const n = list.length;
     list.forEach((p, i) => {
-      const ring = n > 12 ? (i % 2 ? 9 : 6.2) : 6.2, a = Math.PI / 2 + (i / n) * Math.PI * 2 + (ring > 7 ? Math.PI / n : 0);
+      const ring = window.MUNDO ? (n > 12 ? (i % 2 ? 4.2 : 3) : 4) : n > 12 ? (i % 2 ? 9 : 6.2) : 6.2, a = Math.PI / 2 + (i / n) * Math.PI * 2 + (ring > 7 ? Math.PI / n : 0);
       const g = new T.Group(); g.position.set(Math.cos(a) * ring, 0, Math.sin(a) * ring); g.lookAt(0, 0, 0);
       const fig = twigFigure(S.PCOL[i % S.PCOL.length]); fig.scale.setScalar(1.45); g.add(fig);
       // lampião aos pés
@@ -311,6 +313,7 @@ window.S = { t: 0, anims: [], speedMul: 1 };
       const tag = new T.Mesh(new T.PlaneGeometry(1.3, .33), new T.MeshBasicMaterial({ map: tex(cv), transparent: true })); tag.position.y = 2.75; tag.rotation.y = Math.PI; g.add(tag);
       S.scene.add(g); S.seats.push({ g, fig, lamp, tag, a, ring, name: p.name, hop: 0 });
     });
+    if (window.MUNDO && MUNDO.senta) MUNDO.senta(S.seats);
   };
   S.hop = (i, h) => { const s = S.seats[i]; if (!s) return; const y0 = 0; anim(.55, t => { s.fig.position.y = y0 + Math.sin(Math.PI * t) * (h || .6); s.fig.rotation.y = t * Math.PI * 2 * (h > .8 ? 1 : 0); }); };
   S.lampOn = (i, on, col) => { const s = S.seats[i]; if (!s) return; s.lamp.material.emissiveIntensity = on ? 2.2 : 0; s.lamp.material.color.set(on ? '#ffe0a0' : '#2a2018'); if (col) s.lamp.material.emissive.set(col); };
@@ -343,7 +346,7 @@ window.S = { t: 0, anims: [], speedMul: 1 };
 
   /* ---------- câmera livre ---------- */
   const CAM = { tgt: new T.Vector3(0, 2, -2), r: 22, th: 0, ph: 1.2, goal: null, minR: 3, maxR: 70 };
-  S.CAM = CAM;
+  S.CAM = CAM; S.applyCam = () => applyCam();
   function applyCam() { const c = S.cam, s = Math.sin(CAM.ph); c.position.set(CAM.tgt.x + CAM.r * s * Math.sin(CAM.th), CAM.tgt.y + CAM.r * Math.cos(CAM.ph), CAM.tgt.z + CAM.r * s * Math.cos(CAM.th)); c.lookAt(CAM.tgt); if (S.shake) { c.rotation.z += Math.sin(S.t * 1.3) * .004 * S.shake; c.rotation.x += Math.sin(S.t * 1.7 + 1) * .003 * S.shake; } }
   function cancelGoal() { const g = CAM.goal; CAM.goal = null; if (g && g.res) g.res(); }
   S.cancelCam = cancelGoal;
@@ -356,14 +359,14 @@ window.S = { t: 0, anims: [], speedMul: 1 };
   const port = () => S.cam.aspect < .8;
   S.views = {
     praca: () => ({ tgt: new T.Vector3(0, 2.2, -3), r: port() ? 30 : 22, th: 0, ph: 1.18 }),
-    fogueira: () => ({ tgt: new T.Vector3(0, 1.5, 0), r: port() ? 22 : 16, th: .3, ph: 1.0 }),
+    fogueira: () => ({ tgt: new T.Vector3(0, window.MUNDO ? .8 : 1.5, 0), r: (port() ? 22 : 16) * (window.MUNDO ? .66 : 1), th: .3, ph: 1.0 }),
     palanque: () => ({ tgt: new T.Vector3(0, 3.6, -9), r: port() ? 13 : 9, th: 0, ph: 1.38 }),
     caldeirao: () => ({ tgt: new T.Vector3(-2.4, 3, -9), r: port() ? 7.5 : 5.5, th: .2, ph: 1.15 }),
     carta: () => ({ tgt: new T.Vector3(1.8, 4.2, -9.6), r: port() ? 7.2 : 5, th: 0, ph: 1.5 }),
     rua: () => ({ tgt: new T.Vector3(0, 3, 18), r: port() ? 30 : 24, th: Math.PI * .85, ph: 1.32 }),
     capa: () => port() ? { tgt: new T.Vector3(0, -1, 6), r: 40, th: .18, ph: 1.04 } : { tgt: new T.Vector3(-4, 1.5, -2), r: 30, th: .5, ph: 1.22 },
   };
-  S.seatView = i => { const p = S.seatPos(i); const a = Math.atan2(p.x, p.z), rr = Math.hypot(p.x, p.z); return { tgt: new T.Vector3(p.x, 1.7, p.z), r: port() ? 8.5 : 6.8, th: a + Math.PI + .45, ph: 1.16 }; };
+  S.seatView = i => { const p = S.seatPos(i); const a = Math.atan2(p.x, p.z), rr = Math.hypot(p.x, p.z); return { tgt: new T.Vector3(p.x, window.MUNDO ? 1.25 : 1.7, p.z), r: (port() ? 8.5 : 6.8) * (window.MUNDO ? .56 : 1), th: a + Math.PI + .45, ph: 1.16 }; };
   function bindControls(el) {
     const pts = new Map(); let lastD = 0, lastMid = null, moved = 0;
     const dist = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
@@ -417,7 +420,7 @@ window.S = { t: 0, anims: [], speedMul: 1 };
     for (let i = S.anims.length - 1; i >= 0; i--) { const a = S.anims[i], k = Math.min(1, (S.t - a.t0) / a.d); a.f(k); if (k >= 1) { S.anims.splice(i, 1); a.res(); } }
     if (CAM.goal) { const g = CAM.goal, k = Math.min(1, (S.t - g.t0) / (g.dur * (S.speedMul || 1))), e = ease(k); CAM.tgt.lerpVectors(g.from.tgt, g.to.tgt, e); CAM.r = lerp(g.from.r, g.to.r, e); CAM.th = lerp(g.from.th, g.to.th, e); CAM.ph = lerp(g.from.ph, g.to.ph, e); if (k >= 1) { const r = g.res; CAM.goal = null; r && r(); } }
     else if (S.sway) CAM.th += S.sway.a * dt;
-    applyCam();
+    if (S.livre) S.livre(dt); else applyCam();
     // fogo
     const fb = (S.fireBase || 1) * (S.flareT != null && S.t - S.flareT < 1.2 ? 1 + (S.flareA || 2) * (1 - (S.t - S.flareT) / 1.2) : 1);
     S.flames.forEach(({ f, ph, s }) => { const k = 1 + Math.sin(S.t * 9 + ph) * .12 + Math.sin(S.t * 17 + ph * 2) * .08; f.scale.set(s * (1 - (k - 1) * .5), s * k * Math.min(2.4, .7 + fb * .35), s * (1 - (k - 1) * .5)); f.rotation.y = S.t * .8 + ph; });
@@ -435,7 +438,7 @@ window.S = { t: 0, anims: [], speedMul: 1 };
     S.hang.forEach((f, i) => { f.rotation.z = Math.sin(S.t * .8 + i) * .12; f.rotation.y = Math.sin(S.t * .5 + i * 2) * .5; });
     S.seats.forEach((s, i) => { s.tag.lookAt(S.cam.position); s.fig.rotation.z = Math.sin(S.t * 1.1 + i) * .03; const r = s.fig.userData.rib; if (r) { r.rotation.x = .25 + Math.sin(S.t * 2.3 + i) * .25; r.rotation.z = Math.sin(S.t * 1.7 + i * 2) * .15; } });
     for (let i = parts.length - 1; i >= 0; i--) { const q = parts[i], k = (S.t - q.t0) / q.d; if (k >= 1) { S.scene.remove(q.m); parts.splice(i, 1); continue; } q.v.y -= 6 * dt; q.m.position.addScaledVector(q.v, dt); q.m.rotation.x += dt * 5; q.m.rotation.y += dt * 3; q.m.material.opacity = 1 - k * k; }
-    S.onFrame && S.onFrame(dt);
+    S.onFrame && S.onFrame(dt); if (window.MUNDO && MUNDO.quadro) MUNDO.quadro(dt, S.t);
     S.R.render(S.scene, S.cam);
   };
 
@@ -455,7 +458,7 @@ window.S = { t: 0, anims: [], speedMul: 1 };
       const e = easeOut(t); m.position.lerpVectors(a, b, e); m.position.y += Math.sin(Math.PI * t) * 3; m.rotation.set(-Math.PI / 2 * (1 - e) + .3, t * Math.PI * 3, 0); m.scale.setScalar(1 + Math.sin(Math.PI * t) * .4);
     })).then(() => { S.scene.remove(m); S.hop(i, .35); });
   };
-  S.toScreen = function (i, dy) { const s = S.seats[i]; if (!s) return null; const p = s.g.position.clone(); p.y = dy || 3.3; p.project(S.cam); if (p.z > 1) return null; const r = S.el.getBoundingClientRect(); return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height }; };
+  S.toScreen = function (i, dy) { const s = S.seats[i]; if (!s) return null; const p = s.g.position.clone(); p.y = dy || (window.MUNDO ? 2.75 : 3.3); p.project(S.cam); if (p.z > 1) return null; const r = S.el.getBoundingClientRect(); return { x: r.left + (p.x + 1) / 2 * r.width, y: r.top + (1 - p.y) / 2 * r.height }; };
   S.highlight = function (i, col) { S.seats.forEach((s, k) => { const on = i === k || (Array.isArray(i) && i.includes(k)); S.lampOn(k, on, col); }); };
   S.boilOn = function (on) { S.boil = on ? 1 : 0; };
   S.cast = function () { S.flare(4); S.boil = 1; setTimeout(() => S.boil = 0, 1500); const p = new T.Vector3(-2.4, 3.4, -9); S.burst(p, ['#7aff8a', '#c8ffb0', '#3a9a4a'], 26, 5); };
