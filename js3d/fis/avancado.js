@@ -93,6 +93,22 @@ export const NOVAS = {
   rocadeira: { n: 'Roçadeira de trator', t: [6, 1, 4], m: 95, r: 700, cor: '#d8402f', lam: 1, raioC: 1.35 },
   helCorta:  { n: 'Hélice de corte', t: [4, 1, 4], m: 40, r: 520, cor: '#c9d0d6', lam: 1, raioC: 1.1, arvC: 1 },
   serraC:    { n: 'Serra circular', t: [1, 4, 4], m: 48, r: 800, cor: '#c9d0d6', lam: 1, arvC: 2, raioC: .5 },
+  // lavoura: trabalham no campo da fazenda
+  arado:     { n: 'Arado de discos', t: [12, 2, 4], m: 620, r: 2600, cor: '#d8402f', agro: 'arar' },
+  aradoG:    { n: 'Arado gigante', t: [20, 2, 5], m: 1500, r: 3200, cor: '#d8402f', agro: 'arar' },
+  plantad:   { n: 'Plantadeira', t: [12, 3, 3], m: 560, r: 2200, cor: '#2f8f3e', agro: 'plantar' },
+  plantadG:  { n: 'Plantadeira gigante', t: [20, 3, 4], m: 1300, r: 3000, cor: '#2f8f3e', agro: 'plantar' },
+  barraP:    { n: 'Barra de pulverizar', t: [16, 1, 2], m: 130, r: 1200, cor: '#e8c341', agro: 'pulv', larg: 10 },
+  platC:     { n: 'Plataforma de colheita', t: [14, 3, 3], m: 780, r: 2600, cor: '#e8b13a', agro: 'colher' },
+  platG:     { n: 'Plataforma gigante', t: [22, 3, 3], m: 1500, r: 3200, cor: '#e8b13a', agro: 'colher' },
+  tanqueG9:  { n: 'Tanque de grãos 3 t', t: [6, 4, 6], m: 620, r: 1800, cor: '#e8b13a', gran: 3000 },
+  canoD:     { n: 'Cano de descarga', t: [1, 1, 12], m: 60, r: 1500, cor: '#e8b13a', cano: 1 },
+  canoDG:    { n: 'Cano de descarga longo', t: [1, 1, 18], m: 95, r: 1700, cor: '#e8b13a', cano: 1 },
+  valetad:   { n: 'Valetadeira', t: [2, 3, 3], m: 420, r: 3000, cor: '#e87a24', agro: 'cavar', larg: 2.6 },
+  nivelad:   { n: 'Lâmina de nivelar', t: [10, 2, 1], m: 340, r: 3000, cor: '#e8c341', agro: 'nivelar' },
+  taipad:    { n: 'Taipadeira (barreira de terra)', t: [4, 2, 3], m: 380, r: 3000, cor: '#8a5e3c', agro: 'taipa', larg: 2.6 },
+  enfard:    { n: 'Enfardadeira', t: [6, 4, 5], m: 900, r: 2200, cor: '#2f6fc8', agro: 'fardo' },
+  recolh:    { n: 'Recolhedor de pedras e cargas', t: [8, 2, 4], m: 460, r: 2600, cor: '#e87a24', agro: 'pegar' },
 };
 export const PNEUS = [ // nome, aderência, massa, enche de ar?, o que faz
   ['Rua', 1, 1, 1, 'Equilibrado, anda em tudo.'], ['Lama', 1.18, 1.2, 1, 'Cravos altos: sobe barranco e puxa peso.'], ['Corrida', 1.42, .8, 1, 'Liso e grudento: curva rápida, mas fura fácil.'], ['Monstro', 1.28, 1.35, 1, 'Gomos gigantes para passar por cima.'],
