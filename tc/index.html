@@ -5546,8 +5546,8 @@ function rtcWrap(pc,dc,onMsg,onClose){const ch={send:o=>{try{if(dc.readyState===
 const ONL={r:null,me:rid(),parts:{},out:{},inS:{},
  /* canal pelo link: mensagens numeradas, com confirmação e reenvio (a sala pode perder mensagens) */
  async open(code){const C=window.claude;if(!C||typeof C.use!=='function')throw new Error('noroom');const room=await C.use('room');if(!room)throw new Error('noroom');
-  this.out={};this.inS={};this.parts={};this.r=await room.join('tc-'+code.toLowerCase());this.off=this.r.on('tc',m=>this.recv(m),()=>{});
-  this.offP=this.r.onPeers(ch=>{ch.left.forEach(p=>{const pr=p.peer;setTimeout(()=>{if(this.r&&!this.r.peers().some(x=>x.peer===pr))this.onLeft&&this.onLeft(pr);},9000);});},()=>{});
+  this.out={};this.inS={};this.parts={};this.r=await room.join('tc-'+code.toLowerCase());this.off=this.r.on('tc',m=>this.recv(m),()=>{});if(this.r.ouve)this.r.ouve(this.me);
+  this.offP=this.r.onPeers(ch=>{((ch&&ch.left)||[]).forEach(p=>{const pr=p.peer;setTimeout(()=>{if(this.r&&!this.r.peers().some(x=>x.peer===pr))this.onLeft&&this.onLeft(pr);},9000);});},()=>{});
   clearInterval(this.tm);this.tm=setInterval(()=>this.resend(),1200);},
  async raw(o,to,id){const s=JSON.stringify(o),N=900,n=Math.ceil(s.length/N)||1;for(let i=0;i<n;i++){if(!this.r)return;try{await this.r.emit('tc',{to,fr:this.me,id,i,n,d:s.slice(i*N,(i+1)*N)});}catch(e){if(e&&e.code==='not_permitted')throw e;}}},
  emit(o,to){if(to==='*')return this.raw(o,'*',rid());const Q=this.out[to]=this.out[to]||{sq:0,ack:0,list:[]};const m={sq:++Q.sq,id:rid(),o,t:Date.now()};Q.list.push(m);return this.raw({sq:m.sq,o},to,m.id);},
