@@ -7,7 +7,7 @@ import { GLTFLoader } from './lib/jsm/loaders/GLTFLoader.js';
 import { OBJLoader } from './lib/jsm/loaders/OBJLoader.js';
 import { STLLoader } from './lib/jsm/loaders/STLLoader.js';
 import { FBXLoader } from './lib/jsm/loaders/FBXLoader.js';
-import { CAR_L } from './car.js';
+import { CAR_L } from '../../../js3d/car.js';
 import * as CP from './capture.js';
 
 const ST = 'models';

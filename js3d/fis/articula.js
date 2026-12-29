@@ -7,6 +7,7 @@
 //   q: [[nome, quando, [[canal ou comando, valor, junto], ...]], ...]
 import { PECAS, CARGAS, C, caixa, encosta, gira, mundoP, local } from './oficina.js';
 import { vir, DIRS, VIRA } from './sistemas.js';
+import * as AV from './avancado.js';
 const cl = (v, a, b) => Math.max(a, Math.min(b, v)), RAD = Math.PI / 180;
 const v3 = (x = 0, y = 0, z = 0) => ({ x, y, z }), add = (a, b) => v3(a.x + b.x, a.y + b.y, a.z + b.z), mul = (a, s) => v3(a.x * s, a.y * s, a.z * s), sub = (a, b) => v3(a.x - b.x, a.y - b.y, a.z - b.z), len = a => Math.hypot(a.x, a.y, a.z);
 const cross = (a, b) => v3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x), QI = { x: 0, y: 0, z: 0, w: 1 };
@@ -15,7 +16,7 @@ export const MODOS = ['Segurar o botão', 'Liga e desliga', 'Quando a máquina a
 export const QUANDO = ['Botão na tela', 'Quando começar a andar', 'Quando der ré', 'Quando parar', 'Quando chegar perto de uma carga'];
 export const CMD = { 90: 'Esperar', 91: 'Garra ou gancho', 92: 'Cabo do guincho', 93: 'Caçamba', 94: 'Pá sobe e desce', 95: 'Pá tomba' };
 const FAIXA = { sobe: [-90, 170], lado: [-120, 120], giro: [-170, 170], estica: [0, 100], mastro: [0, 100] };
-export const faixa = P => FAIXA[P.art], linear = P => P.art === 'estica' || P.art === 'mastro';
+export const faixa = P => FAIXA[P.art], linear = P => P.art === 'estica' || P.art === 'mastro' || P.art === 'mola' || P.art === 'lanca';
 const BASE = { sobe: [-45, 80], lado: [-60, 60], giro: [-170, 170], estica: [0, 100], mastro: [0, 100] };
 export const saida = p => PECAS[p[0]].art === 'mastro' ? 0 : vir(PECAS[p[0]], p);
 
@@ -33,11 +34,11 @@ export function grupos(ps, raiz = 0, ok = null) { // cada peça tem dois nós: b
 const it = (v, a, b, d) => Number.isInteger(v) && v >= a && v <= b ? v : d;
 export function progDe(f) { // uma linha por articulação; pares espelhados nascem no mesmo canal
   const L = [], A = new Map((f.a || []).map(x => [x[0], x])), us = new Set((f.a || []).map(x => x[6])); let c = 0;
-  f.p.forEach((p, i) => { const P = PECAS[p[0]]; if (!P.art) return; let x = A.get(i); if (!x) { const e = L.find(y => { const q = f.p[y[0]]; return q[0] === p[0] && q[2] === p[2] && q[3] === p[3] && q[1] !== p[1]; }); let k; if (e) k = e[6]; else { while (us.has(c) && c < 11) c++; k = c; us.add(k); } const b = BASE[P.art]; x = [i, e ? e[1] : 0, e ? e[2] : b[0], e ? e[3] : b[1], e ? e[4] : 2, e ? e[5] : 0, k]; } L.push([...x]); });
+  f.p.forEach((p, i) => { const P = PECAS[p[0]]; if (!P.art || P.auto) return; let x = A.get(i); if (!x) { const e = L.find(y => { const q = f.p[y[0]]; return q[0] === p[0] && q[2] === p[2] && q[3] === p[3] && q[1] !== p[1]; }); let k; if (e) k = e[6]; else { while (us.has(c) && c < 11) c++; k = c; us.add(k); } const b = BASE[P.art]; x = [i, e ? e[1] : 0, e ? e[2] : b[0], e ? e[3] : b[1], e ? e[4] : 2, e ? e[5] : 0, k]; } L.push([...x]); });
   return L;
 }
 export function limpaProg(f, p) {
-  const o = {}, n = p.length, vi = new Set(); if (Array.isArray(f.a)) { const a = f.a.slice(0, 60).filter(x => Array.isArray(x) && it(x[0], 0, n - 1, -1) >= 0 && PECAS[p[x[0]][0]].art && !vi.has(x[0]) && vi.add(x[0])).map(x => { const F = faixa(PECAS[p[x[0]][0]]), a = it(x[2], F[0], F[1], F[0]), b = it(x[3], F[0], F[1], F[1]); return [x[0], it(x[1], 0, 4, 0), Math.min(a, b), Math.max(a, b), it(x[4], 1, 5, 2), it(x[5], 0, 3, 0), it(x[6], 0, 11, 0)]; }); if (a.length) o.a = a; }
+  const o = {}, n = p.length, vi = new Set(); if (Array.isArray(f.a)) { const a = f.a.slice(0, 60).filter(x => Array.isArray(x) && it(x[0], 0, n - 1, -1) >= 0 && PECAS[p[x[0]][0]].art && !PECAS[p[x[0]][0]].auto && !vi.has(x[0]) && vi.add(x[0])).map(x => { const F = faixa(PECAS[p[x[0]][0]]), a = it(x[2], F[0], F[1], F[0]), b = it(x[3], F[0], F[1], F[1]); return [x[0], it(x[1], 0, 4, 0), Math.min(a, b), Math.max(a, b), it(x[4], 1, 5, 2), it(x[5], 0, 3, 0), it(x[6], 0, 11, 0)]; }); if (a.length) o.a = a; }
   if (f.c && typeof f.c === 'object') { const c = {}; for (let i = 0; i < 12; i++) if (typeof f.c[i] === 'string') { const s = f.c[i].replace(/[<>&"']/g, '').trim().slice(0, 14); if (s) c[i] = s; } if (Object.keys(c).length) o.c = c; }
   if (Array.isArray(f.q)) { const q = f.q.slice(0, 6).filter(x => Array.isArray(x) && Array.isArray(x[2])).map((x, i) => [String(x[0] || 'Programa ' + (i + 1)).replace(/[<>&"']/g, '').slice(0, 18), it(x[1], 0, 4, 0), x[2].slice(0, 16).filter(s => Array.isArray(s) && (it(s[0], 0, 11, -1) >= 0 || CMD[s[0]])).map(s => [s[0], it(s[1], -200, 200, 0), s[2] ? 1 : 0])]); if (q.length) o.q = q; }
   return o;
@@ -46,8 +47,8 @@ export const nomeCanal = (f, k) => (f.c && f.c[k]) || 'Junta ' + (k + 1);
 
 /* ---------- corpo dos membros e juntas ---------- */
 export function eixoDe(k) { // eixo e sentido: positivo levanta, avança ou abre para fora
-  const d = v3(...DIRS[saida(k.x)]), P = k.P; if (P.art === 'giro') return d; if (P.art === 'estica') return d; if (P.art === 'mastro') return v3(0, 1, 0);
-  if (P.art === 'sobe') return cross(d, d.y ? v3(0, 0, 1) : v3(0, 1, 0)); return d.x ? cross(d, v3(0, 0, 1)) : d.z ? v3(0, 1, 0) : cross(d, v3(k.c.x < -.05 ? -1 : 1, 0, 0));
+  const d = v3(...DIRS[saida(k.x)]), P = k.P; if (P.art === 'giro') return d; if (P.art === 'estica' || P.art === 'mola' || P.art === 'lanca') return d; if (P.art === 'mastro') return v3(0, 1, 0);
+  if (P.art === 'sobe' || P.art === 'cata') return cross(d, d.y ? v3(0, 0, 1) : v3(0, 1, 0)); return d.x ? cross(d, v3(0, 0, 1)) : d.z ? v3(0, 1, 0) : cross(d, v3(k.c.x < -.05 ? -1 : 1, 0, 0));
 }
 export function membro(v, k) { // corpo em que a peça mora
   const g = v.G.g[k.i]; if (!g) return v.chassi; let e = v.mem.get(g); if (e && v.M.ents.has(e)) return e;
@@ -56,7 +57,7 @@ export function membro(v, k) { // corpo em que a peça mora
 }
 export function juntas(v) {
   const M = v.M, R = M.R; for (const [i, a, b] of v.G.js) { const k = v.porI.get(i); if (!k || !k.preso || k.jt && k.jt.isValid()) continue; const A = a ? v.mem.get(a) : v.chassi, B = b ? v.mem.get(b) : v.chassi; if (!A || !B || !M.ents.has(A) || !M.ents.has(B)) continue; const P = k.P, e = eixoDe(k); let j;
-    if (linear(P)) { j = M.w.createImpulseJoint(R.JointData.prismatic(k.c, k.c, e), A.body, B.body, true); j.setLimits(-.01, P.curso + .01); } else { j = M.w.createImpulseJoint(R.JointData.revolute(k.c, k.c, e), A.body, B.body, true); }
+    if (linear(P)) { j = M.w.createImpulseJoint(R.JointData.prismatic(k.c, k.c, e), A.body, B.body, true); j.setLimits(P.art === 'mola' ? -P.curso : -.01, P.curso + .01); } else { j = M.w.createImpulseJoint(R.JointData.revolute(k.c, k.c, e), A.body, B.body, true); }
     j.setContactsEnabled(false); j.configureMotorModel(R.MotorModel.ForceBased); j.setMotorMaxForce(P.forca); k.kk = P.dura || 3e6; k.dd = k.kk * .1; k.jt = j; k.placa = B; k.ang = 0; k.alvo = null; B.rev++; j.configureMotorPosition(0, k.kk, k.dd); }
 }
 export const soltaJunta = (v, k) => { if (k.jt) { if (k.jt.isValid()) v.M.w.removeImpulseJoint(k.jt, true); k.jt = null; if (k.placa) k.placa.rev++; k.placa = null; } };
@@ -66,7 +67,7 @@ export function comecaProg(v) { v.pg = new Map(progDe(v.ficha).map(x => [x[0], x
 const alvoDe = (P, x) => linear(P) ? x / 100 * P.curso : x * RAD;
 export function passoArt(v, dt) {
   const c = v.ctl, ar = c.arts || {}, M = v.M; const mv = c.acel || (v.voa ? 0 : 0); v.fi += mv * dt;
-  for (const k of v.arts) { if (!k.jt || !k.preso) continue; const [, modo, mi, ma, ve, at, cn] = v.pg.get(k.i) || [0, 0, -45, 80, 2, 0, 0], P = k.P, lo = alvoDe(P, mi), hi = alvoDe(P, ma), vel = (linear(P) ? .35 : .45) * ve, fr = ve * 1.5; let t = null, vm = vel;
+  for (const k of v.arts) { if (!k.jt || !k.preso || k.P.auto) continue; const [, modo, mi, ma, ve, at, cn] = v.pg.get(k.i) || [0, 0, -45, 80, 2, 0, 0], P = k.P, lo = alvoDe(P, mi), hi = alvoDe(P, ma), vel = (linear(P) ? .35 : .45) * ve, fr = ve * 1.5; let t = null, vm = vel;
     if (v.can[cn] != null) t = lo + (hi - lo) * v.can[cn];
     if (modo === 0) { if (ar[cn]) { v.can[cn] = null; t = ar[cn] > 0 ? hi : lo; k.alvo = null; } else if (t == null) t = k.ang; }
     else if (modo === 1) { if (t == null) t = v.lig[cn] ? hi : lo; }
@@ -78,8 +79,8 @@ export function passoArt(v, dt) {
   for (const k of v.pecas) if (k.P.cabo && k.preso) guincho(v, k, dt); prog(v, dt); if (v.estab === undefined || v.sujoE !== v.pecas.length) { v.sujoE = v.pecas.length; v.estab = v.pecas.filter(k => k.P.estab); } if (v.estab.length && v.estab.some(k => k.preso)) equilibra(v, dt); for (const k of v.res) if (k.preso) areia(v, k, dt);
 }
 function equilibra(v, dt) { // estabilizador: segura a máquina em pé e ajuda a virar quem anda com pernas
-  const b = v.chassi.body, q = b.rotation(), u = gira(q, v3(0, 1, 0)), w = b.angvel(), m = v.massa(), I = m * .9, n = v.estab.filter(k => k.preso).length, lim = m * 9.81 * .8 * Math.min(2, n); let t = add(mul(cross(u, v3(0, 1, 0)), I * 40), mul(v3(w.x, 0, w.z), -I * 9)); const s = len(t); if (s > lim) t = mul(t, lim / s);
-  if (!v.vc && !v.voa) t.y = I * 4 * ((v.ctl.dir || 0) * .9 - w.y); b.applyTorqueImpulse(mul(t, dt), true);
+  const b = v.chassi.body, q = b.rotation(), u = gira(q, v3(0, 1, 0)), w = b.angvel(), m = v.massa(), I = m * .9, n = v.estab.filter(k => k.preso).length, lim = m * 9.81 * (v.estab.some(k => k.preso && k.P.giro2) ? 3 : .8) * Math.min(2, n); const gi = v.estab.some(k => k.preso && k.P.giro2), f = gi && gira(q, v3(1, 0, 0)), vl = gi ? v.vel : 0, inc = gi && v.vc ? cl(vl * w.y / 9.81, -.6, .6) : 0, alvo = gi ? v3(f.x * inc, 1, f.z * inc) : v3(0, 1, 0); let t = add(mul(cross(u, alvo), I * 40), mul(v3(w.x, 0, w.z), -I * 9)); const s = len(t); if (s > lim) t = mul(t, lim / s);
+  if ((!v.vc || v.R.length < 2) && !v.voa && !v.molha) t.y = I * 4 * ((v.ctl.dir || 0) * .9 - w.y); b.applyTorqueImpulse(mul(t, dt), true);
 }
 
 /* ---------- programas: uma ação depois da outra ---------- */
@@ -98,13 +99,15 @@ export const rodando = v => v.seqs && v.seqs.some(s => s.i >= 0);
 const pontoG = k => mundoP(k.ent.body, add(k.c, mul(k.d, k.P.t[2] * C / 2 + (k.P.garfo ? -.5 : .45)))), alt = D => D.t ? D.t[1] / 2 : D.cil ? D.cil[0] : D.pedra * .85;
 const maisPerto = (M, p, r) => { let m = null, md = r; for (const e of M.ents) if (e.tipo === 'carga') { const D = CARGAS[e.carga], raio = D.t ? Math.min(D.t[0], D.t[2]) / 2 : .5, d = Math.max(0, len(sub(e.body.translation(), p)) - raio); if (d < md) { md = d; m = e; } } return m; };
 const cargaPerto = v => v.pecas.some(k => k.preso && (k.P.garra || k.P.cabo) && !k.peso && maisPerto(v.M, k.P.cabo ? pontaCabo(k) : pontoG(k), 1.1));
+const IMA = /tambor|conteiner|lixeira|ibc|pregos/; export const AVISO = { longe: 'Chegue mais perto da carga.', nmetal: 'O ímã só pega coisas de metal: tambor, contêiner, lixeira, caixa de pregos.', pesado: 'Pesado demais para esta garra. Ponha mais dedos em 🔧 Ajustar, ou use a garra grande.' };
 export function garraEm(v, k) { // aperta a carga onde ela está; o garfo puxa a carga para cima dele
-  const M = v.M; if (k.garra) { v.solteGarra(k); return 'soltou'; } const m = maisPerto(M, pontoG(k), k.P.garfo ? 1.3 : 1.1); if (!m) return 'longe'; const a = k.ent.body, b = m.body, D = CARGAS[m.carga];
+  const M = v.M; if (k.garra) { v.solteGarra(k); return 'soltou'; } const m = maisPerto(M, pontoG(k), k.P.garfo ? 1.3 : k.P.ima || k.P.ded > 900 ? 1.7 : 1.1); if (!m) return 'longe'; if (k.P.ima && !IMA.test(m.carga)) return 'nmetal'; if (k.P.ded && m.body.mass() > k.P.ded * (k.x[6] ?? k.P.aj.pad)) return 'pesado'; const a = k.ent.body, b = m.body, D = CARGAS[m.carga];
+  if (k.P.ima) { const p = mundoP(a, add(k.c, mul(k.d, k.P.t[2] * C / 2 + alt(D)))); b.setTranslation(p, true); }
   if (k.P.garfo) { const hz = D.t ? D.t[2] / 2 : D.cil ? D.cil[0] : D.pedra, no = v3(k.c.x, k.c.y - k.P.t[1] * C / 2 + .14 + alt(D), k.c.z - k.P.t[2] * C / 2 + .16 + hz); b.setTranslation(mundoP(a, no), true); b.setRotation(a.rotation(), true); }
   b.setLinvel(a.linvel(), true); b.setAngvel(v3(), true); const p = local(a, b.translation()), qa = a.rotation(), qb = b.rotation(), q = qm({ x: -qa.x, y: -qa.y, z: -qa.z, w: qa.w }, qb); k.garra = M.w.createImpulseJoint(M.R.JointData.fixed(p, q, v3(), QI), a, b, true); k.garra.setContactsEnabled(false); k.peso = m; return 'pegou'; }
 const qm = (a, b) => ({ w: a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z, x: a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, y: a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x, z: a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w });
 export const pegam = v => v.pecas.filter(k => k.preso && (k.P.garra || k.P.cabo));
-export function pega(v, quer = null) { let r = null; for (const k of pegam(v)) { if (quer != null && !!k.peso === !!quer) continue; const x = k.P.cabo ? caboEm(v, k) : garraEm(v, k); if (x !== 'longe' || !r) r = x; } if (quer != null && !pegam(v).length) { const p = v.pas; if (p && !!p.garra !== !!quer) r = v.garra(); } return r; }
+export function pega(v, quer = null) { let r = null; for (const k of pegam(v)) { if (quer != null && !!k.peso === !!quer) continue; const x = k.P.cabo ? caboEm(v, k) : garraEm(v, k); if (!AVISO[x] || !r || r === 'longe') r = x; } if (quer != null && !pegam(v).length) { const p = v.pas; if (p && !!p.garra !== !!quer) r = v.garra(); } return r; }
 
 /* guincho: o cabo tem comprimento, o gancho pende e balança */
 const saiCabo = k => add(k.c, v3(0, -k.P.t[1] * C / 2, 0)); export const pontaCabo = k => k.peso && k.peso.body.isValid() ? mundoP(k.peso.body, k.po) : k.gc && k.gc.body.isValid() ? k.gc.body.translation() : mundoP(k.ent.body, saiCabo(k));
@@ -152,7 +155,7 @@ export function botoes(v) { // [id, texto, campo, valor] para segurar, ou [id, t
   v.seqs.forEach((s, i) => { if (s.p.length) L.push(['sq' + i, `${s.i >= 0 ? '⏹' : '▶'} ${s.n}`, () => toca(v, i)]); });
   for (const [c, [x, k]] of [...m].sort((a, b) => a[0] - b[0])) { const n = nomeCanal(v.ficha, c), [a, b] = linear(k.P) ? k.P.art === 'mastro' ? ['⬆', '⬇'] : ['⇥', '⇤'] : k.P.art === 'sobe' ? ['⬆', '⬇'] : ['↺', '↻']; if (x[1]) L.push(['lg' + c, `${v.lig[c] ? '◉' : '○'} ${n}`, () => { v.lig[c] = !v.lig[c]; v.can[c] = null; }]); else L.push(['cS' + c, `${a} ${n}`, 'c' + c, 1], ['cD' + c, `${b} ${n}`, 'c' + c, -1]); }
   if (v.pecas.some(k => k.preso && k.P.cabo)) L.push(['cbD', '⬇ Cabo', 'cabo', 1], ['cbS', '⬆ Cabo', 'cabo', -1]);
-  const g = pegam(v); if (g.length) { const p = g.some(k => k.peso); L.push(['peg', `${p ? '✋ Soltar' : '🤏 Pegar'}`, () => pega(v, p ? 0 : 1)]); } return L;
+  const g = pegam(v); if (g.length) { const p = g.some(k => k.peso); L.push(['peg', `${p ? '✋ Soltar' : '🤏 Pegar'}`, () => pega(v, p ? 0 : 1)]); } return L.concat(v.av ? AV.botoesAv(v) : []);
 }
-export function comanda(v, h) { const c = v.ctl, a = c.arts || (c.arts = {}); for (let i = 0; i < 12; i++) a[i] = h['c' + i] || 0; c.cabo = h.cabo || 0; }
+export function comanda(v, h) { const c = v.ctl, a = c.arts || (c.arts = {}); for (let i = 0; i < 12; i++) a[i] = h['c' + i] || 0; c.cabo = h.cabo || 0; c.tens = h.tens || 0; if (!v.voa) c.sobe = h.sobe || 0; }
 export const placasDe = e => e.v && e.v.arts ? e.v.arts.filter(k => k.jt && k.placa === e) : null;

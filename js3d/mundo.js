@@ -751,8 +751,8 @@ function bugueModel() { const g = new THREE.Group(), M = c => new THREE.MeshStan
 function jetModel(cj = '#ff4a5a') { const g = new THREE.Group(), m = new THREE.Mesh(tinted('pa_jet', cj), KM), p = person(g, G.D.me.col || '#ffd34a'); p.position.set(-.8, 1.3, 0); p.rotation.y = Math.PI / 2; m.position.y = .5; g.add(m); g.userData.wheels = []; return g; }
 function swapVehicle(kind) {
   const c = G.car; G.own = { obj: c.obj, st: c.st, hp: c.hp, broke: c.broke, lost: c.lost }; G.root.remove(c.obj);
-  const o = kind === 'onibus' ? mdl('onibus', 1.45) : kind === 'jet' ? jetModel() : kind === 'neve' ? jetModel('#4ac0ff') : kind === 'bugue' ? bugueModel() : kind === 'entrega' ? kitCar('cs_entrega', '#f2a03a', [[-1.7, 1.7], .92, .37], 1.75) : kind === 'carga' ? AB.VO.solto('cr_cont', '#2f6fc8', 1.75) : AB.VO.modelo(kind) ? AB.VO.modelo(kind) : truckModel(kind); if (kind === 'onibus') o.userData.wheels = []; o.traverse(m => { if (m.isMesh) m.castShadow = true; }); (o.userData.wheels || []).forEach((w, i) => { w.userData = Object.assign(w.userData || {}, { steer: i < 2 && kind !== 'estrada', r: w.userData && w.userData.r || .58 }); }); G.root.add(o);
-const taxi = kind === 'taxi'; c.obj = o; c.hp = 100; c.broke = false; c.lost = [];
+  const o = kind === 'onibus' ? mdl('onibus', 1.45) : kind === 'jet' ? jetModel() : kind === 'neve' ? jetModel('#4ac0ff') : kind === 'motoent' ? AB.ET.motoBau() : kind === 'bugue' ? bugueModel() : kind === 'entrega' ? kitCar('cs_entrega', '#f2a03a', [[-1.7, 1.7], .92, .37], 1.75) : kind === 'carga' ? AB.VO.solto('cr_cont', '#2f6fc8', 1.75) : AB.VO.modelo(kind) ? AB.VO.modelo(kind) : truckModel(kind); if (kind === 'onibus') o.userData.wheels = []; o.traverse(m => { if (m.isMesh) m.castShadow = true; }); (o.userData.wheels || []).forEach((w, i) => { w.userData = Object.assign(w.userData || {}, { steer: i < 2 && kind !== 'estrada', r: w.userData && w.userData.r || .58 }); }); G.root.add(o);
+const taxi = kind === 'taxi' || kind === 'motoent'; c.obj = o; c.hp = 100; c.broke = false; c.lost = [];
   c.st = { maxv: taxi ? .95 : kind === 'estrada' ? .45 : .74, acc: taxi ? 1 : .8, turn: taxi ? 1 : .85, grip: 1.05, drift: .5, off: kind === 'estrada' ? 1 : .7, turbo: { mult: 0, dur: 0, rech: 1 } };
   AU.setEngine(taxi ? 'l4' : 'v8', taxi ? .4 : .25);
 }
@@ -2802,7 +2802,7 @@ function wxInit(root) {
   G.wx = { rain, snow, cur: null };
 }
 function wxNow() {
-  const D = G.D, c = G.car; let w = D.wx || 'sol';
+  if (G.wxF) return G.wxF; const D = G.D, c = G.car; let w = D.wx || 'sol';
   if (G.L && G.L.citiesZ && Math.abs(c.z - G.L.citiesZ[7]) < 650 && SEASON !== 0) w = (w === 'chuva' || SEASON === 2) ? 'neve' : w === 'sol' ? 'nublado' : w;
   if (SEASON === 2 && w === 'chuva' && hash2(D.day || 1, 3) < .3) w = 'neve';
   return w;
@@ -2923,7 +2923,7 @@ function mergeStep() { if (G.merged >= 2 || !G.root) return;
 
 // dentro do avião: desenha a cabine e depois o mundo visto do avião só nos pedaços que sobraram (as janelas)
 const _cj = new THREE.PerspectiveCamera(), _qj = new THREE.Quaternion(), _ej = new THREE.Euler(), _pj = new THREE.Vector3();
-function desenhaTudo() { const J = G.car.x < -73900 && G.car.x > -74100 && AB.VO.janela(), R = W.R, cam = W.cam; if (!J) { G.foco = G.ed ? G.ed.foco : null; AB.OE.olho(); const sk = G.sky && G.sky.material.uniforms.lin; if (AB.FR.cinema()) { if (sk) sk.value = 1; AB.FR.desenha(W.scene); } else { if (sk) sk.value = 0; R.render(W.scene, cam); } return; }
+function desenhaTudo() { const J = G.car.x < -73900 && G.car.x > -74100 && AB.VO.janela(), R = W.R, cam = W.cam; if (!J) { G.foco = G.ed ? G.ed.foco : G.dsF || null; AB.OE.olho(); const sk = G.sky && G.sky.material.uniforms.lin; if (AB.FR.cinema()) { if (sk) sk.value = 1; AB.FR.desenha(W.scene); } else { if (sk) sk.value = 0; R.render(W.scene, cam); } return; }
   G.foco = { x: J.x, z: J.z, alt: J.y, h: J.h, v: 0, vs: 0, mode: 'fly' }; const gl = R.getContext(), ceu = [G.sky, ...(G.clouds || [])].filter(Boolean), fora = [G.sea, G.rain].filter(Boolean), vis = ceu.map(o => o.visible); ceu.forEach(o => { o.visible = false; });
   const far = cam.far, fg = W.scene.fog; cam.far = 330; cam.near = .2; cam.updateProjectionMatrix(); W.scene.fog = null; const hm = G.hemi, sn = G.sun, h0 = hm.intensity, s0 = sn.intensity, gc = hm.groundColor.getHex(), hc = hm.color.getHex(), dk = G.dk == null ? 1 : G.dk; hm.intensity = 2.5; sn.intensity = .5 + dk * .7; hm.groundColor.set('#c8c0b4'); hm.color.set('#fff8ec'); gl.depthRange(0, .08); R.render(W.scene, cam); hm.intensity = h0; sn.intensity = s0; hm.groundColor.setHex(gc); hm.color.setHex(hc); W.scene.fog = fg; cam.far = far; cam.near = .5; cam.updateProjectionMatrix(); ceu.forEach((o, i) => { o.visible = vis[i]; });
   _ej.set(J.b, -J.h, J.p, 'YZX'); _qj.setFromEuler(_ej); _cj.copy(cam); _cj.fov = cam.fov; _cj.aspect = cam.aspect; _cj.near = 1; _cj.far = far; _cj.updateProjectionMatrix(); _pj.set(cam.position.x + 74000, cam.position.y + 5, cam.position.z + 30000).applyQuaternion(_qj); _cj.position.set(J.x + _pj.x, J.y + _pj.y, J.z + _pj.z); _cj.quaternion.copy(_qj).multiply(cam.quaternion); _cj.updateMatrixWorld();

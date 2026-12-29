@@ -5,7 +5,7 @@
 // O cenário é montado em pedaços à frente do jogador e desmontado para trás (dá para ir longe sem pesar).
 import * as THREE from 'three';
 import { W } from './world.js';
-import { CAR_L, CAR_W, toyCar } from './car.js';
+import { CAR_L, CAR_W, toyCar } from '../../../js3d/car.js';
 import AU from './audio.js';
 import * as DMG from './damage.js';
 

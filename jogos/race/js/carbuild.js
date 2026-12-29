@@ -2,7 +2,7 @@
 // projetadas no modelo de todos os lados — dá para girar 360°, ver de cima, de baixo (se capotar), de perto e de longe.
 // Pista de Mesa — criado por Diorge Terra
 import * as THREE from 'three';
-import { CAR_L } from './car.js';
+import { CAR_L } from '../../../js3d/car.js';
 import { getCached } from './library.js';
 
 // as 6 fotos (a de lado é a única obrigatória)

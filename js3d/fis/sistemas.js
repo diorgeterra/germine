@@ -3,12 +3,12 @@
 // Peça na ficha: [tipo, x, y, z, cor, virada]. virada: 0 frente, 1 cima, 2 esquerda, 3 trás, 4 baixo, 5 direita.
 // Fios na ficha: f: [[i, j], ...] (índices das peças). Sem fios, o motor move as rodas sozinho; hélice e bateria precisam ser ligadas.
 const S2 = Math.SQRT1_2;
-export const VIRA = [{ x: 0, y: 0, z: 0, w: 1 }, { x: -S2, y: 0, z: 0, w: S2 }, { x: 0, y: S2, z: 0, w: S2 }, { x: 0, y: 1, z: 0, w: 0 }, { x: S2, y: 0, z: 0, w: S2 }, { x: 0, y: -S2, z: 0, w: S2 }];
-export const VIRADAS = ['para a frente', 'para cima', 'para a esquerda', 'para trás', 'para baixo', 'para a direita'];
-export const DIRS = [[0, 0, 1], [0, 1, 0], [1, 0, 0], [0, 0, -1], [0, -1, 0], [-1, 0, 0]];
+export const VIRA = [{ x: 0, y: 0, z: 0, w: 1 }, { x: -S2, y: 0, z: 0, w: S2 }, { x: 0, y: S2, z: 0, w: S2 }, { x: 0, y: 1, z: 0, w: 0 }, { x: S2, y: 0, z: 0, w: S2 }, { x: 0, y: -S2, z: 0, w: S2 }, { x: 0, y: 0, z: S2, w: S2 }];
+export const VIRADAS = ['para a frente', 'para cima', 'para a esquerda', 'para trás', 'para baixo', 'para a direita', 'em pé, de lado'];
+export const DIRS = [[0, 0, 1], [0, 1, 0], [1, 0, 0], [0, 0, -1], [0, -1, 0], [-1, 0, 0], [0, 0, 1]];
 export const ROT_MOTOR = 30; // giros por segundo do motor em marcha plena (1.800 rpm)
 export const vir = (P, x) => P.ax === 1 ? 1 : P.ax === 0 ? 2 : (x[5] | 0), eixo = (P, x) => [2, 1, 0][vir(P, x) % 3];
-const fonte = P => P.kw, cons = P => (P.roda && !P.trem) || P.D || P.mf, mec = P => P.T || P.eixo || P.ang || (P.kw && !P.bat) || (P.roda && !P.trem) || P.D;
+const fonte = P => P.kw, cons = P => (P.roda && !P.trem) || P.D || P.mf || P.hn, mec = P => P.T || P.hn || P.eixo || P.ang || (P.kw && !P.bat) || (P.roda && !P.trem) || P.D;
 const porta = (P, x, f) => P.ang || P.kw ? true : P.roda ? f === 0 : eixo(P, x) === f; // face por onde a peça passa o giro
 const classe = P => P.roda ? 'r' : P.cauda ? 'c' : P.D ? 'h' : 'm';
 
@@ -34,6 +34,7 @@ export function rede(ks, fios, on, face, caixa) {
     for (const m of fontes) { const ok = new Set([m.i]), fl = [m.i]; while (fl.length) { const i = fl.pop(), k = por.get(i); if (k.P.chave && !on[k.P.chave]) continue; if (k !== m && cons(k.P) && ganha(k, m)) liga(k, m, null, .85); for (const j of g.get(i) || []) if (!ok.has(j)) { ok.add(j); fl.push(j); } } }
   } // roda é a única que o motor move sozinho (tem câmbio embutido); hélice, rotor e bateria precisam de contato, engrenagem ou fio
   if (!vivos.some(k => k.P.roda && c.has(k))) for (const m of fontes) if (!trav.includes(m) && !m.P.bat) for (const k of vivos) if (k.P.roda && cons(k.P)) liga(k, m, null, 1);
+  for (const k of vivos) if (k.P.hn && !c.has(k)) for (const m of fontes) if (!trav.includes(m) && !m.P.bat) liga(k, m, null, .9); // hélice de barco também se liga sozinha ao motor
   for (const k of vivos) if (k.P.mf && !c.has(k)) c.set(k, []);
   return { c, giro, trav, sem: vivos.filter(k => cons(k.P) && !c.has(k) && !(k.P.roda && temMec.r)) };
 }

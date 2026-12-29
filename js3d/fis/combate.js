@@ -113,7 +113,7 @@ export class Combate {
     if (fino && s.fura-- > 0) { s.v = mul(s.v, .6); s.p = add(q, mul(u, .5)); return true; } return false;
   }
   fura(k, ritmo = .3) { // ritmo: quanto do ar sai por segundo (prego vaza devagar, explosão esvazia na hora)
-    if (k.aro || k.P.dura) return; if (k.murcha) { k.vaza = Math.max(k.vaza || 0, ritmo); return; } k.murcha = true; k.ar = k.ar ?? 1; k.vaza = ritmo; this.M.ouve('murchou', { p: this.pos(k), k }); }
+    if (k.aro || k.P.dura || k.seco) return; if (k.murcha) { k.vaza = Math.max(k.vaza || 0, ritmo); return; } k.murcha = true; k.ar = k.ar ?? 1; k.vaza = ritmo; this.M.ouve('murchou', { p: this.pos(k), k }); }
   alvo(o, d, dono, max = 900) { const M = this.M, h = M.w.castRay(new M.R.Ray(o, d), max, true, undefined, undefined, undefined, undefined, c => { const x = M.dono.get(c.handle); return !(x && (x.eu || dono && (x.v === dono || dono.rebo && x.v === dono.rebo))); }), t = h ? h.timeOfImpact ?? h.toi : max; return { p: add(o, mul(d, t)), d: t, o: h && M.dono.get(h.collider.handle) }; }
   torres(v, alvo, fogo, dt) { // armas montadas: miram onde a câmera aponta e dão coice
     let n = 0; for (const k of v.pecas) { const A = k.P.arma && ARMAS[k.P.arma]; if (!A || !k.preso) continue; n++; k.esp = Math.max(0, (k.esp || 0) - dt); const b = v.chassi.body, base = mundoP(b, add(k.c, v3(0, k.t[1] * .2 * .6, 0))); let l = uni(gira({ x: -b.rotation().x, y: -b.rotation().y, z: -b.rotation().z, w: b.rotation().w }, sub(alvo, base))); const queda = A.v < 200 && !A.exp ? .12 : 0; l = uni(v3(l.x, cl(l.y + queda, -.35, .95), l.z)); k.mira = k.mira ? uni(add(k.mira, mul(sub(l, k.mira), Math.min(1, dt * 9)))) : l;

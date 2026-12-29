@@ -7,7 +7,7 @@ import AU from './audio.js';
 import * as WD from './world.js';
 import * as P from './props.js';
 import * as TX from './tex.js';
-import { CAR_L, CAR_W } from './car.js';
+import { CAR_L, CAR_W } from '../../../js3d/car.js';
 
 const W = WD.W;
 export const CB = { on: false, boxes: [], shots: [], mines: [], debris: [], hearts: [], crates: [], fx: null, ramps: [], plats: [], arena: null, toast: () => { }, G: null, rule: 'derby', up: {} };

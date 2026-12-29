@@ -2,10 +2,10 @@
 // Menu, corrida, turbo, modo livre, pistas, editor da mesa, modo Maker e online. Criado por Diorge Terra.
 import * as THREE from 'three';
 import * as WD from './world.js';
-import { toyCar, photoCar, ANGLES, CAR_L, CAR_W } from './car.js';
+import { toyCar, photoCar, ANGLES, CAR_L, CAR_W } from '../../../js3d/car.js';
 import * as CP from './capture.js';
 import { buildCar, VIEWS } from './carbuild.js';
-import { carStats, defaultAxles, styleToyWheels, ENGINES } from './carspec.js';
+import { carStats, defaultAxles, styleToyWheels, ENGINES } from '../../../js3d/carspec.js';
 import * as GR from './garage.js';
 import * as MK from './maker.js';
 import { NET } from './net.js';
