@@ -292,6 +292,10 @@ Object.assign(FICHAS, {
   gaiola2: { n: 'Kart de gabinete', susp: 'normal', p: [
     ['selim', -1, 1, -4], ['chassi', -2, 0, -9], ['chassi', -2, 0, -5], ['chassi', -2, 0, -1], ['motorA', -1, 1, -9], ['gabinete', -2, 1, -1], ['volante', -1, 4, -1], ['dobraL', -1, 0, 3], ['barraG@10', -5, 0, 5, '#e8c341', 2], ['rodaMt', 5, -1, 4, '#c9d0d6', 0, 1], ['rodaMt', -7, -1, 4, '#c9d0d6', 0, 1], ['rodaMt', 2, -1, -9, '#c9d0d6', 0, 1], ['rodaMt', -4, -1, -9, '#c9d0d6', 0, 1], ['farol', -4, 2, 6], ['farol', 3, 2, 6]], f: [[6, 7]], a: [[7, 0, -38, 38, 3, 0, 0]] },
 });
+Object.assign(FICHAS, {
+  cortador: { n: 'Cortador de grama', susp: 'normal', p: [['cabTrator', -2, 1, -1, '#2f8f3e'], ['chassi', -2, 0, -6], ['chassi', -2, 0, -2], ['chassi', -2, 0, 2], ['motor', -1, 1, 2], ['rodaM', 2, -2, -5, '#e8c341'], ['rodaM', -3, -2, -5, '#e8c341'], ['rodaM', 2, -2, 3, '#e8c341'], ['rodaM', -3, -2, 3, '#e8c341'], ['parachoque', -3, 0, 6, '#2f8f3e'], ['rocadeira', -3, -1, 6], ['peso', -2, 1, -6], ['engate', -1, 0, -7]] },
+  lenhador: { n: 'Trator lenhador', susp: 'reforcado', p: [['cabTrator', -2, 1, -4, '#e87a24'], ['longarina', -1, 0, -4], ['longarina', -1, 0, 0], ['motorA', -1, 1, 0], ['bloco', 1, 0, -3], ['bloco', -2, 0, -3], ['rodaG', 2, -2, -5], ['rodaG', -3, -2, -5], ['rodaM', 1, -2, 2, '#e8c341'], ['rodaM', -2, -2, 2, '#e8c341'], ['longarina', -1, 0, 4], ['serraC', -2, -1, 5], ['serraC', 1, -1, 5], ['peso', -2, 1, 4], ['engate', -1, 0, -5]] },
+});
 export const SUSP = { sem: { n: 'Sem', k: 9, d: .5, c: .06 }, normal: { n: 'Normal', k: 1, d: .4, c: .32 }, reforcado: { n: 'Reforçado', k: 2.4, d: .5, c: .3 }, carreta: { n: 'Carreta pesada', k: 4.5, d: .7, c: .26 }, monstro: { n: 'Monstro, bem alto', k: .62, d: .42, c: .62 }, corrida: { n: 'Corrida, baixo e firme', k: 1.8, d: .62, c: .16 } };
 
 /* ---------- contas ---------- */
@@ -378,7 +382,7 @@ export class Mundo {
     AV.cargasAgua(this, DT); this.w.step(this.fila); this.golpes.length = 0;
     this.fila.drainContactForceEvents(ev => { const f = ev.totalForceMagnitude() / 1000, a = this.dono.get(ev.collider1()), b = this.dono.get(ev.collider2()); if (f > 25) { if (a) this.golpes.push([a, f, b]); if (b) this.golpes.push([b, f, a]); } });
     let pior = 0, pp = null; for (const [d, f, o] of this.golpes) {
-      if (d.est) { this.ouve('estatico', { d, f, o }); continue; } if (d.bloco) { if (d.col && f > d.r) this.cb.soltaBloco(d, o && o.body && o.body.isValid() ? mul(o.body.linvel(), .5) : null); continue; } if (d.eu || !d.peca && !d.body) continue;
+      if (d.est) { this.ouve('estatico', { d, f, o }); continue; } if (d.bloco) { if (this.cb) this.cb.bateBloco(d, f, o); continue; } if (d.eu || !d.peca && !d.body) continue;
       const e = d.peca ? d.v.chassi : d; if (!e.body.isValid()) continue; if (f > pior) { pior = f; pp = e.body.translation(); }
       if (d.peca) { const fs = f * this.suave; d.v.golpe(d, fs); if (this.cb && fs > d.P.r * .55) { if (d.P.roda && !d.P.trem) this.cb.fura(d, 3); if (d.agua) this.cb.furaTanque(d, .7); else if (d.comb > 5 && fs > d.P.r * .8) this.cb.estouraTanque(d); } } else if (this.ents.has(d) && d.b) { if (f > d.r) this.cb.entulho(d); } else if (this.ents.has(d) && d.tipo !== 'gongo' && f > d.r) { if (d.carga === 'dinamite' && this.cb) { this.cb.estouraCarga(d); continue; } if (d.agua && this.cb) { this.cb.furaTanque(d, .8); continue; } const ov = o && (o.peca ? o.v.chassi.body : o.body), vel = ov && ov.isValid() ? { ...ov.linvel() } : null; if (d.agua) { if (!d.agua.furo) { d.agua.furo = 1; this.ouve('furou', { p: d.body.translation() }); } } else this.estilhaca(d, vel); }
     }
@@ -457,7 +461,7 @@ class Veiculo {
       if (k.js && k.P.acao === 'cacamba') { k.ang = cl(k.ang + c.cacamba * .42 * dt, 0, .92); k.js[0].configureMotorPosition(-k.ang, k.js[0].kk, k.js[0].dd); }
       if (k.js && k.P.acao === 'pa') { k.ang = cl(k.ang + c.pa * .5 * dt, -.7, 1.15); k.tomba = cl(k.tomba + c.tomba * 1.1 * dt, -.5, 1.1); k.js[0].configureMotorPosition(-k.ang, k.js[0].kk, k.js[0].dd); k.js[1].configureMotorPosition(k.ang + k.tomba, k.js[1].kk, k.js[1].dd); }
     }
-    if (this.arts.length || this.res.length || this.seqs.length || this.temMec) AR.passoArt(this, dt); AV.passoAv(this, dt);
+    if (this.arts.length || this.res.length || this.seqs.length || this.temMec) AR.passoArt(this, dt); AV.passoAv(this, dt); if (this.M.verF) this.esforco(dt);
     if (this.pin && this.rebo) { const d = len(sub(mundoP(b, this.pa), mundoP(this.rebo.chassi.body, this.pb))); if (d > .45) this.desengata(); else { // batente do engate: a carreta não dobra por cima do trator
       const rb = this.rebo.chassi.body, a = gira(b.rotation(), v3(0, 0, 1)), z = gira(rb.rotation(), v3(0, 0, 1)), y = Math.atan2(cross(a, z).y, dot(a, z)), ex = Math.abs(y) - .85, w = rb.angvel().y - b.angvel().y; if (ex > 0) { const T = (-Math.sign(y) * ex * 14 - w * 3) * Math.min(this.massa(), this.rebo.massa()) * dt * 1.6; rb.applyTorqueImpulse(v3(0, T, 0), true); b.applyTorqueImpulse(v3(0, -T, 0), true); } } }
   }
@@ -477,12 +481,15 @@ class Veiculo {
     this.I = I; const W = w[1] - w[0], H = h[1] - h[0], L = l[1] - l[0]; this.CdA = v3(H * L * .7, W * L * .7, W * H * .22); this.turbos = this.rads = undefined; this.gMax = AV.giraMax(this); const kw = this.kw / Math.max(.3, this.massa() / 1000); this.vMax = AV.vMax(kw); if (!this.voa && !this.ficha.reboque) { const A = AV.cxDe(ps.map(k => k.x)); this.CdA.z = Math.max(1, A.area) * A.cx; }
   }
   reparte() { if (this.usaTq) for (const k of this.pecas) if (k.P.kw && !k.P.bat && k.preso) { const t = this.tanquesDe(k); k.temC = t.length > 0; if (t.length && this.pesos.has(k)) t[0].agua.q = Math.max(0, t[0].agua.q - k.P.kw * 2.6 / 3600 / 60); } // cada motor divide a força entre o que está ligado a ele e em uso
-    const c = this.ctl, thr = c.motor || Math.max(0, c.acel); if (c.sobe > 0) this.ligado = true; this.pesos.clear(); for (const [k, fs] of this.rd.c) { k.uso = k.P.hn ? (c.acel || c.motor ? 2 : 0) : k.P.roda ? (c.acel ? 1 : 0) : k.P.cauda ? (this.ligado ? 5 : 0) : k.P.D ? (k.d.y > .9 ? this.ligado : thr > 0) ? k.P.D * k.P.D : 0 : 0; if (k.uso) for (const f of fs) this.pesos.set(f.s, (this.pesos.get(f.s) || 0) + k.uso); }
+    const c = this.ctl, thr = c.motor || Math.max(0, c.acel); if (c.sobe > 0) this.ligado = true; this.pesos.clear(); for (const [k, fs] of this.rd.c) { k.uso = k.P.lam ? (this.corte9 ? 1.5 : 0) : k.P.hn ? (c.acel || c.motor ? 2 : 0) : k.P.roda ? (c.acel ? 1 : 0) : k.P.cauda ? (this.ligado ? 5 : 0) : k.P.D ? (k.d.y > .9 ? this.ligado : thr > 0) ? k.P.D * k.P.D : 0 : 0; if (k.uso) for (const f of fs) this.pesos.set(f.s, (this.pesos.get(f.s) || 0) + k.uso); }
   }
   kwDe(k) { const fs = this.rd.c.get(k); if (!fs || !k.uso) return 0; return fs.reduce((s, f) => s + this.forcaDe(f.s) * f.ef * k.uso / this.pesos.get(f.s), 0); }
   get tanque() { const t = this.pecas.filter(k => k.P.opaco); return t.length ? t.reduce((s, k) => s + (k.preso ? k.agua.q : 0), 0) / t.reduce((s, k) => s + k.agua.max, 0) : null; }
   get combustivel() { const t = this.pecas.filter(k => k.P.comb); return t.length ? t.reduce((s, k) => s + (k.preso ? k.comb : 0), 0) / t.reduce((s, k) => s + k.P.comb, 0) : null; }
   get carga() { const t = this.pecas.filter(k => k.P.bat); return t.length ? t.reduce((s, k) => s + (k.preso ? k.bat : 0), 0) / t.length : null; }
+  /* esforço de cada peça: o peso que ela segura, a alavanca e as pancadas recentes */
+  esforco(dt) { if (this.esN !== this.pecas.length * 1000 + this.faltam) { this.esN = this.pecas.length * 1000 + this.faltam; const raiz = this.pecas.find(k => k.raiz), pai = new Map([[raiz, null]]), ord = [raiz]; for (let i = 0; i < ord.length; i++) for (const z of this.viz.get(ord[i])) if (z.preso && !pai.has(z)) { pai.set(z, ord[i]); ord.push(z); } for (const k of ord) { k.sm9 = k.P.m; k.sc9 = mul(k.c, k.P.m); } for (let i = ord.length - 1; i > 0; i--) { const k = ord[i], p = pai.get(k); p.sm9 += k.sm9; p.sc9 = add(p.sc9, k.sc9); } for (const k of ord) { const c = mul(k.sc9, 1 / k.sm9); k.lv9 = Math.hypot(c.x - k.c.x, c.z - k.c.z); k.ap9 = pai.get(k); } }
+    const v = this.chassi.body.linvel(), a = this.v09 ? Math.min(60, len(v3((v.x - this.v09.x) / dt, (v.y - this.v09.y) / dt + G, (v.z - this.v09.z) / dt))) : G; this.v09 = { ...v }; this.a09 = (this.a09 ?? G) + (a - (this.a09 ?? G)) * Math.min(1, dt * 14); for (const k of this.pecas) { if (!k.preso) continue; const ex = k.peso && k.peso.body && k.peso.body.isValid() ? k.peso.body.mass() : 0, f = k.raiz ? 0 : (k.sm9 + ex) * this.a09 * (1 + (k.lv9 || 0) * 1.6) / 1000 / Math.min(4000, k.P.r) * 13; k.pan = Math.max(0, (k.pan || 0) - dt * .55); k.esf = Math.max(f / (f + .9), k.pan, k.dano); } }
   voo(dt) {
     const c = this.ctl, b = this.chassi.body, q = b.rotation(), qi = conj(q), M = this.M, vel = { ...b.linvel() }, w = { ...b.angvel() }, alt = b.translation().y, rho = 1.2 * Math.exp(-Math.max(0, alt) / 8500), com = this.com, sp = len(vel);
     const f = gira(q, v3(0, 0, 1)), u = gira(q, v3(0, 1, 0)), l = gira(q, v3(1, 0, 0)), wl = gira(qi, w), vl = gira(qi, vel), pitch = Math.asin(cl(f.y, -1, 1)), bank = Math.atan2(l.y, u.y), I = this.I, thr = c.motor || Math.max(0, c.acel);
@@ -522,7 +529,7 @@ class Veiculo {
     for (const k of this.pecas) if (k.P.para && k.preso) { k.ab = cl((k.ab || 0) + (c.para ? dt * 1.2 : -1), 0, 1); if (k.ab > 0 && sp > .5) { const v = b.velocityAtPoint(mundoP(b, k.c)), s = len(v); em(mul(v, -Math.min(45e3, .5 * rho * 46 * k.ab ** 2 * s * s) / Math.max(.1, s)), k.c); } }
     for (const [s] of this.pesos) if (s.P.bat && gasto) s.bat = Math.max(0, s.bat - Math.min(gasto, s.P.kw) * dt / (s.P.bat * 3600)); if (gasto && this.fios.length) for (const k of this.pecas) if (k.P.bat && k.preso && this.pecas.some(z => z.preso && z.P.kw && !z.P.bat)) k.bat = Math.min(1, k.bat + dt / 240);
     /* pás que batem em algo fixo quebram */
-    if (((M.t * 60) | 0) % 6 === 0) for (const k of [...this.rots, ...this.hels, ...this.caudas]) if (k.n > 3 && k.preso && M.t > this.macaco + 1) { const R = M.R, qd = qmul(q, qmul(k.q, VIRA[4])); if (M.w.intersectionWithShape(mundoP(b, add(k.c, mul(k.d, k.P.ax === 1 ? k.t[1] * C * .4 : .1))), qd, new R.Cylinder(.04, k.P.D * .46), R.QueryFilterFlags.ONLY_FIXED)) { const p = mundoP(b, k.c); this.solta(k); for (let i = 0; i < 6; i++) M.frag('tabua', [k.P.D * .22, .05, .16], 3, p, QI, v3((Math.random() - .5) * 16, 3 + Math.random() * 7, (Math.random() - .5) * 16), v3(9, 9, 9)); return; } }
+    if (((M.t * 60) | 0) % 6 === 0) for (const k of [...this.rots, ...this.hels, ...this.caudas]) if (k.n > 3 && k.preso && M.t > this.macaco + 1) { const R = M.R, qd = qmul(q, qmul(k.q, VIRA[4])); if (M.w.intersectionWithShape(mundoP(b, add(k.c, mul(k.d, k.P.ax === 1 ? k.t[1] * C * .4 : .1))), qd, new R.Cylinder(.04, k.P.D * .46), R.QueryFilterFlags.ONLY_FIXED)) { const p = mundoP(b, k.c); if (M.cb) for (const a of M.cb.arvores) if (!a.queimada && Math.hypot(a.p.x - p.x, a.p.z - p.z) < k.P.D * .5 + .7) M.cb.golpeArv(a, .55, sub(a.p, p), 'meio'); this.solta(k); for (let i = 0; i < 6; i++) M.frag('tabua', [k.P.D * .22, .05, .16], 3, p, QI, v3((Math.random() - .5) * 16, 3 + Math.random() * 7, (Math.random() - .5) * 16), v3(9, 9, 9)); return; } }
   }
   /* ----- gancho com cabo ----- */
   get gan() { return this.pecas.find(k => k.preso && k.P.gancho); }
@@ -531,7 +538,7 @@ class Veiculo {
   massa() { let m = this.chassi.body.mass(); for (const k of this.pecas) if (k.preso && k.es) for (const e of k.es) m += e.body.mass(); for (const e of this.mem.values()) if (e.body.isValid()) m += e.body.mass(); return m; }
 
   /* ----- quebra e conserto ----- */
-  golpe(k, f, fundo = 0) {
+  golpe(k, f, fundo = 0) { k.pan = Math.max(k.pan || 0, Math.min(1.2, f / Math.min(4000, k.P.r)));
     if (!k.preso || this.M.t < this.macaco + 1) return; const r = k.P.amort ? k.P.r * (k.sorte ??= .85 + Math.random() * .9) : k.P.r; if (f < r * .4) return; { const a = k.dano; k.dano = f < r ? Math.max(a, Math.min(.7, a + (f / r - .3) * .4)) : Math.min(1, a + (f / r - .3) * .45); if (k.dano !== a) k.ent.rev++; } // pancada pequena só amassa
     if (f > r * .6 && fundo < 2) for (const z of this.viz.get(k)) this.golpe(z, k.P.amort ? Math.max(0, f - k.P.r * 1.6) * .75 : f * .45, k.P.amort ? fundo : fundo + 1); if (!k.raiz && k.preso && (f > r || k.dano >= 1)) this.solta(k);
   }
