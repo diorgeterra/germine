@@ -2,8 +2,7 @@
 import { THREE, KIT, kload, kmesh, KM, kmat, palco, ui, Lote, clear, Povo, CAMISA, emoji, texto, relva } from './palco.js';
 import * as TR from './trilho.js';
 import * as VS from './visitantes.js';
-import { NOVAS, monta as montaA } from './atracoes.js';
-import { terreno, NAGUA } from './parqueterra.js';
+import { NOVAS, monta as montaA, terreno } from './atracoes.js';
 let N = 48, OFF = -N / 2 * TR.CEL; const C4 = TR.CEL, wx = c => c * C4 + OFF, ck = (x, z) => x + ',' + z;
 export const BR = { carr: { n: 'Carrossel', e: '🎠', c: 180, w: 3, d: 4, h: 3, cap: 12, t: 14, pr: 2, ex: 3, sh: 2 }, xic: { n: 'Xícaras malucas', e: '☕', c: 240, w: 3, d: 4, h: 2, cap: 12, t: 13, pr: 2, ex: 4, sh: 2 }, roda: { n: 'Roda-gigante', e: '🎡', c: 420, w: 5, d: 3, h: 6.4, cap: 24, t: 26, pr: 3, ex: 5, sh: 2 }, barco: { n: 'Barco viking', e: '🏴‍☠️', c: 380, w: 4, d: 4, h: 4, cap: 15, t: 15, pr: 3, ex: 5.5, sh: 3 }, bate: { n: 'Bate-bate', e: '🚗', c: 460, w: 5, d: 5, h: 2, cap: 10, t: 22, pr: 3, ex: 6, sh: 1.6 }, torre: { n: 'Torre de queda', e: '🗼', c: 620, w: 2, d: 4, h: 7.2, cap: 12, t: 15, pr: 4, ex: 7, sh: 2.6 }, cast: { n: 'Castelo assombrado', e: '👻', c: 520, w: 3, d: 4, h: 4, cap: 12, t: 18, pr: 3, ex: 6, sh: 2 }, ...NOVAS };
 export const LJ = { pip: { n: 'Pipoca', e: '🍿', c: 60, pr: 1, q: 'fome' }, ham: { n: 'Hambúrguer', e: '🍔', c: 90, pr: 2, q: 'fome' }, sor: { n: 'Sorvete', e: '🍦', c: 70, pr: 1, q: 'fome' }, lim: { n: 'Limonada', e: '🥤', c: 60, pr: 1, q: 'sede' }, bal: { n: 'Balões', e: '🎈', c: 60, pr: 2, q: 'lem' }, lem: { n: 'Lembranças', e: '🧸', c: 110, pr: 4, q: 'lem' }, ban: { n: 'Banheiro', e: '🚻', c: 80, pr: 0, q: 'xixi' }, info: { n: 'Informações', e: 'ℹ️', c: 50, pr: 0, q: 'mapa' } };
