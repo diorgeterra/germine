@@ -3244,7 +3244,8 @@ const APPS={
   treta:{n:'Fazendo Fazenda: a Treta',e:'🤠',c:['#e8b060','#8a4a1a'],t:'jogo',cat:'Tabuleiro',mb:72,x:'Faroeste, blefe e compra de terras. Quem fica com a fazenda?',f:()=>{phoneClose();openTreta()}}};
 for(const k of ['tatu','estilo'])APPS[k].fx=1;const DIO='Diorge Terra';
 /* 🧟 Últimos Dias: modo à parte, com página, menu e jogo salvo próprios */
-function abreZumbi(){if($('#zuM'))return;try{saveNow()}catch(e){}if(naPista())close3D();try{F3&&F3.active(false)}catch(e){}const f=document.createElement('iframe');f.id='zuM';f.title='Últimos Dias';f.setAttribute('allow','autoplay; fullscreen');f.src='zumbi.html';f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#14160f';document.body.append(f);document.body.style.overflow='hidden';f.onload=()=>{try{f.contentWindow.focus()}catch(e){}}}
+function abreZumbi(cod){if($('#zuM'))return;try{saveNow()}catch(e){}if(naPista())close3D();try{F3&&F3.active(false)}catch(e){}const f=document.createElement('iframe');f.id='zuM';f.title='Últimos Dias';f.setAttribute('allow','autoplay; fullscreen');f.src='zumbi.html'+(typeof cod==='string'?'?zumbi='+cod:'');f.style.cssText='position:fixed;inset:0;width:100%;height:100%;border:0;z-index:99999;background:#14160f';document.body.append(f);document.body.style.overflow='hidden';f.onload=()=>{try{f.contentWindow.focus()}catch(e){}}}
+{const q=/[?&]zumbi=([A-Za-z0-9]{5})/.exec(location.search);if(q)setTimeout(()=>abreZumbi(q[1]),900)}
 addEventListener('message',e=>{const f=$('#zuM');if(!f||e.source!==f.contentWindow||!e.data||e.data.t!=='zumbi-fecha')return;f.remove();document.body.style.overflow='';try{F3&&F3.active(true)}catch(x){}render()});
 function jogoFone(k){phoneClose();openGame(k,naPista()?'3d':'')}
 async function mjMod(){if(!MJM){MJM=await import('./js3d/minijogos.js');for(const k in MJM.JG){const g=MJM.JG[k];APPS[k]={n:g.n,e:g.e,c:g.c,t:'mini',cat:g.cat,mb:g.mb,x:g.d}}}return MJM}

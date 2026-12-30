@@ -136,4 +136,12 @@ def javali(k):
         for x in(.28,-.28): k.tube([(x,.50,s*.14),(x,.25,s*.14),(x,.05,s*.14)],.070,C,8,r1=.035); k.box(.08,.05,.07,x+.01,.025,s*.14,PR,.012)
     k.tube([(-.46,.62,0),(-.56,.55,0),(-.55,.45,0)],.012,C,5)
 F('za_javali',javali)
+# ---------- luz, sono e pneus grandes ----------
+F('zi_lamp',lambda k:(k.sph(.045,0,.075,0,'#f6ecc6',1,1.15,1,14,10),k.cyl(.018,.020,.04,0,0,0,CR,12),[k.cyl(.0205,.0205,.005,0,.006+.011*i,0,AC2,12) for i in range(3)]))
+F('zi_rabi',lambda k:(k.sph(.045,0,.06,0,'#f6ecc6',1,1.15,1,14,10),k.cyl(.024,.028,.06,0,.10,0,PR,12),k.tube([(0,.16,0),(.02,.24,.01),(-.01,.32,0),(.03,.38,.02),(.08,.40,.02)],.008,AM,6),[k.tube([(.10+.05*cos(a),.40+.05*sin(a),.02+.006*j) for a in [q*pi/6 for q in range(13)]],.007,AM,5) for j in range(3)]))
+F('zp_post',lambda k:(k.cyl(.035,.028,2.3,0,0,0,MD2,8),k.tube([(0,2.2,0),(.18,2.36,0),(.34,2.30,0)],.014,AC,6),k.cyl(.05,.05,.05,0,2.26,0,AM,10)))
+F('zi_saco',lambda k:(k.cyl(.11,.11,.46,-.23,.11,0,AZ,16,rz=pi/2),[k.cyl(.113,.113,.03,x,.11,0,PR,16,rz=pi/2) for x in(-.13,.10)]))
+F('zp_saco2',lambda k:(k.box(.72,.09,1.9,0,.05,0,AZ,.04),k.box(.60,.06,.40,0,.11,-.70,'#6a94bd',.03),k.box(.02,.02,1.2,.20,.10,.25,CR,.004)))
+F('zi_gera',lambda k:(k.box(.62,.10,.40,0,.12,0,PR,.01),k.box(.30,.26,.32,-.14,.30,0,AC2,.02),k.box(.24,.22,.34,.16,.28,0,VM,.02),k.box(.50,.12,.34,0,.50,0,VM,.04),k.cyl(.03,.03,.03,.10,.56,0,PR,10),[k.tube([(x,.06,-.22),(x,.62,-.22),(x,.62,.22),(x,.06,.22)],.014,AC,6) for x in(-.33,.33)],[k.tube([(-.33,.62,z),(.33,.62,z)],.014,AC,6) for z in(-.22,.22)],[k.box(.05,.05,.01,.10+.09*i,.30,.176,BR,.004) for i in range(2)],k.cyl(.035,.035,.10,-.34,.34,.08,FE,10,rz=pi/2)))
+F('zi_tabp',lambda k:[k.box(1.36,.17,.035,0,0,0,MD if s else TA,.006) for s in(1,)]+[k.cyl(.008,.008,.045,x,.04*(-1)**i,-.022,CR,6,rx=pi/2) for i,x in enumerate((-.60,-.56,.56,.60))])
 f='/home/claude/germine_ro/js3d/models/kit_zumbi.json'; json.dump(kbase.OUT,open(f,'w'),separators=(',',':')); print(len(kbase.OUT),os.path.getsize(f))
