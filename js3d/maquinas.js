@@ -248,4 +248,6 @@ export function cmd(x) { const [a, b, c] = String(x).split('|'); if (a !== 'mq')
 export const puxando = () => S && S.tow ? S.tow.comboio().length : 0;
 export const naLinha = () => !!(S && S.tri && S.v), reboca = (c, v0, dt) => { if (S && S.tow) CB.reboca(c, v0, dt); };
 export const hudCarro = () => S && S.on && !car().mode && CB.perto() ? btn('mq|reeng', '🔗 Engatar o reboque', 'job') : '';
+/* água da mangueira dos bombeiros molhando os incêndios de verdade (posição no mundo) */
+export const molha = (x, y, z, f) => { if (S && S.on && S.K && S.O) S.K.jatos.push({ p: { x: lx(x), y: y / U, z: lz(z) }, f }); };
 export const dbg = () => ({ CB, RD, evento, engata, guardaReb, S, Q, dano, cai, acendePredio, liga, usa, desce, malhas, move, pegaArma, derruba, foca, tica });

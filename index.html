@@ -1403,7 +1403,7 @@ function renderDriveHUD(){const el=$('#dhud');el.hidden=S.mode!=='drive';if(el.h
 
 /* ----- trabalhos na cidade (no mundo 3D) ----- */
 const JOBS={lixo:{n:'Coleta de lixo',e:'🗑️',w:'Aterro sanitário, na saída para as fazendas',p:'💰25 (+10 se for rápido)',d:'Pegue o caminhão de lixo, recolha 5 lixeiras e leve ao aterro. Só nos dias de coleta.'},
-  bombeiro:{n:'Bombeiro',e:'🚒',w:'Quartel dos Bombeiros',p:'💰30 (+10 se for rápido)',d:'Saia com o caminhão, pare perto do incêndio até apagar e volte ao quartel.'},
+  bombeiro:{n:'Bombeiro',e:'🚒',w:'Quartel dos Bombeiros',p:'💰34 a 50',d:'Pare na frente do prédio, use a mangueira no fogo baixo e a escada no alto, salve quem está na sacada e volte ao quartel. O tanque leva 4000 litros e enche no hidrante.'},
   ambulancia:{n:'Ambulância',e:'🚑',w:'Hospital',p:'💰75 a cada 3 plantões',d:'Socorra 3 pessoas por plantão e leve ao hospital. O salário sai no 3º plantão.'},
   entregas:{n:'Entregas',e:'📦',w:'Distribuidora',p:'💰9 por entrega (+4 se for rápido)',d:'Leve mercadorias da distribuidora para 3 lojas da cidade.'},
   taxi:{n:'Táxi',e:'🚕',w:'Ponto de táxi na praça',p:'pela distância de cada corrida',d:'Pegue 3 passageiros e deixe cada um no destino.'},
@@ -3308,6 +3308,7 @@ APPS.jornada={n:'Jornada',e:'🧭',c:['#4f9a5a','#1d4a2c'],de:'Cartada Games',ca
 APPS.porteira={n:'Porteira',e:'💬',c:['#ffb84a','#e0508a'],de:'Rede social da região',cat:'Social',mb:3,fx:1,x:'Poste fotos, ganhe seguidores, ajude quem pede, compre do vizinho e divulgue seu negócio.',f:()=>{phoneClose();noMundo(()=>M3D.AB.RD.abre('feed'))}};
 APPS.camera={n:'Câmera',e:'📸',c:['#8a94a0','#2b3038'],de:'Cartada Games',cat:'Social',mb:1,fx:1,x:'Tire fotos com poses, filtros e molduras e publique na Porteira.',f:()=>{phoneClose();noMundo(()=>M3D.AB.cx().fotoAbre())}};
 APPS.viagem={n:'Leste Velho',e:'🧳',c:['#d9c08c','#6a4a2a'],de:'Cartada Games',cat:'Aventura',mb:5,fx:1,x:'Viagem de carro com o Tio: cinco cidades, fronteiras, comércio, fitas e um caderno de papel.',f:()=>{phoneClose();noMundo(()=>M3D.AB.VG.abre())}};
+APPS.frota={n:'Pátio de Caminhões',e:'🚛',c:['#f2a01e','#8a3a1e'],de:'Cartada Games',cat:'Trabalho',mb:4,fx:1,x:'Dirija 17 caminhões e faça o serviço de cada um: concreto, toras, gado, guincho, cegonha e mais.',f:()=>{phoneClose();noMundo(()=>M3D.AB.FT.abre())}};
 APPS.monta={n:'Monta e Desmonta',e:'🧰',c:['#f3b838','#7d5230'],de:'Cartada Games',cat:'Ferramentas',mb:3,fx:1,x:'Entre na garagem com qualquer veículo seu e tire e coloque as peças com as mãos.',f:()=>{phoneClose();noMundo(()=>M3D.AB.GD.escolhe())}};
 APPS.fabrica={n:'Minha Fábrica',e:'🏭',c:['#8ab0d0','#2f5f8a'],de:'Cartada Games',cat:'Negócios',mb:4,fx:1,x:'Produza carros numa linha de montagem de verdade, encha o pátio e venda para as montadoras.',f:()=>{phoneClose();abreMont()}};
 APPS.meuhotel={n:'Meu Hotel',e:'🏨',c:['#f0a05a','#8a3a2a'],de:'Cartada Games',cat:'Negócios',mb:3,fx:1,x:'Compre um hotel, amplie com guindaste, mobilie pelo TatuTem, contrate a equipe e durma lá.',f:()=>{phoneClose();try{DNM&&DNM.feita('hotel',me())}catch(e){}abreHotel()}};
