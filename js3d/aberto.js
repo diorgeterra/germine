@@ -27,7 +27,7 @@ import * as VZ from './vizinhos.js'; import * as MQ from './maquinas.js'; import
 export { LE, VO, MO, LU, VZ, MQ, MG, MC, SD, CM, DN, CB, RD, FB, CT, HT, FA, VG, GD, FT, CG, HS }; export const cx = () => X;
 export const ponteAlt = (x, z) => { if (!A) return null; const vd = OBR.altV(x, z); if (vd != null) return vd; for (const p of A.pontes) if (x > p.x0 && x < p.x1 && Math.abs(z - p.z) < p.w) return .2 + (1 - Math.cos((x - p.x0) / (p.x1 - p.x0) * Math.PI * 2)) / 2 * 9; return null; }; export const irCD = () => LE.irCD();
 let X = null, A = null; const SC = 2.2, G = () => X.G, M = () => X.H.M(), D = () => X.G.D, R0 = Math.random, dst = Math.hypot, cl = (v, a, b) => Math.max(a, Math.min(b, v));
-export const KITS = ['kit_bairro', 'kit_urbano', 'kit_praia', 'kit_zoo', 'kit_movel', 'kit_extra', 'kit_parque', 'kit_carro', 'kit_aviao', 'kit_casas', 'kit_leste'];
+export const KITS = ['kit_bairro', 'kit_zoo', 'kit_movel', 'kit_extra', 'kit_parque', 'kit_carro', 'kit_aviao', 'kit_casas', 'kit_leste'];
 export const pronto = () => Promise.all(KITS.map(f => kload(f).catch(e => console.warn('kit', f, e))));
 export const munNovo = () => ({ v: 1, bais: [], lagos: [], ctr: {}, prj: [], eq: {}, bus: { n: 0, st: 0, pax: 0, cat: 1 }, jobs: 0, foto: {} });
 const btn = (cmd, t, c = '') => `<button class="${c}" data-a="ab" data-x="${cmd}">${t}</button>`, off = t => `<button class="alt" disabled>${t}</button>`, rot = (r, x, z) => { const a = r * Math.PI / 2, c = Math.round(Math.cos(a)), s = Math.round(Math.sin(a)); return [x * c + z * s, -x * s + z * c]; };

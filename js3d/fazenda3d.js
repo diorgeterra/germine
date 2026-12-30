@@ -499,7 +499,7 @@ export function createFarm3D(host, H) {
     gira() { const f = F[H.me()], o = f && f.it && f.it[ED.sel]; if (!o || !o.rot) return 'Este não gira.'; const r = (o.r + 1) % 4, y = edWhy(o, o.x, o.z, r); if (y) return y; H.lay(`mv|${o.id}|${o.x}|${o.z}|${r}`); marca(); return ''; },
     marca, itens: () => { const f = F[H.me()]; return f && f.it; }, tela(x, z) { const [ox, oz] = farmXY(H.me()); return project(ox + x, .5, oz + z); },
     plotXY(i) { const p = PLT[i]; if (!p || !PG) return null; return project(PG.position.x + p.x, 1.5, PG.position.z + p.z); },
-    robo(n, tr) { RB.tr = tr; if (n === RB.n) return; RB.n = n; if (RB.g) { RB.g.parent && RB.g.parent.remove(RB.g); RB.g = null; } if (n) kload('kit_robo').then(() => { if (RB.n !== n) return; RB.g = new THREE.Group(); const m = kmesh('rb_' + n); m.castShadow = true; RB.g.add(m); RB.g.scale.setScalar([0, 1.25, 1.35, 1.5][n]); }).catch(() => { }); },
+    robo(n, tr) { RB.tr = tr; if (n === RB.n) return; RB.n = n; if (RB.g) { RB.g.parent && RB.g.parent.remove(RB.g); RB.g = null; } if (n) kload('kit_extra').then(() => { if (RB.n !== n) return; RB.g = new THREE.Group(); const m = kmesh('rb_' + n); m.castShadow = true; RB.g.add(m); RB.g.scale.setScalar([0, 1.25, 1.35, 1.5][n]); }).catch(() => { }); },
     goSlot(q) { const [x, z] = slotXY(q); C.ov = false; C.gx = x; C.gz = z; C.gzoom = .95; },
     party() { const [ox, oz] = farmXY(H.me()); for (let j = 0; j < 4; j++) burst(ox - 20 + j * 10, 8, oz, ['#ff5a7a', '#ffd34a', '#5ac8ff', '#7ce07a', '#b98aff'], 12); },
     rotate() { C.gang += Math.PI / 2; },
