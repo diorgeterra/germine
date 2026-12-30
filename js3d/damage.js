@@ -58,7 +58,7 @@ function prep(c) {
   const skip = new Set(); (obj.userData.wheels || []).forEach(w => w.traverse(o => skip.add(o)));
   obj.updateMatrixWorld(true); const inv = new THREE.Matrix4().copy(obj.matrixWorld).invert(), list = [], box = new THREE.Box3();
   obj.traverse(o => {
-    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || skip.has(o) || o.userData.xmas || !o.geometry || !o.geometry.attributes.position) return; if (o.geometry.userData.kit) { o.geometry = o.geometry.clone(); o.geometry.userData = {}; } // cópia só deste carro: as peças do kit são de todos
+    if (!o.isMesh || o.isInstancedMesh || o.isSkinnedMesh || skip.has(o) || o.userData.nd || o.userData.xmas || !o.geometry || !o.geometry.attributes.position) return; if (o.geometry.userData.kit) { o.geometry = o.geometry.clone(); o.geometry.userData = {}; } // cópia só deste carro: as peças do kit são de todos
     let p = o.parent; while (p && p !== obj) { if (p.userData && p.userData.xmasRoot) return; p = p.parent; }
     const n = o.geometry.attributes.position.count; if (n < 8 || n > 80000) return;
     o.geometry.computeBoundingBox(); const bs = o.geometry.boundingBox.getSize(new THREE.Vector3()), big = Math.max(bs.x, bs.y, bs.z);

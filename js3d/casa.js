@@ -6,7 +6,7 @@ import * as MOC from './mochila.js';
 import { figura } from './mercado.js';
 import { festa } from './festacasa.js';
 import * as GE from './gente.js';
-import * as FO from './fotos.js'; import { PX } from './pesca.js';
+import * as FO from './trofeus.js'; import { PX } from './pesca.js';
 const NX = 34, NZ = 28, WH = 2.75, GW = (x, y) => x * 100 + y, R = Math.random;
 const PISO = { mad: ['Madeira', 6], ceram: ['Cerâmica', 5], marm: ['Mármore', 14], carp: ['Carpete', 7], azul: ['Azulejo', 6], deck: ['Deck', 5], pedra: ['Pedra', 4] }, PCO = ['#f6ead2', '#ffffff', '#f7c9b0', '#bfe0d0', '#bcd6ee', '#e4cdf0', '#f6dd8c', '#c8b8a4', '#e88f7a', '#8fa6b8'], TEL = ['#b8482e', '#5a6470', '#3d6a8a', '#7a4a30', '#4a7a4a'];
 // n nome, e emoji, c preço, k necessidade atendida, cf conforto, g categoria, ch chão (sem colisão)
