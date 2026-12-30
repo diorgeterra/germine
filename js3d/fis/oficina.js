@@ -138,6 +138,7 @@ PECAS0.cacamba.areia = 6000; PECAS0.pa.areia = 700;
 export const CARGAS = {
   ibc:      { n: "Galão d'água de 1.000 L", m: 60, agua: 1000, t: [1.2, 1.16, 1], r: 520 },
   galao:    { n: "Galão d'água de 20 L", m: 1, agua: 20, t: [.3, .46, .3], r: 60 },
+  peca:     { n: 'Caixote de peça', m: 130, t: [.95, .8, 1.15], r: 1e9 },
   caixa:    { n: 'Caixa de pedido', m: 60, t: [.8, .7, .8], r: 55, quebra: 1 },
   tamborG:  { n: 'Tambor de gasolina', m: 18, agua: 148, liq: 'gasolina', t: [.6, .9, .6], r: 330 },
   tamborD:  { n: 'Tambor de diesel', m: 18, agua: 168, liq: 'diesel', t: [.6, .9, .6], r: 330 },
