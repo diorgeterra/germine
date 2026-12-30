@@ -2223,7 +2223,7 @@ const OPN=['dealerAct','job2Pay','distAct','vilaAct','visit','addBairro','bairro
 let HOST3D=at=>{const H=HOST3D0(at);if(NET.role==='guest'&&NET.got)OPN.forEach(n=>{const f=H[n];if(f)H[n]=(...a)=>{NET.antes();const r=f(...a);NET.depois();NET.act({k:'op',n,a:JSON.parse(JSON.stringify(a))});return r}});return H};
 /* o mundo continua de onde o jogador parou, mesmo depois de fechar o jogo */
 setInterval(()=>{try{if(!naPista()||!M3D.debug)return;const G=M3D.debug(),c=G&&G.on&&G.car;if(!c||c.x<-20000||G.ride||G.mg||(c.mode&&c.mode!=='foot'&&c.mode!=='maq'))return;const D=M3D.AB.LE.desl()||0;me().wp=[Math.round(c.x),Math.round(c.z-D),Math.round(c.h*100)/100]}catch(e){}},2500);
-async function open3D(at){if(REMOTE)return;if((at==='farm'||at==='city')&&me().wp)at='keep';const p=me(),g=myCar(p),sel=p.carSel&&g[p.carSel]?p.carSel:Object.keys(g)[0];
+async function open3D(at){if(REMOTE)return;if((at==='farm'||at==='city')&&me().wp)at='keep';const p=me(),g=myCar(p);if(p.carSel==='tio')p.carSel=(p.vg&&p.vg.orig)||'';const sel=p.carSel&&g[p.carSel]?p.carSel:Object.keys(g)[0];
   if(!sel){toast('🚗 Você precisa de um veículo: compre a caminhonete ou um carro na Oficina mecânica.');return}p.carSel=sel;
   S.selLot=null;S.casOpen=false;$('#backCar').hidden=true;const el=$('#w3d');el.hidden=false;document.body.style.overflow='hidden';
   if(!M3D){el.innerHTML='<p class="w3load">🚗 Carregando o mundo 3D…</p>';try{M3D=await import('./js3d/mundo.js');await M3D.ready()}catch(e){el.hidden=true;document.body.style.overflow='';toast('Não deu para abrir o mundo 3D neste aparelho.');console.error(e);return}el.innerHTML=''}
