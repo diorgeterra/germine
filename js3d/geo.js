@@ -24,12 +24,12 @@ export function layout(D) {
   docks.push({ id: 'res', n: 'Cais da reserva', x: lake.x + 40, z: lake.z - 50 });
   const postoSpot = at => {
     if (at === 'main') { const z = H0 + 70; return { x: hx(z), z, sd: -1 }; }
-    if (at === 'mainE') { const z = H0 + 170; return { x: hx(z), z, sd: 1 }; }
+    if (at === 'mainE') { const z = H0 + 178; return { x: hx(z), z, sd: -1 }; }
     if (at === 'farm') { const [x, z] = hw[17]; return { x, z, sd: 0 }; }
     if (at === 'reserva') { const z = rodZ1 + 60; return { x: hx(rodZ1), z, sd: 1, plaza: true }; }
     const n = +at.slice(1), zc = citiesZ[n]; if (zc == null) return null;
-    if (at[0] === 'c') { const z = zc - 110, sd = n % 2 ? 1 : -1; return { x: hx(z), z, sd }; }
-    const z = zc + sp / 2 + 80; return { x: hx(z), z, sd: n % 2 ? -1 : 1 };
+    if (at[0] === 'c') { const z = zc - 110, sd = -1; return { x: hx(z), z, sd }; }
+    const z = zc + sp / 2 + 80; return { x: hx(z), z, sd: -1 };
   };
   // lugares na saída sul da cidade (lojas de motos e bicicletas, companhia de luz, heliponto)
   const south = { motos: { z: H0 + 300, sd: -1 }, bikes: { z: H0 + 400, sd: 1 }, luz: { z: H0 + 540, sd: -1 }, heli: { z: H0 + 560, sd: 1 } };

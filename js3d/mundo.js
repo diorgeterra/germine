@@ -394,7 +394,7 @@ function startPos(D) {
 }
 
 /* ---------------- física (do modo Aventura, adaptada para andar livre) ---------------- */
-const roadAt = (x, z) => { const ab = AB.roadAt(x, z); if (ab) return ab;
+const roadAt = (x, z) => { const ab = AB.roadAt(x, z); if (ab) return ab; if (G.patio) for (const q of G.patio) if (Math.abs(x - q[0]) < q[2] && Math.abs(z - q[1]) < q[3]) return 'asfalto';
   for (const a of G.roadsAx) { const along = a.v ? z : x, across = a.v ? x : z; if (along >= a.a - T / 2 && along <= a.b + T / 2 && Math.abs(across - a.c) <= T / 2) return a.dirt ? 'terra' : 'asfalto'; }
   if (x >= 0 && x <= G.D.CN * T && z >= 0 && z <= G.D.rows * T) return 'calcada';
   if (G.tiles.has(Math.floor(x / T) + ',' + Math.floor(z / T))) return 'asfalto';
@@ -729,7 +729,7 @@ function playerRoads(root, D) {
 /* ---------------- veículos de trabalho ---------------- */
 function truckModel(kind) {
   if (kind === 'barco') return boatModel('#f4f4f4'); if (kind === 'heli') return heliModel(); if (kind === 'aviao') return planeModel();
-  if (kind === 'taxi') { const o = toyCar('#f2c230', '#1b1b1f', 'T'); const s = new THREE.Mesh(new THREE.BoxGeometry(1.4, .8, 1.8), std({ map: canvasTex(128, 64, (q, w, h) => { q.fillStyle = '#1b1b1f'; q.fillRect(0, 0, w, h); q.fillStyle = '#f2c230'; q.font = 'bold 34px Arial'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('TÁXI', w / 2, h / 2 + 2); }), emissive: '#ffffff', emissiveIntensity: .25 })); s.position.set(-.3, 2.6, 0); s.rotation.y = Math.PI / 2; o.children[0].add(s); return o; }
+  if (kind === 'taxi') { const nv = AB.CB.carro('seda', '#f2c230'); if (nv) { nv.add(AB.CB.sinal('taxi')); return nv; } const o = toyCar('#f2c230', '#1b1b1f', 'T'); const s = new THREE.Mesh(new THREE.BoxGeometry(1.4, .8, 1.8), std({ map: canvasTex(128, 64, (q, w, h) => { q.fillStyle = '#1b1b1f'; q.fillRect(0, 0, w, h); q.fillStyle = '#f2c230'; q.font = 'bold 34px Arial'; q.textAlign = 'center'; q.textBaseline = 'middle'; q.fillText('TÁXI', w / 2, h / 2 + 2); }), emissive: '#ffffff', emissiveIntensity: .25 })); s.position.set(-.3, 2.6, 0); s.rotation.y = Math.PI / 2; o.children[0].add(s); return o; }
   const CL = { lixo: ['#2f9a4c', '#e8e2d0'], bombeiro: ['#c8202a', '#e8e8e8'], ambulancia: ['#f4f4f4', '#d9402b'], entregas: ['#8a5e36', '#f2ead8'], obra: ['#e8781e', '#c9a56e'], estrada: ['#f2c230', '#3b3c3f'] }[kind];
   const r = new THREE.Group(), g = new THREE.Group(); r.add(g); const paint = new THREE.MeshPhysicalMaterial({ color: CL[0], metalness: .4, roughness: .35, clearcoat: .8 }), p2 = new THREE.MeshPhysicalMaterial({ color: CL[1], metalness: .2, roughness: .5, clearcoat: .5 });
   const dark = new THREE.MeshStandardMaterial({ color: '#2b2b2e', roughness: .6 }), glass = new THREE.MeshPhysicalMaterial({ color: '#141a24', roughness: .05, clearcoat: 1 }), chrome = new THREE.MeshStandardMaterial({ color: '#d8d8dc', metalness: 1, roughness: .15 });
@@ -816,7 +816,7 @@ function startMission(k, pad) {
     const posAt = s => { s = ((s % L) + L) % L; const q = seg.find(q => s <= q.s0 + q.l) || seg[seg.length - 1], f = (s - q.s0) / q.l; return [q.a[0] + (q.b[0] - q.a[0]) * f, q.a[1] + (q.b[1] - q.a[1]) * f, Math.atan2(q.b[1] - q.a[1], q.b[0] - q.a[0]), Math.min(s - q.s0, q.s0 + q.l - s)]; };
     M.posAt = posAt; M.racers = [];
     const RC = [['#2b5fb8', '#f2f2f2', '7'], ['#2f9a4c', '#f2c230', '23'], ['#6a3fa0', '#ff6ec7', '88']];
-    RC.forEach(([a, b2, n], i) => { const o = toyCar(a, b2, n); G.root.add(o); M.extra.push(o); M.racers.push({ o, s: -14 - i * 12, lat: [-9, 0, 9][i], sk: .83 + Math.random() * .17, v: 0, fin: 0, name: ['Bolota', 'Faísca', 'Tufão'][i] }); });
+    RC.forEach(([a, b2, n], i) => { const o = AB.CB.rua('esp', a) || toyCar(a, b2, n); G.root.add(o); M.extra.push(o); M.racers.push({ o, s: -14 - i * 12, lat: [-9, 0, 9][i], sk: .83 + Math.random() * .17, v: 0, fin: 0, name: ['Bolota', 'Faísca', 'Tufão'][i] }); });
     const [sx, sz, sh] = posAt(-6); teleport(sx, sz + 9, sh); G.cp.set(sx - 25, 10, sz + 9);
     for (let lap = 0; lap < 2; lap++) for (let i = 1; i < rt.length; i++) { const [x, z] = rt[i], last = lap === 1 && i === rt.length - 1; M.list.push({ x, z, r: 30, pass: true, e: last ? '🏁' : '🚩', col: last ? '#ffffff' : '#ffe066', txt: `Volta ${lap + 1}/2 · posição ${'{pos}'}`, done: () => { AU.sfx(last ? 'lap' : 'check'); if (last) { const rank = 1 + M.racers.filter(r => r.fin).length, prize = [60, 25, 10][rank - 1] || 0; done(rank <= 3, `${rank}º lugar! ${H.jobPay('corrida', prize, `Corrida de rua: ${rank}º lugar`) || 'sem prêmio desta vez'}`); } } }); }
     M.freeze = 3.2; M.cd = 4; M.btns = () => M.freeze > 0 ? '' : `<button class="red" data-a="quit">✕ Desistir</button>`;
@@ -1268,6 +1268,7 @@ function posto(root, D, p) {
   else if (s.plaza) { px = s.x + 30; pz = s.z; bx = s.x + 58; bz = s.z; }
   else { px = s.x + s.sd * (T / 2 + 2); pz = s.z; bx = s.x + s.sd * (T / 2 + 26); bz = s.z; }
   const ev = p.t === 'ev', col = ev ? '#2fb86a' : '#e0302a';
+  if (!s.plaza) AB.CB.patio(g, G, p, s, bx, bz, col, ev);
   const fl = new THREE.Mesh(new THREE.BoxGeometry(34, .3, 30), mat('postoF', { color: '#b9b6ad' })); fl.position.set(bx, .05, bz); fl.receiveShadow = true; g.add(fl);
   if (p.st === 'pronto') {
     const cn = box(g, 30, 1.4, 22, '#f4f4f4', bx, 10, bz), cn2 = box(g, 30.4, .8, 22.4, col, bx, 9.6, bz, { shadow: false }); cn.userData.noMerge = cn2.userData.noMerge = true; (G.cob = G.cob || []).push({ x: bx, z: bz, m: [cn, cn2] }); g.userData.noMerge = true;
@@ -2502,7 +2503,7 @@ function taxiDests() { const c = G.car, P = k => G.pads.find(p => p.kind === k),
   [['fishmk', '🐟 Praia e Mercado do Peixe'], ['feiraP', '🧺 Feira Permanente'], ['feiraAn', '🐄 Feira de Animais'], ['pkgate', '🎡 Parque de diversões'], ['bshop', '🏡 Jardim Germine']].forEach(([k, n]) => { const p = P(k); if (p) out.push({ n, x: p.x, z: p.z }); });
   G.pads.filter(p => p.kind === 'regcity').map(p => ({ n: p.cityE + ' ' + p.cityName, x: p.x, z: p.z, d: Math.hypot(p.x - c.x, p.z - c.z) })).sort((a, b) => a.d - b.d).slice(0, 3).forEach(p => out.push(p));
   return out.filter(d => Math.hypot(d.x - c.x, d.z - c.z) > 60); }
-function taxiCall() { const c = G.car; if (G.taxi) return; const o = mdl('taxi', 1.15); const sx = c.x - Math.cos(c.h) * 40, sz = c.z - Math.sin(c.h) * 40; o.position.set(sx, .3, sz); G.root.add(o); G.taxi = { o, ph: 'vem', x: sx, z: sz }; toast('🚕 Táxi a caminho…', 1300); AU.sfx('horn'); G.placeH = null; }
+function taxiCall() { const c = G.car; if (G.taxi) return; const o = AB.CB.rua('seda', '#f2c230', 'taxi') || mdl('taxi', 1.15); const sx = c.x - Math.cos(c.h) * 40, sz = c.z - Math.sin(c.h) * 40; o.position.set(sx, .3, sz); G.root.add(o); G.taxi = { o, ph: 'vem', x: sx, z: sz }; toast('🚕 Táxi a caminho…', 1300); AU.sfx('horn'); G.placeH = null; }
 function taxiGo(i) { const d = G.taxiD && G.taxiD[i], c = G.car, X = G.taxi; if (!d || !X) return; const fare = 4 + Math.round(Math.hypot(d.x - c.x, d.z - c.z) / 150); if (!H.charge(fare, 'Corrida de táxi')) { toast(`Falta dinheiro (💰${fare})`, 1300); return; }
   X.ph = 'vai'; X.t = 2.6; X.d = d; if (G.meW) G.meW.visible = false; fade(true); toast(`🚕 Indo para ${d.n.replace(/^\S+ /, '')}… (💰${fare})`, 2200); G.placeH = null; }
 function taxiStep(dt) { const X = G.taxi; if (!X) return; const c = G.car;
@@ -2710,7 +2711,7 @@ function semaforos(root, D) {
     const mk = (ry) => { const g = new THREE.Group(); g.position.set(px, 11, pz); g.rotation.y = ry; const b = new THREE.Mesh(geo('tlB', () => new THREE.BoxGeometry(1.2, 3.6, 1.2)), mat('tlBox', { color: '#1b1b1f' })); g.add(b); const ms = ['#ff2a2a', '#ffc020', '#2aff6a'].map((c, i) => { const m = on(c); const l = new THREE.Mesh(geo('tlL', () => new THREE.SphereGeometry(.42, 10, 8)), m); l.position.set(.62, 1.1 - i * 1.1, 0); g.add(l); const l2 = l.clone(); l2.position.x = -.62; g.add(l2); return m; }); root.add(g); return ms; };
     G.tl.push({ ix: cx, iz: cy, x, z, v: mk(Math.PI / 2), h: mk(0) }); }));
   // carro de polícia (aparece às vezes, parado num cruzamento)
-  const pc = toyCar('#f2f2f2', '#1b1b1f', 'PM'); const bar = new THREE.Mesh(new THREE.BoxGeometry(.8, .5, 2.6), std({ color: '#2060ff', emissive: '#2060ff', emissiveIntensity: 1 })); bar.position.set(-.3, 3.1, 0); pc.children[0].add(bar); pc.userData.bar = bar.material;
+  const nvp = AB.CB.rua('seda', '#eef2f4'), pc = nvp || toyCar('#f2f2f2', '#1b1b1f', 'PM'); const bar = new THREE.Mesh(new THREE.BoxGeometry(.8, .5, 2.6), std({ color: '#2060ff', emissive: '#2060ff', emissiveIntensity: 1 })); bar.position.set(-.3, 3.1, 0); pc.children[0].add(bar); pc.userData.bar = bar.material;
   root.add(pc); G.pol = { o: pc, t: 0, on: false }; polMove();
 }
 function polMove() { const P = G.pol; P.t = 40 + Math.random() * 40; P.on = Math.random() < .55; P.o.visible = P.on; if (!P.on || !G.tl.length) return; const c = G.tl[Math.floor(Math.random() * G.tl.length)]; P.x = c.x - T / 2 - 9; P.z = c.z + T / 2 + 6; P.o.position.set(P.x, .3, P.z); P.o.rotation.y = Math.random() < .5 ? 0 : Math.PI; }
