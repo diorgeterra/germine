@@ -1,5 +1,5 @@
 // 🏥 Saúde: tontura, doença, aviso antes de desmaiar, ambulância e conta do hospital — criado por Diorge Terra
-import { naLinha, comp } from './mecanica.js'; import { V, come } from './corpo.js';
+import { naLinha, comp } from './mecanica.js'; import { CORPO } from './geo.js'; const { V, come } = CORPO;
 let X = null, S = null; const G = () => X.G, H = () => X.H, P = () => X.H.P(), R = Math.random, hyp = Math.hypot, cl = (v, a, b) => Math.max(a, Math.min(b, v)), btn = (x, t, c = '') => `<button class="${c}" data-a="ab" data-x="sd|${x}">${t}</button>`, hoje = () => (H().hoje ? H().hoje() : 0) || 0;
 export const E = () => { const v = V(P()); if (v.sa == null) { v.sa = 100; v.rem = 1; } return v; };
 export function init(ctx) { X = ctx; S = { cd: 0, t: 0, av: 0, cena: null, dor: 0 }; }

@@ -3308,6 +3308,7 @@ APPS.jornada={n:'Jornada',e:'🧭',c:['#4f9a5a','#1d4a2c'],de:'Cartada Games',ca
 APPS.porteira={n:'Porteira',e:'💬',c:['#ffb84a','#e0508a'],de:'Rede social da região',cat:'Social',mb:3,fx:1,x:'Poste fotos, ganhe seguidores, ajude quem pede, compre do vizinho e divulgue seu negócio.',f:()=>{phoneClose();noMundo(()=>M3D.AB.RD.abre('feed'))}};
 APPS.camera={n:'Câmera',e:'📸',c:['#8a94a0','#2b3038'],de:'Cartada Games',cat:'Social',mb:1,fx:1,x:'Tire fotos com poses, filtros e molduras e publique na Porteira.',f:()=>{phoneClose();noMundo(()=>M3D.AB.cx().fotoAbre())}};
 APPS.viagem={n:'Leste Velho',e:'🧳',c:['#d9c08c','#6a4a2a'],de:'Cartada Games',cat:'Aventura',mb:5,fx:1,x:'Viagem de carro com o Tio: cinco cidades, fronteiras, comércio, fitas e um caderno de papel.',f:()=>{phoneClose();noMundo(()=>M3D.AB.VG.abre())}};
+APPS.monta={n:'Monta e Desmonta',e:'🧰',c:['#f3b838','#7d5230'],de:'Cartada Games',cat:'Ferramentas',mb:3,fx:1,x:'Entre na garagem com qualquer veículo seu e tire e coloque as peças com as mãos.',f:()=>{phoneClose();noMundo(()=>M3D.AB.GD.escolhe())}};
 APPS.fabrica={n:'Minha Fábrica',e:'🏭',c:['#8ab0d0','#2f5f8a'],de:'Cartada Games',cat:'Negócios',mb:4,fx:1,x:'Produza carros numa linha de montagem de verdade, encha o pátio e venda para as montadoras.',f:()=>{phoneClose();abreMont()}};
 APPS.meuhotel={n:'Meu Hotel',e:'🏨',c:['#f0a05a','#8a3a2a'],de:'Cartada Games',cat:'Negócios',mb:3,fx:1,x:'Compre um hotel, amplie com guindaste, mobilie pelo TatuTem, contrate a equipe e durma lá.',f:()=>{phoneClose();try{DNM&&DNM.feita('hotel',me())}catch(e){}abreHotel()}};
 APPS.contas={n:'Contas e Cartão',e:'💳',c:['#3a9ae0','#4a2a9a'],de:'Banco Germine',cat:'Dinheiro',mb:2,fx:1,x:'Carteira, cartão, Pix, contas, impostos, seguros, oportunidades, rotina, prefeitura e polícia.',f:()=>{phoneClose();DNM&&DNM.abre()}};
@@ -3729,6 +3730,7 @@ const n=netClick;netClick=function(t){if(t.id==='netCopy'){const s=`Vamos jogar 
  const fechar=()=>{const L=[...document.querySelectorAll('button')].filter(b=>!b.closest('.w3top')&&ve(b)),nm=b=>(b.getAttribute('aria-label')||b.textContent).trim(),A=L.filter(b=>/^(✕ ?|✖ ?|‹ ?|⬅️ ?)?(Fechar|Voltar)\b/i.test(nm(b)));if(A.length)return A[A.length-1];const X=L.filter(b=>/^[✕✖×]$/.test(nm(b)));return X.length===1?X[0]:null};
  window.onAndroidBack=function(){const ab=s=>{const e=$(s);return e&&!e.hidden};
   if(PH.open){if(PH.app!=='home'){if(MJA){try{MJA.morre()}catch(e){}MJA=null;try{if(naPista())M3D.debug().pausa=0}catch(e){}}PH.app='home';phoneRender()}else phoneClose();return'ok'}
+  try{if(M3D&&M3D.AB&&M3D.AB.GD&&M3D.AB.GD.voltar())return'ok'}catch(e){}
   if(ab('#gameM')){if(window.TAVERNA&&TAVERNA.volta&&TAVERNA.volta())return'ok';$('#gameClose').click();return'ok'}
   if(!GAR.hidden||ab('#roulM')||ab('#byeM')||MN.open||ab('#tretaM')||ab('#regMap')||ab('#tcM')||ab('#rebgM')){antes();return'ok'}
   const b=fechar()||[...document.querySelectorAll('.pal .pal-x')].find(ve);if(b){b.click();return'ok'}

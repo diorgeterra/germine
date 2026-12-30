@@ -1,7 +1,7 @@
 // 🛵 Entregas: pizzaria com salão e cozinha, entregadores contratados que andam de verdade pela cidade e o trabalho de entregador — criado por Diorge Terra
 import * as THREE from 'three';
 import * as CD from './corridas.js';
-import * as CP from './corpo.js';
+import { CORPO as CP } from './geo.js';
 import { NG, dbg as ngDbg } from './negocios.js';
 let X = null, S = null; const G = () => X.G, H = () => X.H, P = () => X.H.P(), hyp = Math.hypot, R = Math.random, cl = (v, a, b) => Math.max(a, Math.min(b, v)), um = a => a[R() * a.length | 0], esc = t => String(t).replace(/[<>&"]/g, c => '&#' + c.charCodeAt(0) + ';'), btn = (x, t, c = '') => `<button class="${c}" data-a="ab" data-x="${x}">${t}</button>`, dz = v => '💰' + Math.round(v), N1 = v => (Math.round(v * 10) / 10).toLocaleString('pt-BR'), km = d => (d / 100).toFixed(d < 1000 ? 1 : 0).replace('.', ',') + ' km', chuva = () => !!(G().wx && G().wx.cur === 'chuva');
 /* veículo: emoji, nome, entregas por dia, salário, velocidade, preço para equipar, esfria */

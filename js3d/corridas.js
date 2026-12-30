@@ -1,7 +1,7 @@
 // 🚕 Rádio Táxi e 🚗 Vai Já: dois jeitos de ir de um lugar ao outro, e de ganhar dinheiro dirigindo — criado por Diorge Terra
 import * as THREE from 'three';
 import * as LE from './leste.js';
-import * as CP from './corpo.js';
+import { CORPO as CP } from './geo.js';
 let X = null, S = null; const G = () => X.G, H = () => X.H, P = () => X.H.P(), hyp = Math.hypot, R = Math.random, cl = (v, a, b) => Math.max(a, Math.min(b, v)), um = a => a[R() * a.length | 0], esc = t => String(t).replace(/[<>&"]/g, c => '&#' + c.charCodeAt(0) + ';'), km = d => (d / 100).toFixed(d < 1000 ? 1 : 0).replace('.', ',') + ' km', btn = (x, t, c = '') => `<button class="${c}" data-a="ab" data-x="${x}">${t}</button>`;
 const D = () => { const p = P(); return p.corr = p.corr || { rec: [], n: 0, sel: 0, mot: { n: 0, s: 0, g: 0 } }; }, tem = k => !!(P().apps && P().apps[k]), noite = () => (G().dk == null ? 1 : G().dk) < .4, chuva = () => !!(G().wx && G().wx.cur === 'chuva');
 const CAT = { moto: ['🏍️', 'Vai Moto', .55, 'a mais barata e ligeira; não roda na chuva'], eco: ['🚗', 'Vai Econômico', .8, 'o de todo dia'], conf: ['🚙', 'Vai Conforto', 1.15, 'viagem macia: você chega descansado'], vip: ['✨', 'Vai VIP', 1.9, 'chega primeiro, com lanche a bordo'] }, NOM = ['Marlene', 'Seu Jorge', 'Tainá', 'Beto', 'Dona Cida', 'Kauã', 'Rosângela', 'Wellington', 'Íris', 'Damião', 'Luana', 'Otávio'];

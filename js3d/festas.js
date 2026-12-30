@@ -1,7 +1,7 @@
 // 🎉 Festas do ano: Ano Novo, Carnaval, São João, Colheita e Natal no Terreirão de Festas — criado por Diorge Terra
 import * as THREE from 'three';
 import { KIT, kmesh, KM } from './kit.js';
-import * as CP from './corpo.js';
+import { CORPO as CP } from './geo.js';
 import * as MR from './moradores.js';
 let X = null, S = null; const G = () => X.G, H = () => X.H, P = () => X.H.P(), hyp = Math.hypot, R = Math.random, um = a => a[R() * a.length | 0], btn = (x, t, c = '') => `<button class="${c}" data-a="ab" data-x="${x}">${t}</button>`;
 // dia do ano (0 a 359)

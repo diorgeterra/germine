@@ -2579,7 +2579,10 @@ function boatStep(dt) {
     b.o.position.set(x, .3 + Math.sin(G.t * 2 + b.s) * .15, z); b.o.rotation.y = -Math.atan2(R[i + 1][1] - R[i][1], R[i + 1][0] - R[i][0]) + (b.d < 0 ? Math.PI : 0); b.o.visible = Math.abs(z - G.car.z) < 1500; });
 }
 /* modelos novos */
+/* moto e bicicleta do Blender, com cada parte separada: servem na rua e na garagem */
+function duasRodas(k, color, xs, r0) { if (!KIT['gd_' + k + '_q'] || !KIT['gd_' + k + '_r']) return null; const r = new THREE.Group(), g = new THREE.Group(), pts = {}, L = k === 'moto' ? { _qd: 'q', motor: 'm', _tan: 't', _ban: 'b', _gui: 'g' } : { _qd: 'q', _cor: 'c', _ban: 'b', _gui: 'g' }; r.add(g); for (const i in L) { const m = new THREE.Mesh(tinted(`gd_${k}_${L[i]}`, color), KM); m.castShadow = true; m.userData.noMerge = true; g.add(m); pts[i] = m; } r.userData.wheels = xs.map(x => { const w = new THREE.Group(), m = new THREE.Mesh(KIT[`gd_${k}_r`], KM); m.castShadow = true; m.userData.noMerge = true; w.add(m); w.position.set(x, r0, 0); w.rotation.order = 'YXZ'; w.userData.r = r0; g.add(w); return w; }); r.userData.pts = pts; r.g9 = g; return r; }
 function motoModel(color) {
+  { const n = duasRodas('moto', color, [1.7, -1.7], .75); if (n) { const g = n.g9, rider = person(g, '#2b2b2b', 'dirige', { tipo: 'Homem magro' }); rider.position.set(-.7, 1.05, 0); rider.scale.setScalar(.92); rider.rotation.y = Math.PI / 2; rider.userData.capM = 1; if (rider.userData.gente) { rider.userData.gente.L.cha = 'capacete'; GE.veste(rider.userData.gente); } g.userData.motoG = 1; return n; } }
   const r = new THREE.Group(), g = new THREE.Group(); r.add(g); const paint = new THREE.MeshPhysicalMaterial({ color, metalness: .5, roughness: .3, clearcoat: 1 }), dark = mat('motoD', { color: '#1b1b1f' }), chrome = mat('chr', { color: '#d8d8dc', metalness: 1, roughness: .15 });
   const b = (w, h, d, m, x, y, z) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.position.set(x, y, z); o.castShadow = true; g.add(o); return o; };
   b(3.4, .5, .5, dark, 0, 1.2, 0); b(1.6, .9, 1, paint, .5, 1.9, 0); b(1.4, .3, .9, dark, -.7, 1.9, 0); b(.2, 1.6, .2, chrome, 1.6, 1.8, 0); b(.2, .2, 1.6, chrome, 1.5, 2.6, 0); b(1.2, .3, .3, chrome, -1.2, .9, .4);
@@ -2587,6 +2590,7 @@ function motoModel(color) {
   return wheels(r, g, [[1.7, 0], [-1.7, 0]], .75, 0);
 }
 function bikeModel(color) {
+  { const n = duasRodas('bike', color, [1.3, -1.3], .8); if (n) { const g = n.g9, rider = person(g, color === '#f2c230' ? '#2b5fb8' : '#f2c230'); rider.position.set(-.75, .95, 0); rider.scale.setScalar(.92); rider.rotation.y = Math.PI / 2; if (rider.userData.gente) rider.userData.gente.pose = 'dirige'; return n; } }
   const r = new THREE.Group(), g = new THREE.Group(); r.add(g); const pm = mat('bike' + color, { color, metalness: .4, roughness: .4 });
   const b = (w, h, d, x, y, z, rz = 0) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), pm); o.position.set(x, y, z); o.rotation.z = rz; o.castShadow = true; g.add(o); return o; };
   b(2.6, .18, .18, 0, 1.5, 0, .25); b(1.7, .18, .18, -.6, 1.2, 0, -.6); b(.18, 1.3, .18, .9, 1.7, 0); b(.18, .18, 1.3, .9, 2.4, 0); b(.9, .2, .5, -.6, 2.1, 0);
