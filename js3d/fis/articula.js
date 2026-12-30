@@ -13,11 +13,11 @@ const v3 = (x = 0, y = 0, z = 0) => ({ x, y, z }), add = (a, b) => v3(a.x + b.x,
 const cross = (a, b) => v3(a.y * b.z - a.z * b.y, a.z * b.x - a.x * b.z, a.x * b.y - a.y * b.x), QI = { x: 0, y: 0, z: 0, w: 1 };
 
 export const MODOS = ['Segurar o botão', 'Liga e desliga', 'Quando a máquina anda', 'Junto com a direção', 'Sempre mexendo'];
-export const QUANDO = ['Botão na tela', 'Quando começar a andar', 'Quando der ré', 'Quando parar', 'Quando chegar perto de uma carga'];
+export const QUANDO = ['Botão na tela', 'Quando começar a andar', 'Quando der ré', 'Quando parar', 'Quando chegar perto de uma carga', 'Quando tocar numa peça'];
 export const CMD = { 90: 'Esperar', 91: 'Garra ou gancho', 92: 'Cabo do guincho', 93: 'Caçamba', 94: 'Pá sobe e desce', 95: 'Pá tomba' };
-const FAIXA = { sobe: [-90, 170], lado: [-120, 120], giro: [-170, 170], estica: [0, 100], mastro: [0, 100] };
+const FAIXA = { sobe: [-90, 170], lado: [-120, 120], giro: [-170, 170], estica: [0, 100], mastro: [0, 100], gira9: [0, 240] };
 export const faixa = P => FAIXA[P.art], linear = P => P.art === 'estica' || P.art === 'mastro' || P.art === 'mola' || P.art === 'lanca';
-const BASE = { sobe: [-45, 80], lado: [-60, 60], giro: [-170, 170], estica: [0, 100], mastro: [0, 100] };
+const BASE = { sobe: [-45, 80], lado: [-60, 60], giro: [-170, 170], estica: [0, 100], mastro: [0, 100], gira9: [0, 40] };
 export const saida = p => PECAS[p[0]].art === 'mastro' ? 0 : vir(PECAS[p[0]], p);
 
 /* ---------- quem mexe com quem ---------- */
@@ -34,20 +34,20 @@ export function grupos(ps, raiz = 0, ok = null) { // cada peça tem dois nós: b
 const it = (v, a, b, d) => Number.isInteger(v) && v >= a && v <= b ? v : d;
 export function progDe(f) { // uma linha por articulação; pares espelhados nascem no mesmo canal
   const L = [], A = new Map((f.a || []).map(x => [x[0], x])), us = new Set((f.a || []).map(x => x[6])); let c = 0;
-  f.p.forEach((p, i) => { const P = PECAS[p[0]]; if (!P.art || P.auto) return; let x = A.get(i); if (!x) { const e = L.find(y => { const q = f.p[y[0]]; return q[0] === p[0] && q[2] === p[2] && q[3] === p[3] && q[1] !== p[1]; }); let k; if (e) k = e[6]; else { while (us.has(c) && c < 11) c++; k = c; us.add(k); } const b = BASE[P.art]; x = [i, e ? e[1] : 0, e ? e[2] : b[0], e ? e[3] : b[1], e ? e[4] : 2, e ? e[5] : 0, k]; } L.push([...x]); });
+  f.p.forEach((p, i) => { const P = PECAS[p[0]]; if (!P.art || P.auto) return; let x = A.get(i); if (!x) { const e = L.find(y => { const q = f.p[y[0]]; return q[0] === p[0] && q[2] === p[2] && q[3] === p[3] && q[1] !== p[1]; }); let k; if (e) k = e[6]; else { while (us.has(c) && c < 11) c++; k = c; us.add(k); } const b = BASE[P.art]; x = [i, e ? e[1] : P.art === 'gira9' ? 1 : 0, e ? e[2] : b[0], e ? e[3] : b[1], e ? e[4] : 2, e ? e[5] : 0, k]; } L.push([...x]); });
   return L;
 }
 export function limpaProg(f, p) {
-  const o = {}, n = p.length, vi = new Set(); if (Array.isArray(f.a)) { const a = f.a.slice(0, 60).filter(x => Array.isArray(x) && it(x[0], 0, n - 1, -1) >= 0 && PECAS[p[x[0]][0]].art && !PECAS[p[x[0]][0]].auto && !vi.has(x[0]) && vi.add(x[0])).map(x => { const F = faixa(PECAS[p[x[0]][0]]), a = it(x[2], F[0], F[1], F[0]), b = it(x[3], F[0], F[1], F[1]); return [x[0], it(x[1], 0, 4, 0), Math.min(a, b), Math.max(a, b), it(x[4], 1, 5, 2), it(x[5], 0, 3, 0), it(x[6], 0, 11, 0)]; }); if (a.length) o.a = a; }
+  const o = {}, n = p.length, vi = new Set(); if (Array.isArray(f.a)) { const a = f.a.slice(0, 60).filter(x => Array.isArray(x) && it(x[0], 0, n - 1, -1) >= 0 && PECAS[p[x[0]][0]].art && !PECAS[p[x[0]][0]].auto && !vi.has(x[0]) && vi.add(x[0])).map(x => { const F = faixa(PECAS[p[x[0]][0]]), a = it(x[2], F[0], F[1], F[0]), b = it(x[3], F[0], F[1], F[1]); return [x[0], it(x[1], 0, 4, 0), Math.min(a, b), Math.max(a, b), it(x[4], 1, 300, 2), it(x[5], 0, 3, 0), it(x[6], 0, 11, 0)]; }); if (a.length) o.a = a; }
   if (f.c && typeof f.c === 'object') { const c = {}; for (let i = 0; i < 12; i++) if (typeof f.c[i] === 'string') { const s = f.c[i].replace(/[<>&"']/g, '').trim().slice(0, 14); if (s) c[i] = s; } if (Object.keys(c).length) o.c = c; }
-  if (Array.isArray(f.q)) { const q = f.q.slice(0, 6).filter(x => Array.isArray(x) && Array.isArray(x[2])).map((x, i) => [String(x[0] || 'Programa ' + (i + 1)).replace(/[<>&"']/g, '').slice(0, 18), it(x[1], 0, 4, 0), x[2].slice(0, 16).filter(s => Array.isArray(s) && (it(s[0], 0, 11, -1) >= 0 || CMD[s[0]])).map(s => [s[0], it(s[1], -200, 200, 0), s[2] ? 1 : 0])]); if (q.length) o.q = q; }
+  if (Array.isArray(f.q)) { const q = f.q.slice(0, 6).filter(x => Array.isArray(x) && Array.isArray(x[2])).map((x, i) => [String(x[0] || 'Programa ' + (i + 1)).replace(/[<>&"']/g, '').slice(0, 18), it(x[1], 0, 5, 0), x[2].slice(0, 16).filter(s => Array.isArray(s) && (it(s[0], 0, 11, -1) >= 0 || CMD[s[0]])).map(s => [s[0], it(s[1], -200, 200, 0), s[2] ? 1 : 0]), ...(it(x[3], 0, n - 1, -1) >= 0 ? [x[3]] : [])]); if (q.length) o.q = q; }
   return o;
 }
 export const nomeCanal = (f, k) => (f.c && f.c[k]) || 'Junta ' + (k + 1);
 
 /* ---------- corpo dos membros e juntas ---------- */
 export function eixoDe(k) { // eixo e sentido: positivo levanta, avança ou abre para fora
-  const d = v3(...DIRS[saida(k.x)]), P = k.P; if (P.art === 'giro') return d; if (P.art === 'estica' || P.art === 'mola' || P.art === 'lanca') return d; if (P.art === 'mastro') return v3(0, 1, 0);
+  const d = v3(...DIRS[saida(k.x)]), P = k.P; if (P.art === 'giro' || P.art === 'gira9') return d; if (P.art === 'estica' || P.art === 'mola' || P.art === 'lanca') return d; if (P.art === 'mastro') return v3(0, 1, 0);
   if (P.art === 'sobe' || P.art === 'cata') return cross(d, d.y ? v3(0, 0, 1) : v3(0, 1, 0)); return d.x ? cross(d, v3(0, 0, 1)) : d.z ? v3(0, 1, 0) : cross(d, v3(k.c.x < -.05 ? -1 : 1, 0, 0));
 }
 export function membro(v, k) { // corpo em que a peça mora
@@ -63,12 +63,13 @@ export function juntas(v) {
 export const soltaJunta = (v, k) => { if (k.jt) { if (k.jt.isValid()) v.M.w.removeImpulseJoint(k.jt, true); k.jt = null; if (k.placa) k.placa.rev++; k.placa = null; } };
 
 /* ---------- a cada passo ---------- */
-export function comecaProg(v) { v.pg = new Map(progDe(v.ficha).map(x => [x[0], x])); v.arts = v.pecas.filter(k => k.P.art); v.lig = {}; v.can = {}; v.fi = 0; v.seqs = (v.ficha.q || []).map(q => ({ n: q[0], w: q[1], p: q[2], i: -1 })); v.andou = 0; v.res = v.pecas.filter(k => k.P.areia); }
+export function comecaProg(v) { v.pg = new Map(progDe(v.ficha).map(x => [x[0], x])); v.arts = v.pecas.filter(k => k.P.art); v.lig = {}; v.can = {}; v.fi = 0; v.seqs = (v.ficha.q || []).map(q => ({ n: q[0], w: q[1], p: q[2], k: q[3], i: -1 })); v.andou = 0; v.res = v.pecas.filter(k => k.P.areia); }
 const alvoDe = (P, x) => linear(P) ? x / 100 * P.curso : x * RAD;
 export function passoArt(v, dt) {
   if (!v.ctls || v.ctlN !== v.pecas.length + v.faltam * 99) { v.ctls = AV.controles(v); v.ctlN = v.pecas.length + v.faltam * 99; } if (v.ctls.size) AV.moveAlav(v, dt); if ((v.tEn = (v.tEn || 0) - dt) <= 0) { v.tEn = .3; for (const k of v.arts) if (k.P.ele) k.temE = AV.energia(v, k); }
   const c = v.ctl, ar = c.arts || {}, M = v.M; const mv = c.acel || (v.voa ? 0 : 0); v.fi += mv * dt;
-  for (const k of v.arts) { if (!k.jt || !k.preso || k.P.auto || k.P.ele && !k.temE) continue; const [, modo, mi, ma, ve, at, cn] = v.pg.get(k.i) || [0, 0, -45, 80, 2, 0, 0], P = k.P, lo = alvoDe(P, mi), hi = alvoDe(P, ma), vel = (linear(P) ? .35 : .45) * ve * (P.ele ? 2 : 1), fr = ve * 1.5; let t = null, vm = vel;
+  for (const k of v.arts) { if (!k.jt || !k.preso || k.P.auto || k.P.ele && !k.temE) continue; const [, modo, mi, ma, ve, at, cn] = v.pg.get(k.i) || [0, 0, -45, 80, 2, 0, 0], P = k.P; if (P.art === 'gira9') { const m = v.can[cn], s = modo === 0 ? (ar[cn] ? (v.can[cn] = null, ar[cn]) : m || 0) : modo === 1 ? (m != null ? m : v.lig[cn] ? 1 : 0) : modo === 2 ? mv : modo === 3 ? (c.dir || 0) : 1, w = s * ma * Math.PI / 30 * (at > 1 ? -1 : 1); k.vg = (k.vg || 0) + cl(w - (k.vg || 0), -dt * 8, dt * 8); k.ang = 0; k.falta = 0; if (k.vg) k.zz = M.t; k.jt.configureMotorVelocity(k.vg, P.forca * .6); if (Math.abs(k.vg) > .01) k.placa.body.wakeUp(); continue; }
+    const lo = alvoDe(P, mi), hi = alvoDe(P, ma), vel = ve > 5 ? Math.max(.01, hi - lo) / (ve / 10) : (linear(P) ? .35 : .45) * ve * (P.ele ? 2 : 1), fr = ve > 5 ? Math.PI * 10 / ve : ve * 1.5; let t = null, vm = vel;
     const ct9 = v.ctls.get(k); if (ct9) { const x = AV.valorCtl(v, ct9[0], k, dt), F0 = faixa(P); t = linear(P) ? lo + (hi - lo) * (x + 1) / 2 : x > 0 ? x * Math.max(hi, 0) : -x * Math.min(lo, 0); vm = 2.4; const a0 = k.ang; k.ang += cl(t - k.ang, -vm * dt, vm * dt); k.falta = Math.abs(t - k.ang); if (k.ang !== a0) k.zz = M.t; k.jt.configureMotorPosition(k.ang, k.kk, k.dd); k.placa.body.wakeUp(); continue; }
     if (v.can[cn] != null) t = lo + (hi - lo) * v.can[cn];
     if (modo === 0) { if (ar[cn]) { v.can[cn] = null; t = ar[cn] > 0 ? hi : lo; k.alvo = null; } else if (t == null) t = k.ang; }
@@ -95,7 +96,10 @@ function prog(v, dt) {
   v.andou = a; v.perto = perto;
   for (const k of v.pecas) { if (!k.js) continue; if (k.P.acao === 'cacamba' && v.cacAlvo != null) { k.ang += cl(v.cacAlvo - k.ang, -.42 * dt, .42 * dt); if (Math.abs(v.cacAlvo - k.ang) < .01 || v.ctl.cacamba) v.cacAlvo = null; } if (k.P.acao === 'pa') { if (v.paAlvo != null) { k.ang += cl(v.paAlvo - k.ang, -.5 * dt, .5 * dt); if (Math.abs(v.paAlvo - k.ang) < .01 || v.ctl.pa) v.paAlvo = null; } if (v.toAlvo != null) { k.tomba += cl(v.toAlvo - k.tomba, -1.1 * dt, 1.1 * dt); if (Math.abs(v.toAlvo - k.tomba) < .01 || v.ctl.tomba) v.toAlvo = null; } } }
 }
-export const rodando = v => v.seqs && v.seqs.some(s => s.i >= 0);
+/* tocar numa peça: começa o programa dela, ou liga e desliga a junta */
+export function toqueP(v, i) { let r = 0; v.seqs.forEach((s, j) => { if (s.w === 5 && s.k === i && s.p.length) { toca(v, j); r = s.n; } }); if (r) return r; const k = v.porI.get(i), x = k && k.P.art && v.pg.get(i); if (x && x[1] === 1) { v.lig[x[6]] = !v.lig[x[6]]; v.can[x[6]] = null; return nomeCanal(v.ficha, x[6]) + (v.lig[x[6]] ? ' ligado' : ' desligado'); } return ''; }
+export const tempoDe = (P, x) => x[4] > 5 ? x[4] : Math.round(Math.max(.6, (alvoDe(P, x[3]) - alvoDe(P, x[2])) / ((linear(P) ? .35 : .45) * x[4])) * 10);
+export { alvoDe }; export const rodando = v => v.seqs && v.seqs.some(s => s.i >= 0);
 
 /* ---------- pegar e soltar: garra, garfo e guincho ---------- */
 const pontoG = k => mundoP(k.ent.body, add(k.c, mul(k.d, k.P.t[2] * C / 2 + (k.P.garfo ? -.5 : .45)))), alt = D => D.t ? D.t[1] / 2 : D.cil ? D.cil[0] : D.pedra * .85;

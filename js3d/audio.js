@@ -125,6 +125,7 @@ A.sfx = function (k, x) {
   if (!C || !A.on.sfx) return; if (banco(k, x)) return; const t = now();
   switch (k) {
     case 'tap': noise(.04, .2, 'bandpass', 2200, 3, t); tone(660, .05, .05, 'sine', t); break;
+    case 'vidro': for (const q of [0, .05, .1, .17]) tone(2400 + Math.random() * 2600, .16, .1, 'triangle', t + q); noise(.4, .3, 'highpass', 5000, 1, t); break;
     case 'ui': tone(880, .09, .08, 'triangle', t); tone(1320, .12, .06, 'triangle', t + .06); break;
     case 'bump': { const v = Math.min(1, x || .6); tone(140, .12, .35 * v, 'sine', t, 70); noise(.08, .3 * v, 'bandpass', 1800, 2, t); noise(.05, .2 * v, 'highpass', 4000, 1, t); break; } // plástico batendo em lápis
     case 'skid': noise(.3, .08 * (x || 1), 'bandpass', 3200, 6, t); break;
