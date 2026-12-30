@@ -9,7 +9,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Germine!"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#7a4e2a">
 <meta name="description" content="Jogo de fazenda e missões, de Diorge Terra. Jogue sozinho ou online com amigos."><meta property="og:title" content="Diga, Ordene, Germine!"><meta property="og:description" content="Venha para a minha cidade: jogo de fazenda online, no celular ou no computador."><meta property="og:image" content="https://diorgeterra.github.io/germine/capa.jpg"><meta property="og:url" content="https://diorgeterra.github.io/germine/">
 
-<script src="vinheta/vinheta.js"></script>
+<script src="vinheta/vinheta.js"></script><script async src="snd/banco.js"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rye&family=Nunito:wght@500;700;800;900&display=swap" rel="stylesheet">
 <style>
@@ -325,7 +325,7 @@ img.pic{width:64px;height:64px;object-fit:contain;flex:0 0 64px;filter:drop-shad
   </section>
 </main>
 <div id="fly" aria-hidden="true"></div>
-<footer>Diga, Ordene, Germine! · jogo criado por <b>Diorge Terra</b> · sons de interface: Kenney (CC0) · protótipo visual (online multiplayer entra na versão do app; aqui os outros 12 são bots)</footer>
+<footer>Diga, Ordene, Germine! · jogo criado por <b>Diorge Terra</b> · protótipo visual (online multiplayer entra na versão do app; aqui os outros 12 são bots)</footer>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -2683,18 +2683,21 @@ function ac(){if(!AC){try{AC=new(window.AudioContext||window.webkitAudioContext)
 function osc(f,d,type='sine',g=.12,f2){const a=AC;if(!a)return;const o=a.createOscillator(),v=a.createGain(),t=a.currentTime;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(v).connect(a.destination);o.start(t);o.stop(t+d+.02)}
 function nbuf(sec){const a=AC,b=a.createBuffer(1,a.sampleRate*sec,a.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;return b}
 function noise(d,g,f){if(!AC)return;const s=AC.createBufferSource(),bp=AC.createBiquadFilter(),v=AC.createGain(),t=AC.currentTime;s.buffer=nbuf(d);bp.type='bandpass';bp.frequency.value=f;v.gain.setValueAtTime(g,t);v.gain.exponentialRampToValueAtTime(.001,t+d);s.connect(bp).connect(v).connect(AC.destination);s.start()}
-const SNDF={click:'select_002',coin:'glass_001',good:'confirmation_001',bad:'error_004',draw:'pluck_002',tick:'tick_002',title:'confirmation_002',pop:'drop_002'},SND={};
-function sndLoad(){if(!AC||sndLoad.on)return;sndLoad.on=1;Object.entries(SNDF).forEach(([k,f])=>fetch('snd/'+f+'.mp3').then(r=>r.arrayBuffer()).then(b=>AC.decodeAudioData(b)).then(buf=>{SND[k]=buf}).catch(()=>{}))}
-function play(k,g=.3,rate=1){if(!AC||!fx)return false;sndLoad();const b=SND[k];if(!b)return false;const s=AC.createBufferSource(),v=AC.createGain();s.buffer=b;s.playbackRate.value=rate;v.gain.value=g;s.connect(v).connect(AC.destination);s.start();return true}
+const SNDF={click:'i/clique',coin:'i/moeda',good:'i/certo',bad:'i/errado',draw:'i/sorteio',tick:'i/tique',title:'i/titulo',pop:'i/plop'};
+function sndLoad(){if(window.SONS)SONS.abre()}
+function play(k,g=.3,rate=1){if(!AC||!fx||!window.SONS)return false;return SONS.toca(AC,AC.destination,SNDF[k],g,rate)}
 function softNotes(fs,g=.035){fs.forEach((f,i)=>setTimeout(()=>osc(f,.22,'sine',g),i*95))}
 /* sons suaves: o que os bots fazem fica em silêncio; só soa o que é seu */
 const quiet=()=>{try{return BOTQ||(!INCLICK&&cur()&&cur().bot&&!REMOTE)}catch(e){return false}};
 const SFX={good(){if(!fx||quiet())return;play('good',.3)||softNotes([523,784])},bad(){if(!fx||quiet())return;play('bad',.25)||softNotes([330,262])},
  coin(){lastCoin=performance.now();if(!fx||quiet())return;play('coin',.2,.94+Math.random()*.12)||softNotes([1319],.03)},draw(){if(!fx||quiet())return;play('draw',.25,.9+Math.random()*.2)},
  tick(){if(fx&&!quiet())play('tick',.1,1+Math.random()*.1)},click(){if(fx)play('click',.25)||softNotes([660],.03)},title(){if(!fx||quiet())return;play('title',.3)||softNotes([523,659,784,1047])},pop(){if(fx&&!quiet())play('pop',.2)}};
-function ambient(){if(!AC)return;if(amb&&!wind){const s=AC.createBufferSource(),lp=AC.createBiquadFilter(),v=AC.createGain();s.buffer=nbuf(4);s.loop=true;lp.type='lowpass';lp.frequency.value=380;v.gain.value=.05;s.connect(lp).connect(v).connect(AC.destination);s.start();wind=s}
-  if(!amb&&wind){wind.stop();wind=null}}
-setInterval(()=>{if(!amb||!AC)return;const r=Math.random();if(r<.55){const b=2400+Math.random()*900;[0,90,180].forEach(t=>setTimeout(()=>osc(b,.08,'sine',.022,b*1.35),t))}else if(r<.7){osc(520,.12,'sine',.018,400);setTimeout(()=>osc(560,.1,'sine',.015,430),140)}else if(r<.76&&S.players[S.view].builds.ordenha)osc(150,.7,'sine',.02,120)},2200);
+function ambient(){if(!AC)return;if(amb&&!wind)wind=window.SONS&&SONS.laco(AC,AC.destination,'a/vento_fazenda',.8);
+  if(!amb&&wind){wind.x();wind=null}}
+/* bichos da fazenda: passarinho de dia, grilo à noite, galo cedinho e os animais que você tem */
+let grilo=null;const bicho=(k,v=1)=>window.SONS&&SONS.toca(AC,AC.destination,k,v,.93+Math.random()*.14);
+setInterval(()=>{if(!AC)return;const fora=document.hidden||!amb||window.SOMUNDO,n=!fora&&noiteOn();if(!fora&&!wind)ambient();if(wind)wind.g(fora?0:.8,.5);if(n&&!grilo)grilo=window.SONS&&SONS.laco(AC,AC.destination,'n/grilos_noite',0);if(grilo)grilo.g(n?.7:0,.6);if(fora)return;
+  const r=Math.random(),b=(S.players&&S.players[S.view]||{}).builds||{},h=new Date().getHours();if(r<.4){if(!n)bicho('a/passaro_'+(1+Math.floor(Math.random()*3)),1.6)}else if(r<.47){if(b.galinheiro)bicho(h>=5&&h<8?'n/galo':'n/galinha',.6)}else if(r<.52){if(b.curral||b.ordenha)bicho('n/vaca',.6)}else if(r<.56){if(b.chiqueiro)bicho('n/porco',.6)}},2200);
 /* ---------- fazenda isométrica ---------- */
 const cv=$('#farm'),cx=cv.getContext('2d');let W=0,H=0,TW=40,ox=0,oy=0,life;const N=10,INK='#3b2412';let BB=null;const CEMO={'Armazém':'📦','Bombeiros':'🚒','Construtora':'🏗️','Distribuidora':'🚚','Engenho':'⚙️','Banco':'🏦'};
 const VG=[[0,0],[1,0],[2,0],[3,0],[0,1],[3,1],[0,2],[3,2],[0,3],[1,3],[2,3],[3,3],[2,1]],VB=13;/* bloco de cada fazenda; cidade (1,1), lago (1,2), mata (2,2) */
@@ -2886,7 +2889,7 @@ function gxBuild(){const h=document.createElement('div');h.id='hud';h.innerHTML=
  <div id="hxO"></div><nav class="hx-dock">${['ped','cel','mud'].map(k=>{const m=MX.find(x=>x.k===k);return `<button data-gx="${k}"><span>${m.e}</span><b>${m.n}</b><i hidden></i></button>`}).join('')}<button data-gx="prod" id="hxP"><span>🏭</span><b>Produção</b><i hidden></i></button><button data-gx="mais"><span>🧺</span><b>Tudo</b><i hidden></i></button></nav>`;document.body.append(h);
  const sh=document.createElement('div');sh.id='sheet';sh.hidden=true;sh.innerHTML='<div class="sh-bg" data-gx="x"></div><div class="sh-in" role="dialog" aria-modal="true"><div class="sh-h"><b id="shT"></b><button data-gx="x" aria-label="Fechar">✕</button></div><div class="sh-b"><div id="gxGrid"></div></div></div>';document.body.append(sh);const B=sh.querySelector('.sh-b');
  const hist=document.querySelector('#log').closest('section');hist.id='histTab';hist.querySelector('details').open=true;
- const set=document.createElement('section');set.className='card';set.id='gxSet';document.querySelector('.tp[data-p=ajustes]').prepend(set);set.append(document.querySelector('body>header'));set.insertAdjacentHTML('beforeend','<div class="row" style="margin-top:8px"><button class="btn alt" id="gxHelp">👴 Rever as dicas do vovô</button><a class="btn alt" href="privacidade.html" target="_blank" rel="noopener" id="gxPriv">🔒 Política de privacidade</a></div><p class="mut" style="margin:8px 0 0">Diga, Ordene, Germine! · jogo criado por <b>Diorge Terra</b> · sons de interface: Kenney (CC0)</p>');
+ const set=document.createElement('section');set.className='card';set.id='gxSet';document.querySelector('.tp[data-p=ajustes]').prepend(set);set.append(document.querySelector('body>header'));set.insertAdjacentHTML('beforeend','<div class="row" style="margin-top:8px"><button class="btn alt" id="gxHelp">👴 Rever as dicas do vovô</button><a class="btn alt" href="privacidade.html" target="_blank" rel="noopener" id="gxPriv">🔒 Política de privacidade</a></div><p class="mut" style="margin:8px 0 0">Diga, Ordene, Germine! · jogo criado por <b>Diorge Terra</b></p>');
  set.querySelector('#phBtn')?.remove();
  const pl=document.querySelector('.tp[data-p=jogo]');{const l=document.createElement('section');l.className='card';l.id='landTab';pl.append(l)}pl.prepend(document.querySelector('#players'));document.querySelectorAll('.tp').forEach(t=>B.append(t));document.querySelector('#tabs').style.display='none';document.querySelector('.legend')?.remove();document.querySelector('body>footer')?.remove();
  const fx2=document.createElement('div');fx2.id='gxfx';document.body.append(fx2);const v=document.createElement('div');v.id='vovo';v.hidden=true;document.body.append(v);const hd=document.createElement('div');hd.id='mao';hd.hidden=true;hd.textContent='👆';document.body.append(hd);document.body.classList.add('gx')}

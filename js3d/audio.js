@@ -9,7 +9,7 @@ A.init = function () {
   const master = C.createGain(); master.gain.value = .9; const comp = C.createDynamicsCompressor(); master.connect(comp); comp.connect(C.destination);
   ['amb', 'mus', 'sfx'].forEach(k => { bus[k] = C.createGain(); bus[k].gain.value = A.on[k] ? ({ amb: .5, mus: .32, sfx: .9 })[k] : 0; bus[k].connect(master); });
   const rv = C.createConvolver(), len = C.sampleRate * 1.2, b = C.createBuffer(2, len, C.sampleRate); for (let ch = 0; ch < 2; ch++) { const d = b.getChannelData(ch); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 3); } rv.buffer = b; const rg = C.createGain(); rg.gain.value = .18; rv.connect(rg); rg.connect(master); bus.rev = rv;
-  startEngine(); startAmb(); startMusic();
+  startEngine(); startAmb(); startMusic(); if (window.SONS) SONS.abre();
 };
 A.suspend = () => { if (C && C.state === 'running') C.suspend(); };
 A.set = (k, v) => { A.on[k] = v; if (bus[k]) bus[k].gain.setTargetAtTime(v ? ({ amb: .5, mus: .32, sfx: .9 })[k] : 0, now(), .1); };
@@ -59,12 +59,16 @@ function startEngine() {
   const sqF = C.createBiquadFilter(); sqF.type = 'bandpass'; sqF.frequency.value = 1750; sqF.Q.value = 7; const sqG = C.createGain(); sqG.gain.value = 0; nz().connect(sqF); sqF.connect(sqG); sqG.connect(bus.sfx);
   const wF = C.createBiquadFilter(); wF.type = 'lowpass'; wF.frequency.value = 650; const wG = C.createGain(); wG.gain.value = 0; nz().connect(wF); wF.connect(wG); wG.connect(bus.sfx);
   const rF = C.createBiquadFilter(); rF.type = 'bandpass'; rF.frequency.value = 260; rF.Q.value = .6; const rG = C.createGain(); rG.gain.value = 0; nz().connect(rF); rF.connect(rG); rG.connect(bus.sfx);
-  eng = { out, lp, body, ws, pre, cut, lay, inF, inG, tb, tbG, e1, e2, e3, eG, sqG, sqF, wG, rG, rF, rpm: 800, gear: 0, boost: 0, gas: 0, shiftT: 0, popT: 0, revT: 0, built: null };
+  eng = { nx: [sqF, wF, rF, e1, e2g, e3g], out, lp, body, ws, pre, cut, lay, inF, inG, tb, tbG, e1, e2, e3, eG, sqG, sqF, wG, rG, rF, rpm: 800, gear: 0, boost: 0, gas: 0, shiftT: 0, popT: 0, revT: 0, built: null };
   buildEngine();
 }
+// troca os chiados do pneu, do vento, do asfalto e do elétrico pelos sons do banco
+function reais() { const B = window.SONS; if (!B || eng.real) return; eng.real = 1; const p = (g, k, v) => { const n = B.laco(C, g, k, v); return n; };
+  eng.nx.forEach(n => { try { n.disconnect(); } catch (e) { } }); p(eng.sqG, 'c/pneu_cantando', 2.5); p(eng.wG, 'c/vento_velocidade', 2.5); eng.rod = p(eng.rG, 'c/rodagem', 2.5); eng.ele = p(eng.eG, 'c/motor_eletrico', 5); }
 function buildEngine() {
-  if (!eng) return; const P = EP[ek]; eng.lay.forEach(l => { if (l.src) { try { l.src.stop(); } catch (e) { } l.src.disconnect(); l.src = null; } });
+  if (!eng) return; reais(); const P = EP[ek]; eng.lay.forEach(l => { if (l.src) { try { l.src.stop(); } catch (e) { } l.src.disconnect(); l.src = null; } });
   if (!P) { eng.built = 'eletrico'; return; }
+  if (window.SONS) { const kk = ek, nm = kk === 'l4' ? '4cil' : kk; eng.lay.forEach((l, i) => { const k = 'c/motor_' + nm + '_' + ['lenta', 'media', 'alta'][i]; SONS.pega(k).then(b => { if (ek !== kk || l.src) return; const s = C.createBufferSource(), v = C.createGain(); v.gain.value = SONS.v[k]; s.buffer = b; s.loop = true; s.connect(v); v.connect(l.g); s.start(0, Math.random()); l.src = s; }).catch(() => { }); }); eng.ws.curve = shaper(.02); eng.body.frequency.value = P.f[0][0] * 1.6; eng.built = ek; return; }
   eng.lay.forEach((l, i) => { const s = C.createBufferSource(); s.buffer = engLoop(P, REF[i]); s.loop = true; s.connect(l.g); s.start(); l.src = s; });
   eng.ws.curve = shaper(P.grit * (.7 + epow * .6)); eng.body.frequency.value = P.f[0][0] * 1.6; eng.built = ek;
 }
@@ -79,10 +83,10 @@ A.engine = function (speed01, on, surface, ctl = {}) {
   const g01 = Math.max(gas, E.revT > 0 ? 1 : 0); E.gas += (g01 - E.gas) * .25;
   // pneu, vento e rodar
   E.sqG.gain.setTargetAtTime(on ? Math.min(.16, (ctl.slip || 0) * .2) * Math.min(1, s * 3) : 0, t, .05);
-  E.wG.gain.setTargetAtTime(on ? s * s * .09 : 0, t, .15); E.rG.gain.setTargetAtTime(on ? .03 + s * .07 : 0, t, .1); E.rF.frequency.setTargetAtTime(180 + s * 500 + (surface === 'grama' ? -80 : 0), t, .1);
+  E.wG.gain.setTargetAtTime(on ? s * s * .09 : 0, t, .15); E.rG.gain.setTargetAtTime(on ? .03 + s * .07 : 0, t, .1); if (E.rod) E.rod.f(.7 + s * .6); E.rF.frequency.setTargetAtTime(180 + s * 500 + (surface === 'grama' ? -80 : 0), t, .1);
   if (el) {
     const f = 140 + s * 2300 * (1 + A.boost * .15);
-    E.e1.frequency.setTargetAtTime(f, t, .06); E.e2.frequency.setTargetAtTime(f * 2.02, t, .06); E.e3.frequency.setTargetAtTime(3800 + s * 300, t, .2);
+    if (E.ele) E.ele.f(f / 620); E.e1.frequency.setTargetAtTime(f, t, .06); E.e2.frequency.setTargetAtTime(f * 2.02, t, .06); E.e3.frequency.setTargetAtTime(3800 + s * 300, t, .2);
     E.eG.gain.setTargetAtTime(on ? (.012 + E.gas * .04 + s * .02) * (.8 + epow * .5) : 0, t, .08); E.out.gain.setTargetAtTime(0, t, .05); E.tbG.gain.setTargetAtTime(0, t, .05); return;
   }
   E.eG.gain.setTargetAtTime(0, t, .05);
@@ -112,8 +116,13 @@ A.engine = function (speed01, on, surface, ctl = {}) {
   // estalos do escapamento na desaceleração em giro alto
   E.popT -= dt; if (on && !gas && r01 > .45 && E.popT <= 0 && Math.random() < P.pops * .25) { E.popT = .06 + Math.random() * .12; A.sfx('pop', .5 + Math.random() * .5); }
 };
+// sons de verdade (snd/banco.js); o que não estiver lá continua feito na hora
+const NM = {"tap":"i/toque_mundo","ui":"i/abrir_painel","join":"i/entrou","check":"i/ponto_ok","lap":"i/ponto_ok","win":"i/vitoria","lose":"i/derrota","item":"i/item","title":"i/titulo","tick":"i/tique","coin":"m/moeda","buy":"m/compra","pickup":"m/apanhar","place":"m/colocar","rustle":"m/folhas","pour":"m/despejar","heal":"m/cura","squeak":"m/mola","chirp":"m/passarinho","cheer":"m/torcida","whistle":"m/apito","camera":"m/foto","snap":"m/obturador","thunder":"m/trovao","pass":"m/passou_perto","whoosh":"m/vulto","land":"m/pouso","respawn":"m/renasce","portal":"m/portal","siren":"c/sirene","bump":"c/batida_leve","crunch":"c/batida_forte","clank":"c/peca_metal","skid":"c/freada","pop":"c/estouro_escape","bov":"c/alivio_turbo","turbo":"c/turbo","nitro":"c/nitro","boom":"q/explosao","missile":"q/foguete","shot":"q/rifle_curto","mg":"d/metralhadora","alien":"d/inseto","splash":"m/queda_na_agua"}, FIXO = /^(ui|join|check|lap|win|lose|item|title|coin|buy|heal|respawn|portal|siren)$/;
+const banco = (k, x) => { const B = window.SONS, d = bus.sfx, V = 1 / .81; if (!B) return false; const u = .94 + Math.random() * .12;
+  if (k === 'horn') return B.toca(C, d, 'c/buzina', V, x || 1); if (k === 'latido') return B.toca(C, d, 'm/latido', V, (x || 1) * u); if (k === 'nota') return B.toca(C, d, 'i/nota', V, Math.pow(2, (x || 0) / 12)); if (k === 'beep') return B.toca(C, d, 'i/bipe', V, x ? 1.5 : .75);
+  return NM[k] ? B.toca(C, d, NM[k], V * (x == null ? 1 : Math.min(1.5, x / (k === 'boom' || k === 'bov' ? 1 : .6))), FIXO.test(k) ? 1 : u) : false; };
 A.sfx = function (k, x) {
-  if (!C || !A.on.sfx) return; const t = now();
+  if (!C || !A.on.sfx) return; if (banco(k, x)) return; const t = now();
   switch (k) {
     case 'tap': noise(.04, .2, 'bandpass', 2200, 3, t); tone(660, .05, .05, 'sine', t); break;
     case 'ui': tone(880, .09, .08, 'triangle', t); tone(1320, .12, .06, 'triangle', t + .06); break;
@@ -172,7 +181,12 @@ A.sfx = function (k, x) {
 A.setTheme = t => { A.theme = t; };
 let rainG = null; A.env = { bio: 'campo', rain: 0 };
 // clima e paisagem da estrada (modo Aventura)
-A.weather = (rain, bio) => { A.env.rain = rain; if (bio) A.env.bio = bio; if (!C) return; if (!rainG) { const s = C.createBufferSource(); s.buffer = noiseBuf(); s.loop = true; const f = C.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 1200; const f2 = C.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = 7000; rainG = C.createGain(); rainG.gain.value = 0; s.connect(f); f.connect(f2); f2.connect(rainG); rainG.connect(bus.amb); s.start(); } rainG.gain.setTargetAtTime(rain * .35, now(), .5); };
+A.weather = (rain, bio) => { A.env.rain = rain; if (bio) A.env.bio = bio; if (!C) return; if (window.SONS) { if (!rainG && rain) { rainG = C.createGain(); rainG.gain.value = 0; rainG.connect(bus.amb); SONS.laco(C, rainG, 'a/chuva', 1 / .45 / .35); } if (rainG) rainG.gain.setTargetAtTime(rain * .35, now(), .5); return; } if (!rainG) { const s = C.createBufferSource(); s.buffer = noiseBuf(); s.loop = true; const f = C.createBiquadFilter(); f.type = 'highpass'; f.frequency.value = 1200; const f2 = C.createBiquadFilter(); f2.type = 'lowpass'; f2.frequency.value = 7000; rainG = C.createGain(); rainG.gain.value = 0; s.connect(f); f.connect(f2); f2.connect(rainG); rainG.connect(bus.amb); s.start(); } rainG.gain.setTargetAtTime(rain * .35, now(), .5); };
+// o que se ouve em volta no mundo: grilos à noite, mar perto da praia, trem passando, bichos e passos
+const LV = {}; A.noite = false;
+A.volta = (n, v) => { if (!C || !window.SONS) return; let l = LV[n]; if (!l) { if (v < .02) return; l = LV[n] = SONS.laco(C, n === 'trem' ? bus.sfx : bus.amb, 'n/' + n, 0); if (!l) return; } l.g((n === 'trem' ? 1.23 : 2.2) * v, .4); };
+A.vivo = (k, v = 1, r) => { if (C && A.on.sfx && window.SONS && v > .03) SONS.toca(C, bus.sfx, k, v * 1.23, r || rnd(.93, 1.07)); };
+A.cala = () => { for (const n in LV) if (LV[n]) LV[n].g(0, .2); };
 // quarto: relógio, passarinhos lá fora, carro passando na rua; natal: sininhos
 function startAmb() {
   const air = C.createBufferSource(); air.buffer = noiseBuf(); air.loop = true; const af = C.createBiquadFilter(); af.type = 'lowpass'; af.frequency.value = 300; const ag = C.createGain(); ag.gain.value = .05; air.connect(af); af.connect(ag); ag.connect(bus.amb); air.start();
@@ -180,7 +194,7 @@ function startAmb() {
   setInterval(() => {
     if (!C || C.state !== 'running') return; const t = now(); k++;
     if (A.theme !== 'estrada') noise(.015, .05, 'bandpass', 3500, 8, t); // tique-taque
-    if (A.theme === 'estrada') { const b = A.env.bio; if (A.env.rain > .5 && Math.random() < .03) A.sfx('thunder'); if ((b === 'campo' || b === 'serra') && A.env.rain < .3 && Math.random() < .35) { const f = rnd(2600, 3600); for (let i = 0; i < 4; i++) tone(f * rnd(.9, 1.15), .07, .014, 'sine', t + .15 + i * .11, f * 1.25, bus.amb); } if (b === 'cidade' && Math.random() < .12) A.sfx('horn', rnd(.8, 1.2)); return; }
+    if (A.theme === 'estrada') { const b = A.env.bio; if (A.env.rain > .5 && Math.random() < .03) A.sfx('thunder'); if ((b === 'campo' || b === 'serra') && A.env.rain < .3 && Math.random() < .35) { if (window.SONS) { if (!A.noite) SONS.toca(C, bus.amb, 'a/passaro_' + (1 + Math.floor(Math.random() * 3)), 3, rnd(.94, 1.06)); return; } const f = rnd(2600, 3600); for (let i = 0; i < 4; i++) tone(f * rnd(.9, 1.15), .07, .014, 'sine', t + .15 + i * .11, f * 1.25, bus.amb); } if (b === 'cidade' && Math.random() < .12) A.sfx('horn', rnd(.8, 1.2)); return; }
     if (A.theme === 'natal') { if (k % 3 === 0) [2093, 2637, 3136].forEach((f, i) => tone(f * rnd(.98, 1.02), .6, .015, 'sine', t + i * .09, null, bus.amb)); }
     else if (Math.random() < .25) { const b = rnd(2800, 3800); for (let i = 0; i < 3; i++) tone(b * rnd(.95, 1.1), .06, .012, 'sine', t + .2 + i * .1, b * 1.2, bus.amb); }
     if (k % 41 === 13) noise(3, .03, 'lowpass', 400, 1, t); // carro passando lá fora

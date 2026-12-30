@@ -2104,10 +2104,10 @@ function footOn() { const c = G.car; if (c.mode === 'maq') { AB.MQ.cmd('mq|sai')
   if (Math.abs(c.v) > 6) { toast('Pare o carro para descer', 1100); return; }
   G.parked = { obj: c.obj, st: c.st, x: c.x, z: c.z, h: c.h }; c.obj = new THREE.Group(); G.root.add(c.obj); c.mode = 'foot'; c.v = 0; c.vs = 0;
   c.st = { maxv: .1, acc: 1, turn: 1, grip: 1, drift: 0, off: 1, turbo: { mult: 0, dur: 0, rech: 1 } }; c.x += Math.sin(c.h) * 5; c.z -= Math.cos(c.h) * 5;
-  if (!G.meW) { const L = euLook(); G.meW = walker(null, null, { look: L }); G.meW.esc = L.alt || 1; GE.euSou(G.meW); } G.meW.visible = true; AU.engine(0, false, 'asfalto', {}); toast('🚶 A pé! ⬆️ anda, ⬅️➡️ vira, N corre. Toque 🚗 para voltar ao carro.', 2600); G.placeH = null; }
+  if (!G.meW) { const L = euLook(); G.meW = walker(null, null, { look: L }); G.meW.esc = L.alt || 1; GE.euSou(G.meW); } G.meW.visible = true; AU.engine(0, false, 'asfalto', {}); AU.vivo('n/porta_carro', 1, 1); toast('🚶 A pé! ⬆️ anda, ⬅️➡️ vira, N corre. Toque 🚗 para voltar ao carro.', 2600); G.placeH = null; }
 function footOff(call) { const c = G.car, P = G.parked; if (!P) return; const near = Math.hypot(P.x - c.x, P.z - c.z) < 14;
   G.root.remove(c.obj); c.obj = P.obj; c.st = P.st; c.mode = null; c.v = 0; c.vs = 0;
-  if (near) { c.x = P.x; c.z = P.z; c.h = P.h; } else { toast('🚗 Seu carro chegou!', 1300); }
+  if (near) { AU.vivo('n/porta_carro', 1, 1); c.x = P.x; c.z = P.z; c.h = P.h; } else { toast('🚗 Seu carro chegou!', 1300); }
   c.obj.position.set(c.x, .3, c.z); G.parked = null; if (G.meW) G.meW.visible = false; if (G.vara) rodEnd(); G.placeH = null; }
 function footStep(c, dt, I) { if (AB.CD.viajando()) return; if (AB.LU.passoPe(c, dt, I)) return;
   const run = (G.correr || I.nitro || I.hand) && AB.CP.podeCorrer(), vmax = AB.CP.passo() * (run ? 15 : 6.5) * AB.MO.veloc() * (run ? AB.LU.forma().corre : 1);
@@ -2118,8 +2118,15 @@ function footStep(c, dt, I) { if (AB.CD.viajando()) return; if (AB.LU.passoPe(c,
   c.x = nx; c.z = nz; const R = 1.1;
   for (const o of near(c.x, c.z)) { let px, pz; if (o.b) { px = clamp(c.x, o.b.x0, o.b.x1); pz = clamp(c.z, o.b.z0, o.b.z1); } else { const dx = c.x - o.c.x, dz = c.z - o.c.z, d = Math.hypot(dx, dz) || 1; px = o.c.x + dx / d * o.c.r; pz = o.c.z + dz / d * o.c.r; }
     const dx = c.x - px, dz = c.z - pz, d = Math.hypot(dx, dz); if (d < R) { const k = (R - d) / (d || 1); c.x += (dx || .01) * k; c.z += (dz || .01) * k; } }
-  c.surf = roadAt(c.x, c.z);
+  c.surf = roadAt(c.x, c.z); c.pa = (c.pa || 0) + Math.abs(c.v) * dt; if (c.pa > (run ? 4.6 : 3)) { c.pa = 0; AU.vivo(c.surf === 'asfalto' || c.surf === 'calcada' ? 'n/passos_calcada' : 'n/passos_grama', run ? 1.2 : .9); }
 }
+/* o que se ouve em volta: grilos, mar, trem e os bichos por perto */
+const FALA = { vaca: 'vaca', boi: 'vaca', porco: 'porco', ovelha: 'ovelha', cabra: 'ovelha', galinha: 'galinha', galo: 'galo' };
+function ouveVolta() { if (G.frame % 20) return; const c = G.car, n = (G.dk == null ? 1 : G.dk) < .3, alto = Math.max(0, 1 - Math.max(0, (c.alt || 0) - 10) / 60), lin = x => clamp(x, 0, 1) * alto; AU.noite = n; const den = G.inside || AB.LU.dentro();
+  AU.volta('grilos_noite', n && !den && !(G.wx && G.wx.cur === 'chuva') ? (roadAt(c.x, c.z) === 'grama' ? 1 : .5) * alto : 0); AU.volta('mar', den ? 0 : lin(1 - (c.z - OCEAN.z1) / 170));
+  let td = 1e9, tv = 0; if (G.trains) for (const tr of G.trains) { if (!tr.g.visible) continue; const o = tr.cars[0].position, d = Math.hypot(o.x - c.x, o.z - c.z); if (d < td) { td = d; tv = Math.abs(tr.v || 0); } if (d < 150 && !tr.api && tr.v) { tr.api = 1; AU.vivo('n/apito_trem', lin(1.1 - d / 190), 1); } if (d > 260) tr.api = 0; } AU.volta('trem', G.trainRide ? .6 : tv > 1 ? lin(1 - td / 160) : 0);
+  if (!den && !G.trainRide && Math.random() < .09) { let m = null, md = 70; for (const L of [G.farmAn, G.fauna]) for (const a of L || []) { const k = FALA[a.n || a.t || a.k]; if (!k) continue; const o = a.o || a.obj || a; const p = o.getWorldPosition ? o.getWorldPosition(PV) : a, d = Math.hypot(p.x - c.x, p.z - c.z); if (d < md && Math.random() < .5) { md = d; m = k; } } if (m) AU.vivo('n/' + m, lin(1 - md / 75)); } }
+const PV = new THREE.Vector3();
 function footBtns() { const c = G.car, P = G.parked; let h = ''; if (c.x < -50000 || AB.LU.caindo()) return h;
   if (P && Math.hypot(P.x - c.x, P.z - c.z) < 14) h += `<button data-a="foot">🚗 Entrar no carro</button>`;
   if (G.vara) return h + rodBtns();
@@ -2402,7 +2409,7 @@ const IMGB = k => `<img src="img/${k}.webp" alt="" style="width:30px;height:30px
 function farmLife(g, f, side) {
   const an = f.an || {}, list = ['vaca', 'cavalo', 'cabra', 'ovelha', 'porco', 'galinha', 'pato'], sz = { vaca: .95, cavalo: .9, cabra: .85, ovelha: .9, porco: .9, galinha: .9, pato: .8 };
   const z0 = -side * 12, z1 = -side * 52; let k = 0;
-  list.forEach(t => { for (let i = 0; i < Math.min(5, an[t] || 0); i++, k++) { const o = mdl(t, sz[t]); const a = { o, g, x: -48 + Math.random() * 40, z: Math.min(z0, z1) + Math.random() * Math.abs(z1 - z0), tx: 0, tz: 0, w: Math.random() * 3, sp: t === 'galinha' || t === 'pato' ? 2.2 : 1.4, bx: [-50, -8], bz: [Math.min(z0, z1), Math.max(z0, z1)] }; o.position.set(a.x, 0, a.z); g.add(o); (G.farmAn = G.farmAn || []).push(a); } });
+  list.forEach(t => { for (let i = 0; i < Math.min(5, an[t] || 0); i++, k++) { const o = mdl(t, sz[t]); const a = { n: t, o, g, x: -48 + Math.random() * 40, z: Math.min(z0, z1) + Math.random() * Math.abs(z1 - z0), tx: 0, tz: 0, w: Math.random() * 3, sp: t === 'galinha' || t === 'pato' ? 2.2 : 1.4, bx: [-50, -8], bz: [Math.min(z0, z1), Math.max(z0, z1)] }; o.position.set(a.x, 0, a.z); g.add(o); (G.farmAn = G.farmAn || []).push(a); } });
   if (k) { const fm = mat('fence'); [[-29, z0], [-29, z1]].forEach(([x, z]) => { const m = new THREE.Mesh(new THREE.BoxGeometry(44, 1.2, .3), fm); m.position.set(x, .9, z); g.add(m); }); }
   if (f.lago) { const lx = 30, lz = -side * 40, wm = new THREE.Mesh(new THREE.CircleGeometry(13, 28), std({ color: '#3f93cf', transparent: true, opacity: .72, roughness: .1 })); wm.rotation.x = -Math.PI / 2; wm.position.set(lx, .5, lz); g.add(wm);
     const rim = new THREE.Mesh(new THREE.TorusGeometry(13.3, .7, 5, 28), mat('rock', { color: '#9a958a' })); rim.rotation.x = Math.PI / 2; rim.position.set(lx, .4, lz); g.add(rim);
@@ -2943,7 +2950,7 @@ function desenhaTudo() { const J = G.car.x < -73900 && G.car.x > -74100 && AB.VO
   const bg = W.scene.background; W.scene.background = null; if (G.sky) G.sky.position.copy(_cj.position); (G.clouds || []).forEach(c => { const u = c.userData; c.position.set(_cj.position.x + u.ox, u.y, _cj.position.z + u.oz); }); const cr = G.sun.castShadow; const ac = R.autoClear; R.autoClear = false; gl.depthRange(.08, 1); R.render(W.scene, _cj); R.autoClear = ac; gl.depthRange(0, 1); W.scene.background = bg; }
 function frame(now) { swayU.value = now / 1000; if (W.R && G) { W.R.shadowMap.autoUpdate = false; W.R.shadowMap.needsUpdate = G.frame % 3 === 0 || G.frame < 30; }
   if (!G || !G.on) return; G.raf = requestAnimationFrame(frame); if (G.pausa) { G.last = now; return; } if (G.jan) { if (G.jan.q) { G.last = now; return; } if (now - (G.jan.t || 0) < 80) return; G.jan.t = now; for (const k in K) K[k] = false; }
-  const dt = Math.min(G.jan ? .1 : .05, (now - (G.last || now)) / 1000); G.last = now; G.t += dt; W.t = G.t;
+  const dt = Math.min(G.jan ? .1 : .05, (now - (G.last || now)) / 1000); G.last = now; G.t += dt; W.t = G.t; try { ouveVolta(); } catch (e) { }
   I.gas = !!(K.gas || K.tgas); I.brk = !!(K.brk || K.tbrk); I.steer = ((K.right || K.tright) ? 1 : 0) - ((K.left || K.tleft) ? 1 : 0); I.nitro = !!(K.nitro || K.tnitro); I.hand = !!K.hand;
   if (G.pkRide || G.trainRide || G.busRide || AB.CD.viajando() || G.ed || G.foto || AB.FS.jogando()) { G.pkIn = { gas: I.gas, brk: I.brk, steer: I.steer }; I.gas = I.brk = I.nitro = false; I.steer = 0; }
   const c = G.car; if (G.mis && G.mis.freeze > 0) { G.mis.freeze -= dt; I.gas = false; } const vAir = c.air ? c.v : null, v0R = c.v; stepCar(c, dt, c.air ? Object.assign({}, I, { gas: false, brk: false, nitro: false, steer: (I.steer || 0) * .25 }) : I); if (vAir != null && c.air) c.v = vAir * (1 - .04 * dt); AB.MQ.reboca(c, v0R, dt); try { pkStep(dt); fishStep(dt); skyStep(dt); birdsStep(dt); trainStep(dt); taxiStep(dt); farmLifeStep(dt); try { lazerStep(dt); } catch (e) { console.warn('lazer', e); G.mg = null; G.camOv = null; } try { faunaStep(dt); } catch (e) { console.warn('fauna', e); G.fauna = []; } } catch (e) { console.warn(e); } wxStep(dt); crowdStep(dt); flyStep(dt); fuelStep(dt); lightStep(dt); boatStep(dt); dayNight(); missionStep(dt); gpsStep(dt); farStep(); hwTrafStep(dt); try { AB.step(dt, G.t); } catch (e) { console.warn('aberto', e); } try { mergeStep(); } catch (e) { console.warn('merge', e); G.merged = 2; } fxStep(dt); trafficStep(dt); pplStep(dt); propsStep(dt); G.anim.forEach(f => f(G.t));
@@ -3024,7 +3031,7 @@ export function open(host, el) {
   G.cp = new THREE.Vector3(s.x - 20, 10, s.z);
   if (keep.balloon) try { carBalloon(keep.balloon); } catch (e) { }
   makeUI(el);
-  AU.init(); AU.setTheme('estrada'); AU.set('mus', false); AU.set('amb', !!host.sound().amb); AU.set('sfx', !!host.sound().sfx); AU.weather(0, 'campo');
+  AU.init(); window.SOMUNDO = 1; AU.setTheme('estrada'); AU.set('mus', false); AU.set('amb', !!host.sound().amb); AU.set('sfx', !!host.sound().sfx); AU.weather(0, 'campo');
   G.onResize = resize; addEventListener('resize', resize); resize(); dayNight(true); try { fatias(G.root); } catch (e) { console.warn('fatias', e); }
   if (G.car.hp <= 0) G.car.broke = true;
   toast(D.startAt === 'farm' ? '🏡 Saindo da fazenda: siga a estrada até a cidade' : '🚗 Boa viagem! Pare nas faixas amarelas para entrar nos lugares', 2600);
@@ -3032,7 +3039,7 @@ export function open(host, el) {
   G.raf = requestAnimationFrame(frame);
 }
 export function close(silent) {
-  if (!G) return; G.on = false; cancelAnimationFrame(G.raf); try { AU.engine(0, false, 'asfalto', {}); } catch (e) { } if (G.ride) { try { restoreVehicle(); } catch (e) { } } if (G.mis) endMission(false, true); if (G.car && H.saveCar) try { H.saveCar({ hp: G.car.hp, fuel: G.car.fuel }); } catch (e) { } if (!silent) setTimeout(() => { if (!G) AU.suspend(); }, 250);
+  if (!G) return; G.on = false; window.SOMUNDO = 0; AU.cala(); cancelAnimationFrame(G.raf); try { AU.engine(0, false, 'asfalto', {}); } catch (e) { } if (G.ride) { try { restoreVehicle(); } catch (e) { } } if (G.mis) endMission(false, true); if (G.car && H.saveCar) try { H.saveCar({ hp: G.car.hp, fuel: G.car.fuel }); } catch (e) { } if (!silent) setTimeout(() => { if (!G) AU.suspend(); }, 250);
   removeEventListener('keydown', G.onKey); removeEventListener('keyup', G.onKey); removeEventListener('resize', G.onResize);
   if (G.car) keep.car = G.ride && G.rideFrom ? G.rideFrom : { x: G.car.x, z: G.car.z, h: G.car.h };
   if (G.root) { W.scene.remove(G.root); G.root.traverse(o => { if (o.geometry && !Object.values(GEOS).includes(o.geometry)) o.geometry.dispose(); }); }
