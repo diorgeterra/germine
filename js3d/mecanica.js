@@ -43,6 +43,8 @@ export function efeito(r, k) { const e = { v: 1, a: 1, g: 1, b: 1, p: 0, no: '' 
   let f = 0; for (let i = 0; i < 4; i++) if (r.pc['p' + i] != null && r.pc['p' + i] <= 1) { f++; e.p += i % 2 ? -.22 : .22; } else if (q('p' + i, 30)) e.g *= .95; if (f) { e.v *= .5; e.a *= .6; e.g *= .75; } e.f = f; const Q = r.q || {}; if (Q.esc === 'e') e.v *= 1.03; if (Q.carb === 'e' || Q.inv === 'e') e.a *= 1.08; if (Q.velas === 'e') e.a *= 1.04; if (Q.amd === 'e' && Q.amt === 'e') e.g *= 1.1; if (Q.fre === 'e') e.b *= 1.25; if ([0, 1, 2, 3].every(i => r.pc['p' + i] == null || Q['p' + i] === 'e')) e.g *= 1.08; return e; }
 const comum = () => { const c = car(); return c && !c.mode && !G().own && !G().ride && tipo(sel()) !== 'b'; };
 const refaz = () => { const r = rec(), c = car(); S.ef = efeito(r, sel()); if (comum()) { c.hp = saude(r, sel()); c.broke = c.hp <= 0; } P().carHp = saude(r, sel()); G().placeH = null; };
+/* peça posta com as próprias mãos (carga.js) */
+export const poeP = (k, id, q, f) => { const r = rec(k), g = G(); r.pc[id] = q; r.q = r.q || {}; if (f === 'nova') r.q[id] = 'o'; else r.q[id] = 'u'; r.pane = ''; const o = g.parked && g.parked.obj; if (k === sel()) { if (o) veste(o, r, k, 1); S.ef = efeito(r, k); P().carHp = saude(r, k); } G().placeH = null; };
 export const parado = () => S && S.ef && comum() && mem().on ? S.ef.no : '';
 export const fatores = c => S && S.ef && c === car() && comum() && mem().on ? S.ef : NEUTRO; const NEUTRO = { v: 1, a: 1, g: 1, b: 1, p: 0 };
 export const cor = k => { const r = P().mec && P().mec.c[k]; return r && r.cor; };

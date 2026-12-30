@@ -403,7 +403,7 @@ const roadAt = (x, z) => { const ab = AB.roadAt(x, z); if (ab) return ab; if (G.
   return 'grama';
 };
 function stepCar(c, dt, I) {
-  if (c.mode === 'maq' && AB.MQ.passo(c, dt, I)) return; if (AB.FT.passo(c, dt, I) || AB.FR.passo(c, dt, I)) return; if (AB.SD.ocupado() || AB.CM.ocupado()) { c.v = 0; c.vs = 0; return; } if (AB.CB.passo(c) || AB.VG.passo(c)) return; if (AB.MC.passo(c, dt, I)) return; if (c.mode === 'foot') return footStep(c, dt, I); if (c.mode === 'fly' && AB.VO.passoVoo(c, dt, I)) return;
+  if (c.mode === 'maq' && AB.MQ.passo(c, dt, I)) return; if (AB.CG.passo(c, dt, I) || AB.FT.passo(c, dt, I) || AB.FR.passo(c, dt, I)) return; if (AB.SD.ocupado() || AB.CM.ocupado()) { c.v = 0; c.vs = 0; return; } if (AB.CB.passo(c) || AB.VG.passo(c)) return; if (AB.MC.passo(c, dt, I)) return; if (c.mode === 'foot') return footStep(c, dt, I); if (c.mode === 'fly' && AB.VO.passoVoo(c, dt, I)) return;
   const st = c.st, surf = c.mode ? 'asfalto' : roadAt(c.x, c.z), off = surf === 'grama' || surf === 'terra' || surf === 'areia', grip0 = surf === 'grama' ? .8 : surf === 'terra' ? .85 : 1;
   const mf = AB.MC.fatores(c), vmax = mf.v * MAXV * st.maxv * (c.x > 300 && !c.mode && AB.LE.livre(c.x, c.z) ? 1.3 : 1) * (c.turboT > 0 ? st.turbo.mult || 1.3 : 1) * (off ? st.off : 1) * (c.hp < 30 ? .85 : 1) * (c.hp <= 0 ? 0 : 1);
   if (I.nitro && c.turboC >= 1 && !(c.turboT > 0) && st.turbo.mult && c.hp > 0) { c.turboT = st.turbo.dur; c.turboC = 0; AU.sfx('turbo'); toast('NITRO! 🔥', 800); G.fovK = 1; }
@@ -656,8 +656,8 @@ function hudStep() {
     } }
   else if (pi >= 0 && !G.mis && G.dismiss !== pi) h = `<button class="alt" disabled>Pare em cima da faixa</button>`;
   if (pi >= 0 && slow && G.dismiss !== pi && h && !abh && !G.mis && !G.mg && !G.ride && !G.pkRide) h = AB.extra(G.pads[pi]) + h; if (!abh && !G.mis && !G.pkRide && !G.trainRide && !G.busRide) { const e = AB.pe(); if (e) h = e + h; }
-  if ((!h || (c.mode === 'foot' && pi < 0 && !abh)) && c.mode === 'foot' && !G.mis && !G.pkRide && !G.trainRide && !G.busRide && !G.mg) { const f = footBtns(); if (!h.includes(f)) h = h + f; }
-  if (!abh && c.mode === 'foot' && pi >= 0 && G.parked && Math.hypot(G.parked.x - c.x, G.parked.z - c.z) < 14 && !G.mis && !h.includes('data-a="foot"')) h = `<button data-a="foot">🚗 Entrar no carro</button>` + h;
+  if ((!h || (c.mode === 'foot' && pi < 0 && !abh)) && c.mode === 'foot' && !G.mis && !G.pkRide && !G.trainRide && !G.busRide && !G.mg && !AB.CG.oc()) { const f = footBtns(); if (!h.includes(f)) h = h + f; }
+  if (!abh && !AB.CG.oc() && c.mode === 'foot' && pi >= 0 && G.parked && Math.hypot(G.parked.x - c.x, G.parked.z - c.z) < 14 && !G.mis && !h.includes('data-a="foot"')) h = `<button data-a="foot">🚗 Entrar no carro</button>` + h;
   if (!G.mis && c.mode !== 'foot' && !G.own && (c.fuel != null && c.fuel <= 0.001) && !AB.MC.parado() && !AB.MC.ocupado()) { const tl = towList(), b0 = tl.find(t => t.ok);
     if (b0) h += `<button class="red" data-a="guincho" data-x="${tl.indexOf(b0)}">🚨 Guincho: ${b0.n.replace('Guincho ', '').replace(/^· |^de /, '')} · ${b0.km} · 💰${b0.pr}</button>`;
     h += `<button class="alt" data-a="guinchos">📱 Ver outros guinchos</button>`;
@@ -732,6 +732,7 @@ const FR9 = { entregas: ['#2f7f6a', [[3.3, 0], [-2.9, 1]]], lixo: ['#2f9a4c', [[
 function frotaModel(kind, cor) { const F = FR9[kind]; if (!F || !KIT['cm_' + kind] || !KIT.cm_r) return null; const col = cor || F[0], r = new THREE.Group(), g = new THREE.Group(), W4 = [], M = (n, t) => { const m = new THREE.Mesh(t ? tinted(n, col) : KIT[n], t ? KCAR : KM); m.castShadow = true; m.userData.noMerge = true; return m; }; r.add(g); g.add(M('cm_' + kind, 1)); r.userData = { wheels: W4, kind: '3d', cm: kind, corC: col }; const roda = (x, s, n, y = 1.05, z = n === 'cm_rd' ? 1.42 : 1.60) => { const w = new THREE.Group(), m = M(n); if (s < 0) m.rotation.y = Math.PI; w.add(m); w.position.set(x, y, s * z); w.rotation.order = 'YXZ'; w.userData.r = y; g.add(w); W4.push(w); }; F[1].forEach(([x, d]) => { roda(x, 1, d ? 'cm_rd' : 'cm_r'); roda(x, -1, d ? 'cm_rd' : 'cm_r'); });
   if (kind === 'estrada') { const w = new THREE.Group(); w.add(M('cm_rolo')); w.position.set(3.38, 1.55, 0); w.userData.r = 1.55; g.add(w); W4.push(w); }
   if (kind === 'obra') { const c = new THREE.Group(), q = M('cm_obra_c', 1); q.position.set(0, 0, 0); c.add(q); c.position.set(-5.9, 1.72, 0); g.add(c); r.userData.cacamba = c; const sand = new THREE.Mesh(new THREE.SphereGeometry(1, 16, 8, 0, Math.PI * 2, 0, Math.PI / 2).scale(2.9, 1.0, 1.55), std({ color: '#c9a56e' })); sand.position.set(3.1, 1.75, 0); sand.visible = false; c.add(sand); r.userData.cargo = sand; }
+  if (kind === 'munck' && KIT.cm_munck_x) { const q = M('cm_munck_x'); g.add(q); r.userData.cargo = q; }
   if (kind === 'betoneira') { const c = new THREE.Group(), q = M('cm_balao', 1); c.position.set(-1.95, 3.95, 0); c.rotation.z = -.2; c.add(q); g.add(c); r.userData.balao = q; if (G && G.anim) G.anim.push(t => { q.rotation.x = t * 1.3; }); }
   if (kind === 'cegonha') { r.userData.carros = []; const CC = ['#c8202a', '#f2f2f2', '#2b5fb8', '#f2c230', '#1b1b1f', '#2f9a4c'], KK = ['hatch', 'seda', 'suv', 'hatch', 'fusca']; [[-1.4, 2.28], [-5.4, 2.28], [1.2, 5.34], [-3.0, 5.28], [-7.2, 5.22]].forEach(([x, y], i) => { const o = AB.CB.rua(KK[i], CC[i]); if (!o) return; o.scale.setScalar(.80); o.position.set(x, y, 0); g.add(o); r.userData.carros.push(o); }); }
   if (kind === 'bombeiro' && KIT.cm_bb_l1) { const N = (n, t, pai, x = 0, y = 0, z = 0) => { const q = new THREE.Group(); q.position.set(x, y, z); if (n) q.add(M('cm_bb_' + n, t)); pai.add(q); return q; }; const torre = N('giro', 1, g, -4.2, 4.46), braco = N(null, 0, torre, 0, 1), l1 = N('l1', 1, braco), l2 = N('l2', 0, l1, .05, .06), l3 = N('l3', 0, l2, .05, .06), l4 = N('l4', 0, l3, .05, .06), cesta = N('cesta', 0, l4, 7.95, .25), bico = N('bico', 0, cesta, 1.36, .38);
@@ -2122,7 +2123,7 @@ function footOff(call) { const c = G.car, P = G.parked; if (!P) return; const ne
   if (near) { AU.vivo('n/porta_carro', 1, 1); c.x = P.x; c.z = P.z; c.h = P.h; } else { toast('🚗 Seu carro chegou!', 1300); }
   c.obj.position.set(c.x, .3, c.z); G.parked = null; if (G.meW) G.meW.visible = false; if (G.vara) rodEnd(); G.placeH = null; }
 function footStep(c, dt, I) { if (AB.CD.viajando()) return; if (AB.LU.passoPe(c, dt, I)) return;
-  const run = (G.correr || I.nitro || I.hand) && AB.CP.podeCorrer(), vmax = AB.CP.passo() * (run ? 15 : 6.5) * AB.MO.veloc() * (run ? AB.LU.forma().corre : 1);
+  const run = (G.correr || I.nitro || I.hand) && AB.CP.podeCorrer(), vmax = AB.CG.peso() * AB.CP.passo() * (run ? 15 : 6.5) * AB.MO.veloc() * (run ? AB.LU.forma().corre : 1);
   c.v += ((I.gas ? vmax : I.brk ? -3 : 0) - c.v) * Math.min(1, dt * (I.gas || I.brk ? 6 : 10)); c.h += (I.steer || 0) * 2.7 * dt; c.steer = 0; c.vs = 0; c.slip = 0;
   const nx = c.x + Math.cos(c.h) * c.v * dt, nz = c.z + Math.sin(c.h) * c.v * dt;
   const pier = G.fdock && Math.abs(nx - G.fdock.x) < 3.6 && nz > OCEAN.z1 - 110 && nz < OCEAN.z1 + 12; c.py = pier && nz < OCEAN.z1 ? 1.2 : terrainH(nx, nz) + .05;
