@@ -8,7 +8,7 @@ import * as TX from './tex.js';
 import { buildCar, VIEWS, DEFAULT_PARAMS, freshParams, applyDab, mirrorDab, GLASS, RIMS, TIRES, PARTS, STRUCTS, partDefaults, INTERIORS } from './carbuild.js';
 import { toyCar } from '../../../js3d/car.js';
 import * as CP from './capture.js';
-import { ENGINES, TURBOS, WSTYLES, carStats, driveName, styleToyWheels, defaultAxles } from '../../../js3d/carspec.js';
+import { ENGINES, TURBOS, WSTYLES, carStats, driveName, styleToyWheels, defaultAxles } from '../../../js3d/geo.js';
 import AU from './audio.js';
 import * as LIB from './library.js';
 import { cutoutSmart, lassoCut, lassoSmart, loadAI, SEG } from './seg.js';

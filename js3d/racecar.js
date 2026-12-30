@@ -4,7 +4,7 @@ import * as CP from '../jogos/race/js/capture.js';
 import * as LIB from '../jogos/race/js/library.js';
 import { buildCar } from '../jogos/race/js/carbuild.js';
 import { photoCar } from '../jogos/race/js/car.js';
-import { carStats, driveName, ENGINES, TURBOS } from '../jogos/race/js/carspec.js';
+import { carStats, driveName, ENGINES, TURBOS } from './geo.js';
 const ST = 'carros', tx = (m, f) => new Promise((ok, no) => { const r = indexedDB.open('dog-garagem', 1); r.onupgradeneeded = () => r.result.createObjectStore(ST, { keyPath: 'id' }); r.onerror = () => no(r.error); r.onsuccess = () => { const t = r.result.transaction(ST, m), q = f(t.objectStore(ST)); t.oncomplete = () => { r.result.close(); ok(q && q.result); }; t.onerror = () => no(t.error); }; });
 const PR = {}; const guarda = c => tx('readwrite', s => s.put(c)), pega = id => tx('readonly', s => s.get(id));
 export const apaga = id => { delete PR[id]; return tx('readwrite', s => s.delete(id)); };

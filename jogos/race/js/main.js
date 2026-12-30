@@ -5,7 +5,7 @@ import * as WD from './world.js';
 import { toyCar, photoCar, ANGLES, CAR_L, CAR_W } from '../../../js3d/car.js';
 import * as CP from './capture.js';
 import { buildCar, VIEWS } from './carbuild.js';
-import { carStats, defaultAxles, styleToyWheels, ENGINES } from '../../../js3d/carspec.js';
+import { carStats, defaultAxles, styleToyWheels, ENGINES } from '../../../js3d/geo.js';
 import * as GR from './garage.js';
 import * as MK from './maker.js';
 import { NET } from './net.js';
