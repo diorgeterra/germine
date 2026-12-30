@@ -345,7 +345,7 @@ const GC = 40;
 function buildGrid() { const M = new Map(); const add = (k, o) => { let a = M.get(k); if (!a) M.set(k, a = []); a.push(o); };
   G.aabb.forEach(b => { for (let i = Math.floor(b.x0 / GC); i <= Math.floor(b.x1 / GC); i++) for (let j = Math.floor(b.z0 / GC); j <= Math.floor(b.z1 / GC); j++) add(i + ',' + j, { b }); });
   G.circ.forEach(c => add(Math.floor(c.x / GC) + ',' + Math.floor(c.z / GC), { c })); G.grid = M; }
-function near(x, z) { const out = [], seen = new Set(); const cx = Math.floor(x / GC), cz = Math.floor(z / GC); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = G.grid.get((cx + i) + ',' + (cz + j)); if (a) for (const o of a) { const k = o.b || o.c; if (!seen.has(k)) { seen.add(k); out.push(o); } } } return AB.CM.perto(x, z, AB.OE.perto(x, z, AB.LE.near(x, z, out))); }
+function near(x, z) { const out = [], seen = new Set(); const cx = Math.floor(x / GC), cz = Math.floor(z / GC); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = G.grid.get((cx + i) + ',' + (cz + j)); if (a) for (const o of a) { const k = o.b || o.c; if (!seen.has(k)) { seen.add(k); out.push(o); } } } return AB.FA.perto(x, z, AB.HT.perto(x, z, AB.CT.perto(x, z, AB.CM.perto(x, z, AB.OE.perto(x, z, AB.LE.near(x, z, out)))))); }
 
 /* ---------------- o carro do jogador ---------------- */
 function pickupModel(color) { // caminhonete no estilo das miniaturas de metal

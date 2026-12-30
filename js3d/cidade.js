@@ -1,6 +1,6 @@
 // 🏙️ Bairro novo: você desenha as ruas, a prefeitura loteia; metrô, hotel, montadora e passeio a pé — criado por Diorge Terra
 import { THREE, KIT, kload, kmesh, tinted, KM, palco, ui, Lote, clear, Povo, CAMISA, texto, alav, som, nightU } from './palco.js';
-import { carro } from './carro.js';
+import { sobMedida, carro as c9 } from './cabine.js'; const carro = q => { const o = sobMedida(q) || c9('hatch', '#d9302a'); o.scale.setScalar(.6); return o; };
 const T = 11, TAM = [22, 30, 40], PTAM = [0, 900, 2800], RUA = 4;
 // o que o jogador coloca; o resto a prefeitura constrói sozinha
 export const OB = { praca: { n: 'Praça', e: '⛲', c: 60, m: 'cv_praca', d: 'Alegra e valoriza as casas por perto.', r: 4, up: .4 }, escola: { n: 'Escola', e: '🏫', c: 260, m: 'civ_escola', d: 'Famílias novas chegam mais rápido.', r: 8, up: 2 }, hosp: { n: 'Hospital', e: '🏥', c: 380, m: 'civ_hospital', d: 'Saúde para o bairro todo.', r: 10, up: 3 }, bomb: { n: 'Bombeiros', e: '🚒', c: 220, m: 'civ_bombeiros', d: 'Segurança para prédios altos.', r: 9, up: 2 }, solar: { n: 'Usina solar', e: '☀️', c: 200, m: 'ub_solar', d: 'Energia limpa: +10% de renda.', r: 0, up: 0 }, metro: { n: 'Estação de metrô', e: '🚇', c: 320, m: 'cv_est', d: 'Com 2 ou mais, o trem circula sozinho. Prédios altos nascem em volta.', r: 6, up: 1.5 }, hotel: { n: 'Hotel', e: '🏨', c: 600, m: 'ub_hotel', d: 'Monte os quartos e receba hóspedes.', r: 0, up: 0, u: 1 }, mont: { n: 'Montadora', e: '🏭', c: 800, m: 'ub_mont', d: 'Projete e fabrique seus próprios carros.', r: 0, up: 0, u: 1 } };
