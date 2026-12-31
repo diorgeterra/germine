@@ -82,7 +82,7 @@ function rewrite(D) {
       if (D.tw || D.bend) { const t = (x - mid.x) / hx, ang = D.tw * t, yy = y - mid.y, cs = Math.cos(ang), sn = Math.sin(ang); y = mid.y + yy * cs - z * sn; z = yy * sn + z * cs; y -= D.bend * size.y * (1 - t * t); x -= D.bend * .15 * size.x * t * Math.abs(t) * .2; }
       V1.set(x, y, z).applyMatrix4(m.toMesh); a[i * 3] = V1.x; a[i * 3 + 1] = V1.y; a[i * 3 + 2] = V1.z;
     }
-    m.pa.needsUpdate = true; m.o.geometry.computeVertexNormals(); m.o.geometry.computeBoundingSphere();
+    m.pa.needsUpdate = true; { const gn = m.o.geometry.attributes.normal; if (gn && !(gn.array instanceof Float32Array)) m.o.geometry.setAttribute("normal", new THREE.BufferAttribute(new Float32Array(gn.count * 3), 3)); } m.o.geometry.computeVertexNormals(); m.o.geometry.computeBoundingSphere();
   }
 }
 // amassado num ponto (espaço do carrinho), empurrando na direção 'dir'
