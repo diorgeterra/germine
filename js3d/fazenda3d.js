@@ -3,7 +3,7 @@
 import * as THREE from 'three';
 import { GLTFLoader } from './loaders/GLTFLoader.js';
 import { mergeGeometries } from './loaders/BufferGeometryUtils.js';
-import { KIT, kload, kmat, kmesh, KM, KS, KWET, swayU, nightU, blinkU } from './kit.js';
+import { KIT, kload, kmat, kmesh, Bicho, KM, KS, KWET, swayU, nightU, blinkU } from './kit.js';
 export const loadKit = () => Promise.all([kload('kit'), kload('kit_bichos')]);
 const KBL = kmat({ side: THREE.DoubleSide, blink: 1 });
 
@@ -118,7 +118,7 @@ function labelTex(text, col) { const c = document.createElement('canvas'); c.wid
 const GL = new GLTFLoader(), GLB = {};
 function glb(n) { return GLB[n] || (GLB[n] = new Promise((ok, no) => GL.load('js3d/models/' + n + '.json', g => ok(g.scene), undefined, no))); }
 const HIP = { vaca: 1.7, cavalo: 2.7, porco: .85, ovelha: 1, cabra: 1.45, galinha: .42, galo: .42, pato: .4, cao: .9 };
-function animal(n, s) { const g = new THREE.Group(), kg = KIT['an_' + n]; if (kg) { const mt = kmat({ side: THREE.DoubleSide, walk: HIP[n] || .3 }), m = new THREE.Mesh(kg, mt); m.scale.setScalar(s); m.castShadow = m.receiveShadow = true; g.add(m); g.userData.w = mt.userData.w; g.userData.mt = mt; return g; } glb(n).then(sc => { const o = sc.clone(true); o.scale.setScalar(s); g.add(o); }).catch(() => {}); return g; }
+function animal(n, s) { const g = new THREE.Group(), kg = KIT['an_' + n]; if (kg) { const mt = kmat({ side: THREE.DoubleSide, walk: HIP[n] || .3 }), m = kg.userData.R ? new Bicho(kg) : new THREE.Mesh(kg, mt); m.scale.setScalar(s); m.castShadow = m.receiveShadow = true; g.add(m); g.userData.w = mt.userData.w; g.userData.mt = mt; return g; } glb(n).then(sc => { const o = sc.clone(true); o.scale.setScalar(s); g.add(o); }).catch(() => {}); return g; }
 
 /* ---------- kit 3D modelado no Blender (blender/kit_fazenda.py) ---------- */
 let SEA = 0; const SG = {};
@@ -481,7 +481,7 @@ export function createFarm3D(host, H) {
     const near = (f) => { const [ox, oz] = farmXY(f.d.i); return Math.abs(ox - C.x) < 200 / C.zoom && Math.abs(oz - C.z) < 200 / C.zoom; };
     for (const id in F) { const f = F[id], vis = near(f), z = C.zoom > .5;
       for (const a of f.an) { a.o.visible = vis && z; if (!a.o.visible) continue; const w = a.o.userData.w; if (a.wt > 0) { a.wt -= dt; if (w) w.a.value *= .8; continue; } if (w) { w.a.value += (.42 - w.a.value) * .2; w.t.value += dt * (a.sp > 2 ? 15 : 7); } if (!a.tx || Math.hypot(a.tx - a.x, a.tz - a.z) < .3) { a.tx = a.cx + (Math.random() - .5) * a.w; a.tz = a.cz + (Math.random() - .5) * a.d; a.wt = Math.random() * 3; continue; }
-        const dx = a.tx - a.x, dz = a.tz - a.z, l = Math.hypot(dx, dz); a.x += dx / l * a.sp * dt; a.z += dz / l * a.sp * dt; a.o.position.set(a.x, .3 + (w ? 0 : Math.abs(Math.sin(t / 140)) * .15), a.z); { const h = Math.atan2(dx, dz) - Math.PI / 2; let q = (h - a.o.rotation.y + Math.PI) % (Math.PI * 2); if (q < 0) q += Math.PI * 2; a.o.rotation.y += (q - Math.PI) * Math.min(1, dt * 7); } }
+        const dx = a.tx - a.x, dz = a.tz - a.z, l = Math.hypot(dx, dz); a.x += dx / l * a.sp * dt; a.z += dz / l * a.sp * dt; a.o.position.set(a.x, .3 + (KIT['an_vaca'] ? 0 : Math.abs(Math.sin(t / 140)) * .15), a.z); { const h = Math.atan2(dx, dz) - Math.PI / 2; let q = (h - a.o.rotation.y + Math.PI) % (Math.PI * 2); if (q < 0) q += Math.PI * 2; a.o.rotation.y += (q - Math.PI) * Math.min(1, dt * 7); } }
       for (const s of f.bob) if (vis) s.position.y += Math.sin(t / 300 + s.id) * .02; }
     const dx = FM.tx - FM.x, dz = FM.tz - FM.z, l = Math.hypot(dx, dz); if (l > .4) { const sp = Math.min(l, 18 * dt); FM.x += dx / l * sp; FM.z += dz / l * sp; farmer.rotation.y = Math.atan2(dx, dz); }
     farmer.position.set(FM.x, .3 + (l > .4 ? Math.abs(Math.sin(t / 110)) * .5 : 0), FM.z); farmer.visible = FM.set && C.zoom > .4;

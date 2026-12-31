@@ -2410,7 +2410,7 @@ function faunaStep(dt) {
     if (sp) { const nx = A.x + Math.cos(A.h) * sp * dt, nz = A.z + Math.sin(A.h) * sp * dt; if (A.f.mode === 'water' || A.st === 'fly' || (!inWater(nx, nz) && !isRoad(nx, nz) || A.st === 'flee')) { A.x = nx; A.z = nz; } else A.h += 1.5; }
     const sw = A.f.mode === 'water' && inWater(A.x, A.z); A.y = sw ? -.6 : terrainH(A.x, A.z);
     let hop = 0; if (sp > 0 && A.st !== 'fly') { const fr = A.f.mode === 'zig' || A.n === 'esquilo' ? 9 : A.f.mode === 'bound' ? 4.5 : 7, amp = A.f.mode === 'zig' || A.n === 'esquilo' ? .5 : A.f.mode === 'bound' && A.st === 'flee' ? 1.4 : .08; hop = Math.abs(Math.sin(A.ph * fr)) * amp * (A.st === 'flee' ? 1 : .4); }
-    A.o.position.set(A.x, A.y + hop + ty, A.z); A.o.rotation.set(roll, -A.h, A.st === 'graze' ? -.18 : A.st === 'alert' ? .08 : 0);
+    const vv9 = !!KIT['an_' + A.n]; if (vv9) { hop = 0; if (A.st === 'graze' || A.st === 'alert') ty = 0; A.o.userData.est = A.st === 'graze' ? 'pasta' : A.st === 'alert' ? 'alerta' : A.st === 'dead' ? 'morto' : A.st === 'dig' ? 'fareja' : null; A.o.userData.voa = A.st === 'fly' ? true : null; } A.rl = (A.rl || 0) + (roll - (A.rl || 0)) * Math.min(1, dt * 5); A.o.position.set(A.x, A.y + hop + ty, A.z); A.o.rotation.set(vv9 ? A.rl : roll, -A.h, vv9 ? 0 : A.st === 'graze' ? -.18 : A.st === 'alert' ? .08 : 0);
     if (fast && d < 3 && A.st !== 'up') { A.x += dx / d * 4; A.z += dz / d * 4; }
   }
 }
@@ -2438,7 +2438,7 @@ function farmLifeStep(dt) {
   (G.farmAn || []).forEach(a => { if (Math.abs(a.g.position.x - c.x) > 400 || Math.abs(a.g.position.z - c.z) > 400) return;
     if (a.w > 0) { a.w -= dt; if (a.w <= 0) { a.tx = a.bx[0] + Math.random() * (a.bx[1] - a.bx[0]); a.tz = a.bz[0] + Math.random() * (a.bz[1] - a.bz[0]); } return; }
     const dx = a.tx - a.x, dz = a.tz - a.z, d = Math.hypot(dx, dz); if (d < .4) { a.w = 2 + Math.random() * 6; return; } const s = Math.min(d, a.sp * dt); a.x += dx / d * s; a.z += dz / d * s;
-    a.o.position.set(a.x, Math.abs(Math.sin(G.t * 6 + a.x)) * .12, a.z); a.o.rotation.y = Math.atan2(-dz, dx); });
+    a.o.position.set(a.x, 0, a.z); { const h = Math.atan2(-dz, dx) - a.o.rotation.y; a.o.rotation.y += Math.atan2(Math.sin(h), Math.cos(h)) * Math.min(1, dt * 3); } });
   (G.farmFish || []).forEach(f => { f.a += f.w * dt; const x = f.cx + Math.cos(f.a) * f.r, z = f.cz + Math.sin(f.a) * f.r; f.o.position.set(x, f.y + Math.sin(G.t * 2 + f.r) * .1, z); f.o.rotation.y = Math.atan2(-Math.cos(f.a) * f.w, -Math.sin(f.a) * f.w); });
 }
 /* ---- 🐄 Feira de Animais na estrada da roça ---- */

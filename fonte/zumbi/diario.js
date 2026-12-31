@@ -5,6 +5,12 @@ export const CAP = { corpo: 'Corpo', zumbi: 'Zumbis', casa: 'Casas e portas', no
 export const PG = {
   sangue: ['corpo', 'Quando o sangue baixa', 'Primeiro, pare o corte. Bandagem fecha tudo. Tira de pano ajuda, mas pode infeccionar.\nDepois, recupere. Bolsa de soro devolve metade. Kit de primeiros socorros devolve um quarto. Carne assada dá um pouco.\nCom fome e sede acima de um terço, o sangue volta sozinho, devagar. Dormir ajuda.\nAbaixo da metade, a saúde começa a cair. Não espere.'],
   soro: ['corpo', 'Onde tem soro', 'Hospital e farmácia. Na farmácia, quase sempre está trancado na sala dos fundos. Zumbi de hospital às vezes carrega no bolso.'],
+  banheiro: ['corpo', 'O que ninguém conta', 'Nos filmes ninguém para para fazer xixi. Aqui, quanto mais você bebe e come, mais cedo o corpo pede. Segurar demais cansa e termina mal.\nEscolha a hora. Agachado, você demora para correr.'],
+  maos: ['corpo', 'Mãos limpas', 'Mexeu em bicho, em terra ou no próprio serviço? Lave antes de comer. Rio, balde de poço, bica ou uma garrafa servem.\nMetade das febres que eu vi começou no prato.'],
+  poco: ['comida', 'Poço de pedra', 'O balde ainda desce. A água é de graça, mas ficou parada: ferva antes, se puder.'],
+  manivela: ['comida', 'Bomba de manivela', 'Bica de ferro no quintal, com alavanca. Dê na manivela e a água corre limpa por uns segundos. Encha tudo depressa.\nNão precisa de luz. Só de braço.'],
+  abandono: ['comida', 'Hortas sem dono', 'Quem plantou não voltou para colher. Perto das casas do campo há canteiros e roças inteiras. Parte secou, parte ainda dá para comer. Guarde as sementes.'],
+  acampa: ['noite', 'Acampamento pronto', 'Alguém arrumou a lenha, armou a barraca e foi embora. É raro, quase sempre em clareira no fim de uma trilha. Basta acender.'],
   infec: ['corpo', 'Corte sujo', 'Pano velho infecciona. Desinfetante limpa na hora. Se a febre já veio, só antibiótico, ou comer bem e esperar.\nCom duas tiras de pano e desinfetante dá para fazer uma bandagem de verdade.'],
   perna: ['corpo', 'Perna quebrada', 'Dois gravetos e uma tira de pano fazem uma tala. Até sarar, nada de correr. Não pule de lugar alto: a escada existe por um motivo.'],
   ouvem: ['zumbi', 'Eles ouvem', 'Enxergam mal. Ouvem bem. Agachado, você passa a dois metros. Correndo, a rua inteira vira a cabeça.\nUm tiro chama quem está longe. Eles demoram, mas chegam.'],
