@@ -144,4 +144,87 @@ F('zi_saco',lambda k:(k.cyl(.11,.11,.46,-.23,.11,0,AZ,16,rz=pi/2),[k.cyl(.113,.1
 F('zp_saco2',lambda k:(k.box(.72,.09,1.9,0,.05,0,AZ,.04),k.box(.60,.06,.40,0,.11,-.70,'#6a94bd',.03),k.box(.02,.02,1.2,.20,.10,.25,CR,.004)))
 F('zi_gera',lambda k:(k.box(.62,.10,.40,0,.12,0,PR,.01),k.box(.30,.26,.32,-.14,.30,0,AC2,.02),k.box(.24,.22,.34,.16,.28,0,VM,.02),k.box(.50,.12,.34,0,.50,0,VM,.04),k.cyl(.03,.03,.03,.10,.56,0,PR,10),[k.tube([(x,.06,-.22),(x,.62,-.22),(x,.62,.22),(x,.06,.22)],.014,AC,6) for x in(-.33,.33)],[k.tube([(-.33,.62,z),(.33,.62,z)],.014,AC,6) for z in(-.22,.22)],[k.box(.05,.05,.01,.10+.09*i,.30,.176,BR,.004) for i in range(2)],k.cyl(.035,.035,.10,-.34,.34,.08,FE,10,rz=pi/2)))
 F('zi_tabp',lambda k:[k.box(1.36,.17,.035,0,0,0,MD if s else TA,.006) for s in(1,)]+[k.cyl(.008,.008,.045,x,.04*(-1)**i,-.022,CR,6,rx=pi/2) for i,x in enumerate((-.60,-.56,.56,.60))])
+# ---------- 2ª leva: livro, carrinho, torre de energia, base e máquinas ----------
+PA='#e0d7ba';LO='#8a6a48';LO2='#6f5236';ME='#6d7478';FR='#8a4a2c'
+F('zi_livro',lambda k:(k.box(.20,.035,.27,0,.0175,0,'#6a2f22',.008),k.box(.18,.028,.255,.008,.018,0,PA,.003),k.box(.21,.005,.28,0,.037,0,'#6a2f22',.002),k.box(.10,.002,.03,0,.041,-.05,OU,.0),k.box(.012,.006,.30,.05,.038,.0,VM,.0)))
+F('zi_pag',lambda k:(k.box(.15,.003,.21,0,.004,0,PA,.0,ry=.1),k.box(.14,.003,.20,.012,.009,.01,'#d2c8a6',.0,ry=-.2),[k.box(.10,.001,.006,.01,.0115,-.06+.022*i,'#5a5140',.0,ry=-.2) for i in range(6)]))
+F('zi_oleo',lambda k:(k.cyl(.045,.045,.10,0,0,0,AM,16),k.cyl(.045,.012,.05,0,.10,0,AM,16),k.tube([(0,.14,0),(.01,.18,0),(.07,.24,0)],.006,AC,6,r1=.003),k.box(.05,.05,.004,0,.05,.044,VM,.002)))
+def carr(k):
+    k.box(1.30,.05,.80,0,.52,0,LO,.01)
+    for z in(-.40,.40): [k.box(1.34,.10,.03,0,.62+.14*j,z,LO2 if j%2 else LO,.006) for j in range(3)]
+    for x in(-.66,.66): [k.box(.03,.10,.82,x,.62+.14*j,0,LO2 if j%2 else LO,.006) for j in range(3)]
+    for x in(-.62,.62): [k.box(.05,.48,.05,x,.74,z,LO2,.006) for z in(-.38,.38)]
+    for x in(-.42,.42): k.cyl(.022,.022,.98,x,.27,-.49,AC,8,rx=-pi/2) if 0 else k.box(.04,.04,.98,x,.27,0,AC,.004); [k.box(.05,.25,.05,x,.38,z,AC,.004) for z in(-.3,.3)]
+    k.tube([(.66,.46,0),(.95,.40,0),(1.50,.82,0),(1.86,1.02,0)],.022,AC,8); k.box(.04,.04,.34,1.88,1.03,0,PR,.012)
+F('zp_carr',carr)
+F('zp_carrod',lambda k:(k.cyl(.27,.27,.07,0,0,-.035,PR,18,rx=pi/2),k.cyl(.17,.17,.075,0,0,-.0375,CR,16,rx=pi/2),k.cyl(.05,.05,.11,0,0,-.055,VM,10,rx=pi/2)))
+def alta(k): # torre de energia, 21 m, plataforma a 17 m
+    H=[(0,2.3),(6,1.65),(12,1.05),(17,.72),(21,.5)]
+    def w(y):
+        for (a,p),(b,q) in zip(H,H[1:]):
+            if y<=b: return p+(q-p)*(y-a)/(b-a)
+        return .5
+    for sx in(-1,1):
+        for sz in(-1,1): k.tube([(sx*w(y),y,sz*w(y)) for y,_ in H],.075,ME,5,r1=.05)
+    ys=[0,2.6,5,7.2,9.2,11,12.7,14.3,15.7,17,18.4,19.8,21]
+    for a,b in zip(ys,ys[1:]):
+        for s in(-1,1):
+            u,v=w(a),w(b); k.tube([(-u,a,s*u),(v,b,s*v)],.032,ME,4); k.tube([(u,a,s*u),(-v,b,s*v)],.032,ME,4); k.tube([(s*u,a,-u),(s*v,b,v)],.032,ME,4); k.tube([(s*u,a,u),(s*v,b,-v)],.032,ME,4); k.tube([(-v,b,s*v),(v,b,s*v)],.034,ME,4); k.tube([(s*v,b,-v),(s*v,b,v)],.034,ME,4)
+    for y,l in((14.6,4.2),(18.6,3.4)):
+        for s in(-1,1): k.tube([(0,y,s*w(y)),(0,y+.15,s*l)],.05,ME,5); k.tube([(0,y+1.2,s*w(y+1.2)),(0,y+.15,s*l)],.04,ME,5); [k.cyl(.10,.10,.05,0,y-.12-.12*i,s*l,'#5a3a2c',8) for i in range(5)]
+    k.box(2.9,.08,2.9,0,17.0,0,'#5b6164',.01)
+    for s in(-1,1): k.box(2.9,.05,.05,0,18.0,s*1.42,AM,.01); k.box(.05,.05,2.9,s*1.42,18.0,0,AM,.01); [k.box(.05,1.0,.05,sx*1.42,17.5,s*1.42,AM,.01) for sx in(-1,1)]
+    x=lambda y:w(y)+.10
+    for z in(-.22,.22): k.tube([(x(y),y,z) for y in(.3,6,12,17.8)],.022,AM,5)
+    [k.box(.03,.03,.44,x(.5+.45*i),.5+.45*i,0,AM,.0) for i in range(38)]
+F('zp_alta',alta)
+F('zi_tora',lambda k:(k.cyl(.17,.155,2.4,-1.2,.17,0,LO2,12,rz=pi/2,bev=.01),k.cyl(.135,.135,.012,1.196,.17,0,TA,12,rz=pi/2),k.cyl(.145,.145,.012,-1.208,.17,0,TA,12,rz=pi/2),k.cyl(.035,.02,.12,.4,.30,.05,LO2,6,rx=.3)))
+def cerca(k): [k.box(.12,1.55,.12,x,.775,0,LO2,.02) for x in(-1.2,1.2)]; [k.box(.17,1.35,.035,-1.05+.21*i,.72+.03*sin(i*2.3),.075,LO if i%2 else TA,.006,rz=.02*sin(i*4)) for i in range(11)]; [k.box(2.5,.10,.045,0,y,-.01+.03,LO2,.006) for y in(.35,1.15)]
+F('zp_cerca',cerca)
+def pali(k):
+    for i in range(10): x=-1.17+.26*i; h=2.25+.10*sin(i*3.1); k.cyl(.13,.125,h,x,0,0,LO2 if i%2 else LO,9); k.cyl(.125,.012,.30,x,h,0,TA,9)
+    [k.box(2.6,.12,.07,0,y,-.15,LO2,.01) for y in(.6,1.7)]; [k.tube([(-1.3,y,.15),(0,y+.02,.15),(1.3,y,.15)],.018,TA,5) for y in(.65,1.75)]
+F('zp_pali',pali)
+def portao(k): [k.box(.20,1.9,.045,-.92+.205*i,1.02,0,LO if i%2 else TA,.006) for i in range(10)]; [k.box(2.0,.13,.05,0,y,.05,LO2,.008) for y in(.35,1.65)]; k.box(2.2,.12,.045,0,1.0,.052,LO2,.008,rz=.56); [k.box(.22,.05,.02,-.92,y,.085,AC,.004) for y in(.35,1.65)]; k.box(.10,.10,.05,.86,1.0,.10,AC,.01)
+F('zp_porteb',portao)
+F('zp_portep',lambda k:[(k.cyl(.12,.11,2.4,x,0,0,LO2,10),k.cyl(.12,.02,.16,x,2.4,0,TA,10)) for x in(-1.16,1.16)])
+def estac(k):
+    k.cyl(.07,.07,2.3,-1.15,.35,-.15,LO2,8,rz=pi/2)
+    for i in range(8): x=-1.05+.30*i; k.cyl(.05,.045,1.25,x,.0,-.55,LO,8,rx=.85); k.cyl(.045,.003,.26,x,1.25*cos(.85),-.55+1.25*sin(.85),TA,8,rx=.85)
+F('zp_estac',estac)
+def arame(k): [k.box(.09,1.2,.09,x,.6,0,LO2,.015) for x in(-1.2,0,1.2)]; [k.tube([(-1.25+.05*j,.62+.42*cos(j*.55)*(.8+.2*s),.36*sin(j*.55+s*.5)) for j in range(51)],.012,CR,4) for s in(0,1)]; [k.tube([(-1.2,y,0),(1.2,y,0)],.010,CR,4) for y in(.3,.75,1.12)]
+F('zp_arame',arame)
+F('zp_poste',lambda k:(k.cyl(.16,.13,4.6,0,0,0,LO2,10),k.box(1.3,.12,.10,0,4.2,0,LO,.01),[k.cyl(.04,.05,.12,x,4.26,0,BR,8) for x in(-.5,.5)]))
+def bau(k): k.box(1.1,.50,.66,0,.27,0,LO,.02); k.cyl(.33,.33,1.1,-.55,.52,0,LO2,16,rz=pi/2); [k.box(.07,.54,.69,x,.27,0,AC,.01) for x in(-.42,.42)]; [k.cyl(.342,.342,.07,x-.035,.52,0,AC,16,rz=pi/2) for x in(-.42,.42)]; k.box(.12,.14,.04,0,.50,.345,OU,.01)
+F('zp_bau',bau)
+def bauf(k): k.box(1.5,.85,.75,0,.46,0,VD,.03); k.box(1.54,.12,.79,0,.90,0,VD2,.03); [k.box(.05,.80,.77,x,.46,0,VD2,.01) for x in(-.5,0,.5)]; [k.box(.10,.14,.03,x,.80,.39,CR,.005) for x in(-.4,.4)]; [k.box(.03,.08,.30,x,.55,0,AC,.01) for x in(-.775,.775)]
+F('zp_bauf',bauf)
+def horta(k): [k.box(2.4,.26,.05,0,.13,z,LO,.01) for z in(-.60,.60)]; [k.box(.05,.26,1.2,x,.13,0,LO,.01) for x in(-1.18,1.18)]; k.box(2.32,.18,1.16,0,.10,0,'#4a3626',.02); [k.sup(lambda u,v,z=z:(-1.1+2.2*u,.19+.07*sin(v*pi)+.012*sin(u*31+z*9),z-.13+.26*v),14,5,'#543e2b',0) for z in(-.36,0,.36)]
+F('zp_horta',horta)
+def chuva(k): [k.box(.07,1.7,.07,x,.85,z,LO2,.01) for x in(-.7,.7) for z in(-.7,.7)]; k.sup(lambda u,v:(-.95+1.9*u,1.75-.42*(1-(2*u-1)**2)*(1-(2*v-1)**2)+.06*abs(2*u-1),-.95+1.9*v),12,12,AZ,.015); k.cyl(.30,.30,.86,0,0,0,'#3d6a8a',18); [k.cyl(.312,.312,.03,0,y,0,'#2f5570',18) for y in(.05,.30,.56,.82)]
+F('zp_chuva',chuva)
+F('zp_canto',lambda k:(k.box(1.0,.14,2.1,0,.12,0,LO2,.02),k.box(.92,.16,2.0,0,.26,0,'#b8a368',.05),k.box(.88,.07,1.2,0,.36,.36,'#6a5a7a',.03),k.box(.60,.12,.32,0,.38,-.76,BR,.05),k.box(1.04,.55,.07,0,.32,-1.05,LO,.02)))
+def maq(k): # estrutura vazia: bancada de sucata
+    [k.box(.08,.62,.08,x,.31,z,ME,.01) for x in(-.85,.85) for z in(-.45,.45)]; k.box(1.86,.08,1.06,0,.64,0,FR,.01); k.box(1.7,.05,.06,0,.22,.45,ME,.006); k.box(1.7,.05,.06,0,.22,-.45,ME,.006); [k.cyl(.018,.018,.03,x,.68,z,CR,6) for x in(-.8,.8) for z in(-.4,.4)]
+F('zp_maq',maq)
+def serraq(k): k.box(2.2,.07,.70,0,.66,0,LO,.01); k.cyl(.36,.36,.012,.2,.66,-.006,CR,28,rx=pi/2); [k.box(.05,.03,.014,.2+.36*cos(a),.66+.36*sin(a),0,CR,.0,rz=a) for a in[i*pi/10 for i in range(20)]]
+F('zp_serra',serraq)
+def torreta(k): k.cyl(.10,.14,.55,0,0,0,ME,10); k.box(.55,.28,.30,0,.70,0,FR,.03); bar(k,.028,.25,.85,.74,.07,AC); bar(k,.028,.25,.85,.74,-.07,AC); k.cyl(.13,.13,.24,-.12,.84,0,VD,12); k.box(.10,.10,.10,.10,.90,0,PR,.02); k.sph(.03,.16,.90,0,VM,1,1,1,8,6)
+F('zp_torreta',torreta)
+def antena(k): k.cyl(.05,.03,4.2,0,0,0,ME,8); [k.tube([(0,3.4,0),(1.5*cos(a),0,1.5*sin(a))],.010,CR,4) for a in(.5,2.6,4.7)]; [k.box(1.5-.3*i,.03,.03,0,3.1+.32*i,0,CR,.004) for i in range(4)]; k.sph(.06,0,4.25,0,VM,1,1,1,10,7)
+F('zp_antena',antena)
+F('zp_sirene',lambda k:(k.cyl(.05,.05,2.2,0,0,0,ME,8),[(k.cyl(.06,.24,.36,0,2.1,s*.06,AM,14,rx=s*pi/2),k.cyl(.20,.20,.01,0,2.1,s*.40,PR,14,rx=s*pi/2)) for s in(-1,1)],k.box(.22,.22,.22,0,2.1,0,AC,.02)))
+F('zp_bomba',lambda k:(k.cyl(.22,.22,.30,0,.0,0,AZ,16),k.cyl(.14,.14,.30,0,.30,0,ME,14),k.tube([(.20,.12,0),(.5,.12,0),(.7,.05,.1),(1.3,.03,.2)],.045,PR,8),k.tube([(0,.6,0),(0,.8,0),(.25,.88,0),(.34,.72,0)],.035,CR,8)))
+F('zi_helice',lambda k:(k.cyl(.07,.07,.10,0,.10,-.05,CR,14,rx=pi/2),[k.sup(lambda u,v,s=s:(s*(.05+.85*u),.10+(.075-.035*u)*(v*2-1)*1.0,.02*(v*2-1)*s),12,3,AC if u9 else AC,.014) for s,u9 in((1,1),(-1,0))],[k.box(.10,.11,.018,s*.86,.10,0,AM,.004) for s in(-1,1)]))
+def dir9(k): k.box(.5,.05,.34,0,.05,0,AC2,.01); [k.cyl(.05,.05,.04,x,.075,z,PR,12) for x in(-.15,.0,.15) for z in(-.08,.08)]; [k.cyl(.042,.042,.045,x,.075,z,BR,12) for x in(-.15,.0,.15) for z in(-.08,.08)]
+F('zi_painel',dir9)
+F('zi_corr9',lambda k:k.tube([(.16*cos(a)*1.3,.03,.16*sin(a)) for a in[i*pi/12 for i in range(25)]],.022,PR,6))
+F('zi_chapa',lambda k:[k.box(.62,.016,.44,.02*i,.012+.02*i,.01*i,[ME,FR,AC2][i],.004,ry=.05*i) for i in range(3)])
+F('zi_balde',lambda k:(k.cyl(.11,.15,.26,0,0,0,CR,16),k.cyl(.138,.138,.012,0,.246,0,AZ,16),k.tube([(-.15,.25,0),(-.12,.36,0),(0,.41,0),(.12,.36,0),(.15,.25,0)],.006,AC,5)))
+F('zi_sem',lambda k:(k.box(.11,.15,.02,0,.075,0,PA,.005),k.box(.09,.06,.004,0,.10,.011,'#5d8a3a',.0),k.box(.09,.02,.004,0,.04,.011,VM,.0)))
+def milho(k): k.cyl(.028,.012,.20,0,.0,0,AM,12); [k.sup(lambda u,v,a=a:(.034*cos(a+(v-.5)*1.7)*(1-.5*u),.13*u-.01,.034*sin(a+(v-.5)*1.7)*(1-.5*u)),6,4,'#6f9a45',.003) for a in(0,2.1,4.2)]
+F('zi_milho',milho); F('zi_tomate',lambda k:(k.sph(.045,0,.04,0,'#c2382a',1,.85,1,14,10),[k.box(.03,.004,.008,.014*cos(a),.079,.014*sin(a),'#4f7a35',.0,ry=-a) for a in[i*1.256 for i in range(5)]]))
+F('zi_batata',lambda k:(k.sph(.045,0,.035,0,'#a8834e',1.3,.8,1,12,8,noise=.08),k.sph(.036,.07,.03,.04,'#9a7644',1.2,.85,1,12,8,noise=.08)))
+F('zi_abob',lambda k:([k.sph(.07,.05*cos(a),.065,.05*sin(a),'#cf7a28',.8,1,.8,10,8) for a in[i*pi/4 for i in range(8)]],k.cyl(.014,.010,.05,0,.12,0,'#5a6a3a',6,rz=.2)))
+F('zi_esto',lambda k:(k.cyl(.13,.10,.12,0,.05,0,PR,14) if 0 else k.sph(.10,0,.09,0,PR,1,1,1,12,8),k.box(.06,.06,.20,0,.09,0,AC,.01)))
 f='/home/claude/germine_ro/js3d/models/kit_zumbi.json'; json.dump(kbase.OUT,open(f,'w'),separators=(',',':')); print(len(kbase.OUT),os.path.getsize(f))
