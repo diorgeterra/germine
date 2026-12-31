@@ -4,7 +4,7 @@ window.SONS=(()=>{const D={"i/abrir_painel":"//tQxAAAAAAAAAAAAAAAAAAAAAAASW5mbwA
 const apara=(k,b)=>{if(!LO.test(k))return b;const sr=b.sampleRate,n=Math.floor(b.duration+.01)*sr;if(b.length-n<200)return b;const o=dc.createBuffer(1,n,sr);o.getChannelData(0).set(b.getChannelData(0).subarray(1105,1105+n));return o};
 const pega=k=>P[k]||(P[k]=new Promise((ok,no)=>{if(!D[k])return no(k);const s=atob(D[k]),a=new Uint8Array(s.length);for(let i=0;i<a.length;i++)a[i]=s.charCodeAt(i);dc=dc||new (window.OfflineAudioContext||window.webkitOfflineAudioContext)(1,1,44100);dc.decodeAudioData(a.buffer,b=>ok(B[k]=apara(k,b)),no)}));
 const solta=(c,d,k,v,r,q)=>{const s=c.createBufferSource(),g=c.createGain();s.buffer=B[k];s.playbackRate.value=r;g.gain.value=v*V[k];s.connect(g);g.connect(d);s.start(c.currentTime+q)};
-return{v:V,tem:k=>!!D[k],pega,
+return{v:V,tem:k=>!!D[k],pega,poe(k,b,v=1){D[k]='x';B[k]=b;V[k]=v;P[k]=Promise.resolve(b)},
  abre(){const L=Object.keys(D).filter(k=>!LO.test(k)),f=()=>{const k=L.shift();if(k)pega(k).catch(()=>{}).then(()=>setTimeout(f,8))};if(!this.ab){this.ab=1;f()}},
  toca(c,d,k,v=1,r=1,q=0){if(!D[k]||!c)return false;const t=performance.now();if(!q&&t-(U[k]||0)<35)return true;U[k]=t;if(v>.004){if(B[k])solta(c,d,k,v,r,q);else pega(k).then(()=>{if(performance.now()-t<400)solta(c,d,k,v,r,q)}).catch(()=>{})}return true},
  laco(c,d,k,v=0){if(!D[k]||!c)return null;const g=c.createGain(),e=c.createGain();e.gain.value=V[k];g.gain.value=v;e.connect(g);g.connect(d);let s=null,r=1,fim=0;pega(k).then(b=>{if(fim)return;s=c.createBufferSource();s.buffer=b;s.loop=true;s.playbackRate.value=r;s.connect(e);s.start(0,Math.random()*b.duration)}).catch(()=>{});
