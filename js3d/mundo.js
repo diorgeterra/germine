@@ -345,7 +345,7 @@ const GC = 40;
 function buildGrid() { const M = new Map(); const add = (k, o) => { let a = M.get(k); if (!a) M.set(k, a = []); a.push(o); };
   G.aabb.forEach(b => { for (let i = Math.floor(b.x0 / GC); i <= Math.floor(b.x1 / GC); i++) for (let j = Math.floor(b.z0 / GC); j <= Math.floor(b.z1 / GC); j++) add(i + ',' + j, { b }); });
   G.circ.forEach(c => add(Math.floor(c.x / GC) + ',' + Math.floor(c.z / GC), { c })); G.grid = M; }
-function near(x, z) { const out = [], seen = new Set(); const cx = Math.floor(x / GC), cz = Math.floor(z / GC); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = G.grid.get((cx + i) + ',' + (cz + j)); if (a) for (const o of a) { const k = o.b || o.c; if (!seen.has(k)) { seen.add(k); out.push(o); } } } return AB.LU.czPerto(x, z, AB.FA.perto(x, z, AB.HT.perto(x, z, AB.CT.perto(x, z, AB.CM.perto(x, z, AB.OE.perto(x, z, AB.LE.near(x, z, out))))))); }
+function near(x, z) { const out = [], seen = new Set(); const cx = Math.floor(x / GC), cz = Math.floor(z / GC); for (let i = -1; i <= 1; i++) for (let j = -1; j <= 1; j++) { const a = G.grid.get((cx + i) + ',' + (cz + j)); if (a) for (const o of a) { const k = o.b || o.c; if (!seen.has(k)) { seen.add(k); out.push(o); } } } return AB.LU.czPerto(x, z, AB.ntPerto(x, z, AB.FA.perto(x, z, AB.HT.perto(x, z, AB.CT.perto(x, z, AB.CM.perto(x, z, AB.OE.perto(x, z, AB.LE.near(x, z, out)))))))); }
 
 /* ---------------- o carro do jogador ---------------- */
 function pickupModel(color) { // caminhonete no estilo das miniaturas de metal
@@ -2128,7 +2128,7 @@ function footOff(call) { const c = G.car, P = G.parked; if (!P) return; const ne
   G.root.remove(c.obj); c.obj = P.obj; c.st = P.st; c.mode = null; c.v = 0; c.vs = 0;
   if (near) { AU.vivo('n/porta_carro', 1, 1); c.x = P.x; c.z = P.z; c.h = P.h; } else { toast('🚗 Seu carro chegou!', 1300); }
   c.obj.position.set(c.x, .3, c.z); G.parked = null; if (G.meW) G.meW.visible = false; if (G.vara) rodEnd(); G.placeH = null; }
-function footStep(c, dt, I) { if (AB.obRide()) return; if (AB.CD.viajando()) return; if (AB.LU.passoPe(c, dt, I)) return;
+function footStep(c, dt, I) { if (AB.obRide()) return; if (AB.obRide() || AB.ntPasso(c, dt, I)) return; if (AB.CD.viajando()) return; if (AB.LU.passoPe(c, dt, I)) return;
   const run = (G.correr || I.nitro || I.hand) && AB.CP.podeCorrer(), vmax = AB.CG.peso() * AB.CP.passo() * (run ? 15 : 6.5) * AB.MO.veloc() * (run ? AB.LU.forma().corre : 1);
   c.v += ((I.gas ? vmax : I.brk ? -3 : 0) - c.v) * Math.min(1, dt * (I.gas || I.brk ? 6 : 10)); c.h += (I.steer || 0) * 2.7 * dt; c.steer = 0; c.vs = 0; c.slip = 0;
   const nx = c.x + Math.cos(c.h) * c.v * dt, nz = c.z + Math.sin(c.h) * c.v * dt, py9 = c.py || 0;
@@ -2351,6 +2351,13 @@ const FAUNA = {
   quero_quero: { e: '🐦', n: 'Quero-quero', s: 1.1, sp: 9, flee: 30, mode: 'bird', hab: 'campo', day: 1, dusk: 1, group: [2, 3] },
   tatu: { e: '🦔', n: 'Tatu', s: 1.1, sp: 5, flee: 16, mode: 'dig', hab: 'campo', night: 1, dusk: 1 },
   gamba: { e: '🐀', n: 'Gambá', s: 1.1, sp: 3.5, flee: 12, mode: 'freeze', hab: 'campo', night: 1 },
+  anta: { e: '🐗', n: 'Anta', s: 1, sp: 7, flee: 24, mode: 'water', hab: 'agua', day: 1, dusk: 1, night: 1 },
+  tamandua: { e: '🐜', n: 'Tamanduá', s: 1, sp: 5, flee: 20, mode: 'bound', hab: 'campo', day: 1, dusk: 1 },
+  ema: { e: '🦤', n: 'Ema', s: 1, sp: 15, flee: 34, mode: 'zig', hab: 'campo', day: 1, group: [2, 4] },
+  raposa: { e: '🦊', n: 'Raposa', s: .9, sp: 12, flee: 30, mode: 'zig', hab: 'mata', night: 1, dusk: 1 },
+  onca: { e: '🐆', n: 'Onça-pintada', s: 1, sp: 13, flee: 40, mode: 'bound', hab: 'mata', night: 1, dusk: 1 },
+  coruja: { e: '🦉', n: 'Coruja', s: 1, sp: 8, flee: 26, mode: 'bird', hab: 'mata', night: 1 },
+  tucano: { e: '🐦', n: 'Tucano', s: 1, sp: 9, flee: 28, mode: 'bird', hab: 'mata', day: 1, group: [1, 3] },
   lobo_guara: { e: '🐺', n: 'Lobo-guará', s: 0.85, sp: 11, flee: 45, mode: 'bound', hab: 'campo', night: 1, dusk: 1 },
 };
 function isRoad(x, z) { const r = roadAt(x, z); return r === 'asfalto' || r === 'terra' || r === 'calcada'; }
@@ -2378,7 +2385,7 @@ function faunaSpawn() {
 function faunaStep(dt) {
   if (!G.fauna || !G.ftrees || !G.D) return; if (!G.faunaSeen) G.faunaSeen = {}; const c = G.car; G.faunaT -= dt;
   const max = G.lowGfx ? 14 : 30, k = G.dk == null ? 1 : G.dk;
-  if (G.faunaT <= 0) { G.faunaT = .7; for (let i = G.fauna.length - 1; i >= 0; i--) { const A = G.fauna[i], d = Math.hypot(A.x - c.x, A.z - c.z); const wrong = (k < .3 && !A.f.night && d > 160) || (k > .75 && A.f.night && !A.f.dusk && d > 160); if (d > 480 || A.gone || wrong) { G.root.remove(A.o); G.fauna.splice(i, 1); } } if (G.fauna.length < max && !c.mode) faunaSpawn(); }
+  if (G.faunaT <= 0) { G.faunaT = .7; for (let i = G.fauna.length - 1; i >= 0; i--) { const A = G.fauna[i], d = Math.hypot(A.x - c.x, A.z - c.z); const wrong = (k < .3 && !A.f.night && d > 160) || (k > .75 && A.f.night && !A.f.dusk && d > 160); if (d > 480 || A.gone || wrong) { G.root.remove(A.o); G.fauna.splice(i, 1); } } if (G.fauna.length < max && (!c.mode || c.mode === 'foot') && c.x > -20000) faunaSpawn(); }
   const fast = Math.abs(c.v) > 3, foot = c.mode === 'foot';
   for (const A of G.fauna) {
     const dx = A.x - c.x, dz = A.z - c.z, d = Math.hypot(dx, dz) || 1; if (d > 420) { A.o.visible = false; continue; } A.o.visible = true;
